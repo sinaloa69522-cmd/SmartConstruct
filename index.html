@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulador de construcción de casas</title>
 <meta name="claude:search" content="Simulador interactivo en 3D para construir una casa paso a paso: planos, trazo, excavación, zapatas, muro de cimentación, losa, estructura de madera (framing), techo con armaduras y tejas, puertas, ventanas y revestimiento. Sigue la práctica y el código de Estados Unidos (IRC, medidas en pies y pulgadas). El jugador hace cada acción, toma decisiones de obra como un encargado y lleva el control de días, costo y calidad. Parece un juego de construcción con una obra en 3D y un panel de pasos al lado.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b1d20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SmartConstruct">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -34,7 +41,10 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .t.ok{border-color:var(--g)}.t.bad{border-color:var(--o)}
 @keyframes tin{from{opacity:0;transform:translateY(-8px)}}
 .hz{height:10px;background:repeating-linear-gradient(-45deg,var(--y) 0 14px,#1b1d20 14px 28px);flex:none}
-#panel header{padding:16px 20px 8px}
+#panel header{padding:16px 20px 8px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+#inst{flex:none;background:var(--y);color:#1b1d20;border:0;border-radius:8px;min-height:44px;padding:0 14px;font-weight:700;margin-top:4px}
+#inst[hidden]{display:none}
+.ol{margin:8px 0 16px;padding-left:22px}.ol li{margin-bottom:6px}
 h1{font:700 36px/1.05 'Barlow Condensed',sans-serif;margin:0}
 h1 small{display:block;font:500 15px Barlow,sans-serif;color:var(--mute);margin-top:4px}
 #phases{display:flex;gap:6px;overflow-x:auto;padding:8px 20px 4px;scrollbar-width:thin}
@@ -131,7 +141,7 @@ details li{margin-bottom:6px}
 </main>
 <aside id="panel">
 <div class="hz"></div>
-<header><h1>SmartConstruct<small>Construye una casa en EE. UU. como en la vida real, paso a paso</small></h1></header>
+<header><h1>SmartConstruct<small>Construye una casa en EE. UU. como en la vida real, paso a paso</small></h1><button id="inst">Instalar app</button></header>
 <nav id="phases" aria-label="Fases"></nav>
 <div id="prog"><i></i></div>
 <ol id="steps"></ol>
@@ -592,6 +602,21 @@ $('#vRot').addEventListener('click',()=>camTo(O.tg.y,O.r,O.ph,O.th+Math.PI/2));
 $('#vTop').addEventListener('click',()=>camTo(0,Math.max(W,D)*2.3,.18));
 $('#vStreet').addEventListener('click',()=>camTo(1.5,Math.max(W,D)*1.5,1.36,0));
 $('#vRoof').addEventListener('click',e=>{roofOn=!roofOn;roofG.visible=roofOn;e.currentTarget.setAttribute('aria-pressed',!roofOn)});
+
+
+/* ---------- instalar app ---------- */
+let instEv=null;const ib=$('#inst');
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(standalone())ib.hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
+addEventListener('appinstalled',()=>{ib.hidden=true;instEv=null;toast('App instalada. Ya la tienes en tu pantalla de inicio.','ok')});
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+ib.addEventListener('click',async()=>{
+ if(instEv){instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;return}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const steps=ios?['Abre esta página en <b>Safari</b>.','Toca el botón <b>Compartir</b> (el cuadro con la flecha hacia arriba).','Elige <b>Agregar a pantalla de inicio</b> y toca <b>Agregar</b>.']
+  :['Abre esta página en <b>Chrome</b> o <b>Edge</b>, desde su link de GitHub Pages.','Toca el menú <b>⋮</b> del navegador.','Elige <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b>.'];
+ const m=$('#modal');m.innerHTML=`<div role="dialog" aria-modal="true"><h2>Instalar SmartConstruct</h2><p>Así la tienes como app en tu teléfono o computadora, y funciona sin internet:</p><ol class="ol">${steps.map(x=>`<li>${x}</li>`).join('')}</ol><div class="row"><button class="pri" id="mClose">Entendido</button></div></div>`;m.hidden=false;$('#mClose').focus()});
 
 /* ---------- ciclo ---------- */
 function resize(){const r=$('#stage').getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix()}

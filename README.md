@@ -18,3 +18,4 @@ Abre `index.html` en el navegador. Usa three.js r128 desde cdnjs, así que no ne
 
 - Arrastra para girar la vista y usa la rueda o pellizca para acercar.
 - El avance se guarda en el navegador (localStorage).
+- Se puede instalar como app (PWA) con el botón "Instalar app", y funciona sin internet una vez instalada. La instalación funciona desde GitHub Pages (https).
