@@ -158,9 +158,11 @@ if(!window.THREE){$('#loading').textContent='No se pudo cargar el motor 3D. Revi
 else{
 const T=THREE;
 const SIZES={s:{W:8.534,D:6.096,n:'Pequeña',ft:'28 × 20 ft',sf:560},m:{W:9.754,D:7.925,n:'Mediana',ft:'32 × 26 ft',sf:832},l:{W:12.192,D:9.144,n:'Grande',ft:'40 × 30 ft',sf:1200}};
-const TH=.09,H=2.44,FY=.34,Y0=FY+H,OH=.45,OG=.3,KEY='smartconstruct-us-v2';
+const TH=.09,H=2.44,OH=.45,OG=.3,KEY='smartconstruct-us-v2';
 const PHASES=['Preparación','Excavación','Cimentación','Estructura','Techo','Puertas y ventanas','Acabado'];
 const COLORS=[['#c8b89a','Arena'],['#e9e4d8','Blanco hueso'],['#8fa3a8','Gris azulado'],['#6f8a6a','Verde salvia'],['#a8613f','Terracota'],['#3d4a5c','Azul pizarra']];
+let FY=.34,Y0=FY+H,WT=.3,FT=-.3,DEP=.6,STEPS=[],FORMS=[];
+const FND={slab:{n:'Slab',d:'Losa de concreto sobre el terreno'},crawl:{n:'Crawl space',d:'Piso de madera elevado, con espacio abajo'},base:{n:'Basement',d:'Sótano completo de 8 ft'}};
 let W=10,D=8,S=null,INSTANT=false,running=false,view=-1,roofOn=true,seed=7;
 let world,lot,base,roofG,SL=null,WALLS={},BUSH=[],STAKES=[],STRINGS=[],BATTER=[],DOWELS=[],BRACES=[],PILES=[],EX=null,CELLS=[],lotWrap=null;
 
@@ -171,8 +173,9 @@ function defSlots(sz){const z=SIZES[sz],o={},nf=slotU(z.W).length,ns=slotU(z.D).
  o.b1=2;o['b'+(nf-1)]=1;if(nf>=5)o['b'+(nf-3)]=1;
  for(let i=0;i<ns;i++)if(i%2===1){o['l'+i]=1;o['r'+i]=1}
  return o}
-function fresh(){return{size:'m',slots:defSlots('m'),step:0,prog:0,quiz:{},wrong:{},day:0,cost:0,quality:100,errors:0,siding:'#c8b89a',fin:false}}
-function setDims(){W=SIZES[S.size].W;D=SIZES[S.size].D}
+function fresh(){return{size:'m',slots:defSlots('m'),step:0,prog:0,quiz:{},wrong:{},day:0,cost:0,quality:100,errors:0,siding:'#c8b89a',fnd:'slab',fin:false}}
+function setDims(){W=SIZES[S.size].W;D=SIZES[S.size].D;const f=S.fnd;FT=f==='base'?-2.1:-.3;WT=f==='crawl'?.7:.3;DEP=f==='base'?2.4:.6;FY=f==='slab'?WT+.04:WT+.294;Y0=FY+H}
+function refreshSteps(){STEPS=ALL.filter(s=>!s.f||s.f.includes(S.fnd))}
 function fac(){return W*D/80}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadS(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.slots&&SIZES[j.size])return Object.assign(fresh(),j)}catch(e){}return fresh()}
@@ -212,7 +215,7 @@ const M={grass:mat('#6f9a48'),base:mat('#5e4631'),dirt:mat('#8b6a47'),wood:mat('
  trim:mat('#f3f1ea'),brass:mat('#c9a248',{metalness:.8,roughness:.3}),caulk:mat('#d9d9d4'),yellow:mat('#f2b417'),dark:mat('#2b2d30'),cab:mat('#333a40',{metalness:.3,roughness:.2}),
  leaf:mat('#4f7f36',{flatShading:true}),leaf2:mat('#6a9a3e',{flatShading:true}),trunk:mat('#6a4a2f'),rock:mat('#8c8a85',{flatShading:true}),road:mat('#3c3e41'),walk:mat('#c9c6bd'),
  shg:mat('#4a4f57',{roughness:.9}),sign:mat('#fff'),
- osb1:mat('#d9b36d',{map:TX.osb}),osb2:mat('#cfa862',{map:TX.osb})};
+ form:mat('#c98f4a',{map:TX.osb}),pipe:mat('#1d1d1d',{roughness:.5}),osb1:mat('#d9b36d',{map:TX.osb}),osb2:mat('#cfa862',{map:TX.osb})};
 
 function bx(w,h,d,m,x,y,z,p){const g=new T.BoxGeometry(w,h,d);g.translate(0,h/2,0);const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(p||world).add(o);return o}
 const ZV=new T.Vector3(0,0,1);
@@ -237,7 +240,7 @@ const O={th:.75,ph:.95,r:28,tg:new T.Vector3(0,0,0)};
 const CAMS=[[0,0,24,.9],[0,-.2,22,.8],[0,0,18,.75],[0,1.4,20,1],[0,2.4,23,.95],[0,1.4,15,1.2],[0,1.4,21,1.15]];
 let camTw=null;
 function camTo(y,r,ph,th){camTw={t:0,from:{y:O.tg.y,r:O.r,ph:O.ph,th:O.th},to:{y,r,ph,th:th==null?O.th:th}}}
-function camPhase(p,now){const c=CAMS[p]||CAMS[0];const sc=Math.max(W,D)/10;if(now){O.tg.y=c[1];O.r=c[2]*sc;O.ph=c[3]}else camTo(c[1],c[2]*sc,c[3])}
+function camPhase(p,now){const c=CAMS[p]||CAMS[0];const sc=Math.max(W,D)/10,y=c[1]+(p>=3?FY-.34:S&&S.fnd==='base'&&p>=1?-1.2:0);if(now){O.tg.y=y;O.r=c[2]*sc;O.ph=c[3]}else camTo(y,c[2]*sc,c[3])}
 const ptrs=new Map();let pinch=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});camTw=null});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
@@ -268,7 +271,7 @@ function buildSite(){
  if(world)scene.remove(world);
  world=new T.Group();scene.add(world);SL=null;WALLS={};BUSH=[];STAKES=[];STRINGS=[];BATTER=[];DOWELS=[];BRACES=[];PILES=[];CELLS=[];
  roofG=grp(world);roofG.visible=roofOn;
- base=bx(18,.1,15,mat('#5e4631'),0,-.7,0);
+ base=bx(18,.1,15,mat('#5e4631'),0,-DEP-.1,0);FORMS=[];
  const n=36*30,g=new T.BoxGeometry(.5,.6,.5);g.translate(0,.3,0);
  lot=new T.InstancedMesh(g,mat('#ffffff',{roughness:1}),n);lot.receiveShadow=true;world.add(lot);
  seed=11;let i=0;
@@ -280,7 +283,7 @@ function buildSite(){
  EX=excavator();EX.position.set(13,0,-2);EX.rotation.y=-Math.PI/2;
 }
 const DUM=new T.Object3D(),COL=new T.Color();
-function cell(c,show,kind){DUM.position.set(c.cx,-.6,c.cz);DUM.scale.setScalar(show?1:.0001);DUM.updateMatrix();lot.setMatrixAt(c.i,DUM.matrix);
+function cell(c,show,kind){DUM.position.set(c.cx,-DEP,c.cz);DUM.scale.set(show?1:.0001,show?DEP/.6:.0001,show?1:.0001);DUM.updateMatrix();lot.setMatrixAt(c.i,DUM.matrix);
  if(kind){COL.set(kind==='grass'?'#5f8f3e':kind==='dirt'?'#8b6a47':'#7a5c3d');COL.offsetHSL(0,0,c.v);lot.setColorAt(c.i,COL)}}
 function lotUpd(){lot.instanceMatrix.needsUpdate=true;if(lot.instanceColor)lot.instanceColor.needsUpdate=true}
 function trenchSide(c){const ax=Math.abs(c.cx),az=Math.abs(c.cz);if(ax>W/2+.5||az>D/2+.5)return null;if(Math.abs(az-D/2)<.5)return c.cz>0?'f':'b';if(Math.abs(ax-W/2)<.5)return c.cx>0?'r':'l';return null}
@@ -329,8 +332,17 @@ function gableGeo(h,d){const s=new T.Shape();s.moveTo(-D/2,0);s.lineTo(D/2,0);s.
 function gable(m,off,d){[1,-1].forEach(sg=>{const o=new T.Mesh(gableGeo(D/4+.09,d),m);o.rotation.y=sg*Math.PI/2;o.position.set(sg*(W/2+off),Y0,0);o.castShadow=o.receiveShadow=true;roofG.add(o);pop(o)})}
 
 /* ---------- pasos ---------- */
-const STEPS=[
-{id:'plan',ph:0,t:'Planos y permiso de construcción',d:'Elige el tamaño de la casa y toca los huecos de cada muro para poner ventana (V) o puerta (P). El frente da a la calle. Con los planos listos sacas el building permit en tu ciudad o condado.',
+function digWork(k,cs,sc){const sd=SIDES[k];
+  EX.visible=true;const far=(sd.nz?D/2:W/2)+3.4,ex0=EX.position.clone(),r0=EX.rotation.y,r1=[Math.PI,-Math.PI/2,0,Math.PI/2][k];
+  tween(1,e=>{EX.position.set(ex0.x+(sd.nx*far-ex0.x)*e,0,ex0.z+(sd.nz*far-ex0.z)*e);EX.rotation.y=r0+(r1-r0)*e});
+  const bm=EX.userData.boom;tween(2.2,e=>bm.rotation.x=.25*Math.sin(e*Math.PI*6),1);
+  cs.forEach((c,i)=>later(()=>{cell(c,false);lotUpd()},1+i*1.4/cs.length));
+  const along=sd.nz?W/2-1:D/2-1,pl=new T.Mesh(new T.ConeGeometry(1.3*sc,1.1*sc,9),mat('#7d5d3e',{flatShading:true}));
+  pl.position.set(sd.nx*(W/2+2.2)+(sd.nz?along:0),.55*sc,sd.nz*(D/2+2.2)+(sd.nx?-along:0));pl.castShadow=true;world.add(pl);PILES.push(pl);pop(pl,1.4);
+  if(k===3)later(()=>tween(1.2,e=>{EX.position.x+=(18-EX.position.x)*e*.3;if(e>=1)EX.visible=false}),2.6)}
+function slabU(k,y){const w=W-.4,d=D-.4;if(k===0)grow(bx(w,.15,d,texMat(TX.gravel,'#fff',w/1.5,d/1.5),0,y,0));if(k===1)pop(bx(w,.004,d,M.poly,0,y+.15,0));if(k===2)grow(bx(w,.146,d,M.slab,0,y+.154,0),0,1.5)}
+const ALL=[
+{id:'plan',ph:0,t:'Planos y permiso de construcción',d:'Elige el tamaño, el tipo de cimentación (slab, crawl space o basement) y toca los huecos de cada muro para poner ventana (V) o puerta (P). El frente da a la calle. Con los planos listos sacas el building permit en tu ciudad o condado.',
  how:['Define tamaño, distribución y orientación de la casa en el lote (site plan).','Respeta los setbacks y la zonificación (zoning) de tu ciudad o condado, y las reglas del HOA si hay.','Entrega los planos al Building Department. Casi todo EE. UU. usa el IRC (International Residential Code) con cambios locales.','Paga el permiso y pégalo visible en la obra junto a la tarjeta de inspecciones.'],
  tools:['Planos','Cinta métrica (tape measure)'],mat:['Building permit'],safe:'Llama al 811 por lo menos 2 a 3 días hábiles antes de excavar: es gratis y obligatorio, y marcan gas, luz, agua y cables enterrados.',days:10,cost:1500,
  n:()=>1,v:()=>'Aprobar planos y colocar el permiso',check:()=>Object.values(S.slots).includes(2)?'':'La casa necesita al menos una puerta.',
@@ -351,20 +363,21 @@ const STEPS=[
    [[cx+sx*.4,cz+sz*1.2,1.5,.03],[cx+sx*1.2,cz+sz*.4,.03,1.5]].forEach(([x,z,w,d])=>bx(w,.12,d,M.wood,x,.32,z,g));
    [[cx-sx*.3,cz+sz*1.2],[cx+sx*1.2,cz+sz*1.2],[cx+sx*1.2,cz-sz*.3]].forEach(([x,z])=>bx(.06,.5,.06,M.wood,x,0,z,g));drop(g,.1)}
   else{[1,-1].forEach((sg,i)=>{const a=bx(W+2.4,.01,.01,M.string,0,.44,sg*D/2),b=bx(.01,.01,D+2.4,M.string,sg*W/2,.44,0);STRINGS.push(a,b);pop(a,i*.2);pop(b,.1+i*.2)})}}},
-{id:'dig',ph:1,t:'Excavar las zanjas para los footings',d:'Con la excavadora abres una zanja por todo el perímetro, siguiendo los hilos. Ahí van a ir las zapatas de concreto.',
+{id:'dig',ph:1,f:['slab','crawl'],t:'Excavar las zanjas para los footings',d:'Con la excavadora abres una zanja por todo el perímetro, siguiendo los hilos. Ahí van a ir las zapatas de concreto.',
  how:['Excava por los hilos una zanja más ancha que el footing (aquí footing de 24 in, más espacio para trabajar).','El IRC pide el fondo al menos 12 in bajo el terreno y por debajo de la frost line que fija tu condado (de 0 in en Florida a 48 in o más en el norte).','Apila la tierra a un lado: se usa después para el relleno.','Deja las paredes de la zanja verticales y el fondo sin tierra suelta.'],
  tools:['Excavadora','Pala','Nivel láser','Estadal (grade rod)'],mat:[],safe:'OSHA: zanjas de 5 ft o más necesitan taludes, escalonado o caja de protección (trench box). No te pares en el borde mientras trabaja la máquina.',days:2,cost:1800,
  q:{p:'¿Qué tan profundo excavas las zanjas?',o:['6 in, lo justo para que no se vea','Hasta suelo firme, mínimo 12 in y por debajo de la frost line local; aquí 24 in','6 ft, para ir a la segura'],c:1,why:'El footing debe apoyar en suelo firme sin alterar y quedar bajo la frost line para que el hielo no lo levante. Excavar de más solo cuesta tiempo y concreto.'},
  n:()=>4,v:k=>'Excavar zanja: '+SIDES[k].n,
  u(k){const sd=SIDES[k];if(k===0)STAKES.forEach(s=>gone(s));
   const cs=CELLS.filter(c=>trenchSide(c)===sd.k).sort((a,b)=>(sd.nz?a.cx-b.cx:a.cz-b.cz)*(k>1?-1:1));
-  EX.visible=true;const far=(sd.nz?D/2:W/2)+3.4,ex0=EX.position.clone(),r0=EX.rotation.y,r1=[Math.PI,-Math.PI/2,0,Math.PI/2][k];
-  tween(1,e=>{EX.position.set(ex0.x+(sd.nx*far-ex0.x)*e,0,ex0.z+(sd.nz*far-ex0.z)*e);EX.rotation.y=r0+(r1-r0)*e});
-  const bm=EX.userData.boom;tween(2.2,e=>bm.rotation.x=.25*Math.sin(e*Math.PI*6),1);
-  cs.forEach((c,i)=>later(()=>{cell(c,false);lotUpd()},1+i*1.4/cs.length));
-  const along=sd.nz?W/2-1:D/2-1,pl=new T.Mesh(new T.ConeGeometry(1.3,1.1,9),mat('#7d5d3e',{flatShading:true}));
-  pl.position.set(sd.nx*(W/2+2.2)+(sd.nz?along:0),0.5,sd.nz*(D/2+2.2)+(sd.nx?-along:0));pl.castShadow=true;world.add(pl);PILES.push(pl);pop(pl,1.4);
-  if(k===3)later(()=>tween(1.2,e=>{EX.position.x+=(18-EX.position.x)*e*.3;if(e>=1)EX.visible=false}),2.6)}},
+  digWork(k,cs,1)}},
+{id:'bdig',ph:1,f:['base'],t:'Excavar el basement',d:'Para un basement se excava toda el área de la casa, unos 8 ft de profundidad, más espacio afuera para trabajar con las cimbras.',
+ how:['Excava todo el contorno de la casa más 2 a 3 ft por lado para poder cimbrar e impermeabilizar.','Baja hasta la cota del plano: el fondo del footing queda unos 8 ft abajo del terreno.','Haz rampa para que entre y salga la máquina.','Separa la tierra buena para el relleno y saca la que sobra.'],
+ tools:['Excavadora','Camiones de volteo','Nivel láser','Estadal (grade rod)'],mat:[],safe:'OSHA: con 8 ft de profundidad las paredes deben tener talud, escalonado o protección. Nunca bajes sin revisar que no se desmoronen.',days:3,cost:9000,
+ q:{p:'Las paredes de la excavación miden 8 ft de alto. ¿Qué haces?',o:['Las dejo verticales, se ven firmes','Les doy talud o escalonado según el tipo de suelo (OSHA), o uso protección','Pongo cinta de precaución y ya'],c:1,why:'Un derrumbe de tierra pesa como un carro y es de los accidentes más mortales en obra. OSHA pide protección desde 5 ft.'},
+ n:()=>4,v:k=>'Excavar sección '+(k+1)+' de 4',
+ u(k){if(k===0)STAKES.forEach(s=>gone(s));const all=CELLS.filter(c=>Math.abs(c.cx)<W/2+.5&&Math.abs(c.cz)<D/2+.5).sort((a,b)=>a.cx-b.cx),q=Math.ceil(all.length/4);
+  digWork(k,all.slice(k*q,(k+1)*q),1.7)}},
 {id:'compact',ph:1,t:'Nivelar y compactar el fondo',d:'El fondo de la zanja debe quedar plano, firme y a la misma altura en todo el perímetro para que la zapata apoye parejo.',
  how:['Saca a mano la tierra suelta que dejó la máquina.','Pasa el apisonador (bailarina) en todo el fondo.','Con el nivel láser revisa que todo esté a la misma altura (±1/2 in).','Si encuentras suelo blando, excava más y rellena con grava compactada.'],
  tools:['Apisonador (bailarina)','Nivel láser','Pala'],mat:[],safe:'El apisonador brinca: usa protección auditiva y cuida los pies.',days:1,cost:300,
@@ -373,7 +386,7 @@ const STEPS=[
  how:['Coloca dos varillas #4 (1/2 in) corridas a lo largo del footing.','Levanta la varilla 3 in del suelo con silletas (dobies): el concreto debe cubrirla al menos 3 in.','Traslapa las varillas 24 in (48 diámetros) y amárralas con alambre.','En las esquinas usa varillas dobladas en L para que el refuerzo sea continuo.'],
  tools:['Cortadora de varilla','Dobladora','Gancho de amarre'],mat:['Varilla #4 grado 60','Alambre de amarre','Dobies'],safe:'Pon tapones a las puntas de varilla que sobresalgan.',days:1,cost:900,
  n:()=>4,v:k=>'Armar varilla: '+SIDES[k].n,
- u(k){const sd=SIDES[k].k,g=grp(world);[-.05,.25].forEach(o=>sideBox(sd,.3,.016,-.52,[o,o+.016],M.rebar,g));sideBox(sd,.3,.016,-.46,[.092,.108],M.rebar,g);drop(g,0,1)}},
+ u(k){const sd=SIDES[k].k,g=grp(world);[-.05,.25].forEach(o=>sideBox(sd,.3,.016,FT-.22,[o,o+.016],M.rebar,g));sideBox(sd,.3,.016,FT-.16,[.092,.108],M.rebar,g);drop(g,0,1)}},
 {id:'insp1',ph:2,t:'Inspección de footings',d:'Con la zanja lista y la varilla puesta, pides la inspección de footings al Building Department. Sin la firma del inspector no puedes colar.',
  how:['Agenda la inspección en línea o por teléfono con un día de anticipación.','El inspector mide ancho, profundidad y distancia a los setbacks.','Revisa varilla, traslapes, silletas y que no haya agua ni lodo en la zanja.','Firma la tarjeta (job card). Si falla te deja una corrección y vuelves a pedirla.'],
  tools:['Tarjeta de inspección'],mat:[],safe:'Ten la obra limpia y con acceso seguro para el inspector.',days:1,cost:150,
@@ -382,39 +395,83 @@ const STEPS=[
  how:['Vierte desde la canaleta del camión, empezando por la esquina más lejana.','Vibra o pica el concreto para sacar el aire.','Enrasa a nivel con una regla.','Mantenlo húmedo mientras cura (riega o cubre con plástico).'],
  tools:['Camión revolvedor','Vibrador','Regla','Llana'],mat:['Concreto ready-mix 3000 psi'],safe:'El concreto fresco quema la piel (es alcalino): botas altas, guantes y manga larga.',days:1,cost:2400,
  q:{p:'¿Qué concreto le pides a la planta?',o:['El más barato, y en obra le agrego agua para que corra mejor','3000 psi con el slump que pide el plano, sin agregarle agua en la obra','Mortero de pegar block'],c:1,why:'Agregar agua en obra debilita el concreto y el inspector puede rechazarlo. 3000 psi es lo típico en footings de casa (el IRC pide mínimo 2500).'},
- n:()=>4,v:k=>'Colar footing: '+SIDES[k].n,u(k){grow(sideBox(SIDES[k].k,.4,.3,-.6,[-.2,.4],M.conc))}},
-{id:'dowels',ph:2,t:'Varillas verticales (dowels)',d:'Clavas varillas en el concreto fresco que van a subir dentro de los huecos del block para amarrar el stem wall con el footing.',
+ n:()=>4,v:k=>'Colar footing: '+SIDES[k].n,u(k){grow(sideBox(SIDES[k].k,.4,.3,FT-.3,[-.2,.4],M.conc))}},
+{id:'dowels',ph:2,f:['slab','crawl'],t:'Varillas verticales (dowels)',d:'Clavas varillas en el concreto fresco que van a subir dentro de los huecos del block para amarrar el stem wall con el footing.',
  how:['Inserta varillas #4 en forma de L cada 32 in (o lo que pida el plano) mientras el concreto sigue fresco.','Que coincidan con los huecos del block que se van a rellenar.','Déjalas verticales y a plomo.'],
  tools:['Cinta métrica','Nivel'],mat:['Varilla #4 en L'],safe:'Tapones naranjas en las puntas.',days:.5,cost:300,
- n:()=>1,v:()=>'Colocar bastones',u(){perim(.1,.8).forEach(([x,z],i)=>{const d=bx(.016,.75,.016,M.rebar,x,-.32,z);DOWELS.push(d);drop(d,i*.01,1)})}},
-{id:'block',ph:2,t:'Stem wall de block (CMU)',d:'Sobre el footing levantas el stem wall de block CMU que sube la casa sobre el terreno. El IRC pide el piso de madera al menos 8 in arriba del suelo exterior.',
- how:['Primera hilada sobre una cama de mortero; revisa nivel y escuadra block por block.','Juntas de 3/8 in y block cuatrapeado (running bond).','Usa block CMU de 8 × 8 × 16 in.','Revisa el nivel con regla en cada hilada.'],
+ n:()=>1,v:()=>'Colocar bastones',u(){perim(.1,.8).forEach(([x,z],i)=>{const d=bx(.016,WT-FT+.05,.016,M.rebar,x,FT-.02,z);DOWELS.push(d);drop(d,i*.01,1)})}},
+{id:'block',ph:2,f:['slab','crawl'],t:'Stem wall de block (CMU)',d:'Sobre el footing levantas el stem wall de block CMU que sube la casa sobre el terreno. El IRC pide el piso de madera al menos 8 in arriba del suelo exterior.',
+ how:['Primera hilada sobre una cama de mortero; revisa nivel y escuadra block por block.','Juntas de 3/8 in y block cuatrapeado (running bond).','Usa block CMU de 8 × 8 × 16 in.','Revisa el nivel con regla en cada hilada.','En crawl space deja ventilas (1 sq ft por cada 150 sq ft de piso, IRC R408) y un acceso de 18 × 24 in.'],
  tools:['Cuchara de albañil','Nivel','Hilo','Revolvedora'],mat:['Block CMU 8 × 8 × 16 in','Mortero tipo S'],safe:'Levanta el block doblando las rodillas, no la espalda.',days:3,cost:2200,
- n:()=>3,v:k=>'Pegar hilada '+(k+1)+' de block',
- u(k){if(k===0)STRINGS.forEach((s,i)=>gone(s,i*.05));const y=-.3+k*.2;
+ n:()=>Math.round((WT-FT)/.2),v:k=>'Pegar hilada '+(k+1)+' de block',
+ u(k){if(k===0)STRINGS.forEach((s,i)=>gone(s,i*.05));const y=FT+k*.2;if(S.fnd==='crawl'&&k===this.n()-1)later(()=>{[-1,1].forEach(sg=>[-W/4,W/4].forEach(x=>pop(bx(.4,.12,.21,M.dark,x,y+.05,sg*(D/2-.1)))))},.6);
   SIDES.forEach((sd,i)=>{const f=sd.k==='f'||sd.k==='b',len=f?W:D-.4;const m=texMat(TX.block,'#b5b2ab',len/.4,1,k%2?.5:0);const o=f?bx(W,.2,.2,m,0,y,(sd.nz)*(D/2-.1)):bx(.2,.2,D-.4,m,sd.nx*(W/2-.1),y,0);drop(o,i*.12,1.2)})}},
-{id:'grout',ph:2,t:'Rellenar celdas y colocar anclas',d:'Llenas con concreto los huecos del block donde están los bastones y dejas pernos de anclaje para sujetar la madera.',
+{id:'grout',ph:2,f:['slab','crawl'],t:'Rellenar celdas y colocar anclas',d:'Llenas con concreto los huecos del block donde están los bastones y dejas pernos de anclaje para sujetar la madera.',
  how:['Rellena con concreto fluido (grout) las celdas que tienen varilla.','Coloca anchor bolts de 1/2 in a no más de 6 ft entre sí (IRC R403.1.6).','Pon un perno a no más de 12 in de cada esquina y de cada unión de la sill plate.','Empotra el perno al menos 7 in en el concreto y deja salir lo suficiente para arandela y tuerca.'],
  tools:['Cubeta','Varilla para picar','Cinta métrica'],mat:['Grout','Anchor bolts 1/2 in'],safe:'Usa lentes: el grout salpica.',days:1,cost:400,
  q:{p:'¿Cada cuánto van los pernos de anclaje?',o:['Solo uno en cada esquina','Máximo cada 6 ft y a no más de 12 in de cada esquina','Cada 12 ft para ahorrar'],c:1,why:'Los pernos evitan que el viento o un sismo deslicen o levanten la casa de la cimentación. El código pide máximo 6 ft entre ellos.'},
- n:()=>1,v:()=>'Rellenar celdas y poner anclas',u(){DOWELS.forEach(d=>gone(d));perim(.1,1.8).forEach(([x,z],i)=>{const g=grp(world);bx(.016,.08,.016,M.metal,x,.3,z,g);bx(.05,.012,.05,M.metal,x,.34,z,g);pop(g,i*.03)})}},
-{id:'backfill',ph:2,t:'Impermeabilizar y rellenar',d:'Proteges la cara exterior del muro contra la humedad y regresas la tierra a la zanja, compactando por capas.',
+ n:()=>1,v:()=>'Rellenar celdas y poner anclas',u(){DOWELS.forEach(d=>gone(d));perim(.1,1.8).forEach(([x,z],i)=>{const g=grp(world);bx(.016,.08,.016,M.metal,x,WT,z,g);bx(.05,.012,.05,M.metal,x,WT+.04,z,g);pop(g,i*.03)})}},
+{id:'backfill',ph:2,f:['slab','crawl'],t:'Impermeabilizar y rellenar',d:'Proteges la cara exterior del muro contra la humedad y regresas la tierra a la zanja, compactando por capas.',
  how:['Aplica impermeabilizante asfáltico en la cara exterior del muro, desde la zapata hasta el nivel del suelo.','Rellena con la tierra apartada en capas (lifts) de 8 in.','Compacta cada capa.','El IRC pide que el terreno baje 6 in en los primeros 10 ft alrededor de la casa.'],
  tools:['Brocha o rodillo','Minicargador','Apisonador'],mat:['Impermeabilizante asfáltico'],safe:'Ventila bien: el impermeabilizante tiene solventes.',days:1,cost:600,
  n:()=>2,v:k=>k?'Rellenar y compactar':'Aplicar impermeabilizante',
- u(k){if(!k){SIDES.forEach((sd,i)=>{const o=sd.nz?bx(W+.012,.33,.006,M.tar,0,-.3,sd.nz*(D/2+.003)):bx(.006,.33,D,M.tar,sd.nx*(W/2+.003),-.3,0);pop(o,i*.1)})}
+ u(k){if(!k){SIDES.forEach((sd,i)=>{const o=sd.nz?bx(W+.012,.03-FT,.006,M.tar,0,FT,sd.nz*(D/2+.003)):bx(.006,.03-FT,D,M.tar,sd.nx*(W/2+.003),FT,0);pop(o,i*.1)})}
   else{CELLS.filter(c=>trenchSide(c)).forEach((c,i)=>later(()=>{cell(c,true,'fill');lotUpd()},i*.004));PILES.forEach(p=>tween(.8,e=>p.scale.setScalar(Math.max(.2,1-e*.8))));BATTER.forEach(b=>gone(b))}}},
-{id:'slab',ph:2,t:'Losa de piso: grava, plástico y concreto',d:'Dentro del muro haces el piso: una cama de grava, una barrera de plástico contra la humedad y la losa de concreto.',
+{id:'slab',ph:2,f:['slab'],t:'Losa de piso: grava, plástico y concreto',d:'Dentro del muro haces el piso: una cama de grava, una barrera de plástico contra la humedad y la losa de concreto.',
  how:['Antes de la losa van la plomería bajo el piso (underground plumbing) y su inspección (aquí no se simulan).','Extiende y compacta 4 in de grava.','Cubre con barrera de vapor de 6 mil, traslapada 6 in y con cinta en las uniones.','Cuela 4 in de concreto con malla o fibra, nivela con regla (screed) y da acabado con llana (power trowel).'],
  tools:['Rastrillo','Apisonador','Regla vibratoria','Llana mecánica'],mat:['Grava','Plástico 6 mil','Malla electrosoldada','Concreto'],safe:'Rodilleras y botas de hule para trabajar en concreto.',days:3,cost:4800,
  q:{p:'¿Cuánto esperas antes de cargar la losa con muros y material pesado?',o:['Unas horas, cuando ya no se ve mojado','Mínimo 7 días (alcanza unos 70% de su resistencia; 100% a los 28)','No hay que esperar'],c:1,why:'El concreto gana resistencia con el curado. Cargar antes puede agrietarlo.'},
  n:()=>3,v:k=>['Extender grava','Colocar barrera de vapor 6 mil','Colar la losa (slab)'][k],
- u(k){const w=W-.4,d=D-.4;if(k===0)grow(bx(w,.15,d,texMat(TX.gravel,'#fff',w/1.5,d/1.5),0,0,0));if(k===1)pop(bx(w,.004,d,M.poly,0,.15,0));if(k===2)grow(bx(w,.146,d,M.slab,0,.154,0),0,1.5)}},
+ u(k){slabU(k,0)}},
+{id:'bforms',ph:2,f:['base'],t:'Cimbrar los muros del basement',d:'Sobre los footings armas cimbras (forms) de los dos lados del muro, con la varilla vertical y horizontal adentro.',
+ how:['Marca con gis la línea del muro sobre el footing.','Coloca varilla vertical y horizontal según el plano (por ejemplo #4 a 24 in).','Arma los paneles de cimbra por dentro y por fuera, unidos con amarres (form ties) a 8 in de grueso.','Revisa plomo, nivel y que los huecos de ventanas del basement queden en su lugar.'],
+ tools:['Paneles de cimbra','Nivel','Hilo','Llaves para amarres'],mat:['Varilla #4','Form ties','Desmoldante'],safe:'Las cimbras altas necesitan puntales y plataforma con barandal.',days:3,cost:4500,
+ n:()=>4,v:k=>'Cimbrar muro: '+SIDES[k].n,
+ u(k){if(k===0)STRINGS.forEach((s,i)=>gone(s,i*.05));const g=grp(world);sideBox(SIDES[k].k,.12,2.5,FT,[-.05,0],M.form,g);sideBox(SIDES[k].k,-.4,2.5,FT,[.2,.25],M.form,g);FORMS.push(g);drop(g,0,1.5)}},
+{id:'bwall',ph:2,f:['base'],t:'Colar los muros del basement',d:'Llenas las cimbras con concreto de bomba. Cuando endurece quitas la cimbra y quedan los muros de 8 in de concreto con sus anchor bolts.',
+ how:['Bombea el concreto en capas de 2 a 4 ft dando vuelta a todo el muro.','Vibra cada capa para que no queden huecos (honeycomb).','Enrasa arriba y coloca los anchor bolts máximo cada 6 ft.','Al otro día quita la cimbra y deja curar.'],
+ tools:['Bomba de concreto','Vibrador','Llana'],mat:['Concreto 3000 psi o más','Anchor bolts 1/2 in'],safe:'Aléjate de la manguera de la bomba cuando arranca: da latigazos.',days:2,cost:7500,
+ q:{p:'¿Cómo vacías el concreto en las cimbras?',o:['Lleno un muro completo hasta arriba y paso al siguiente','En capas de 2 a 4 ft dando vuelta a todo el perímetro, vibrando cada capa','Lo más rápido posible desde una sola esquina'],c:1,why:'Llenar un muro de golpe mete mucha presión y puede reventar la cimbra. En capas, el concreto se reparte parejo y se vibra bien.'},
+ n:()=>4,v:k=>'Colar muro: '+SIDES[k].n,
+ u(k){grow(sideBox(SIDES[k].k,0,WT-FT,FT,[0,.2],M.conc),0,1.4);if(k===3){later(()=>FORMS.forEach((f,i)=>gone(f,i*.15)),1.5);perim(.1,1.8).forEach(([x,z],i)=>{const g=grp(world);bx(.016,.08,.016,M.metal,x,WT,z,g);bx(.05,.012,.05,M.metal,x,WT+.04,z,g);pop(g,1.6+i*.02)})}}},
+{id:'drain',ph:2,f:['base'],t:'Impermeabilizar y drenaje (drain tile)',d:'Un basement vive bajo tierra: lo proteges con impermeabilizante y un tubo de drenaje alrededor del footing que saca el agua.',
+ how:['Aplica impermeabilizante (waterproofing) en la cara exterior del muro, del footing hasta el nivel del suelo (IRC R406).','Coloca tubo perforado de 4 in (drain tile) junto al footing, con los agujeros hacia abajo.','Cúbrelo con grava limpia y tela filtrante.','Conecta el tubo a un sump pit o a una salida por gravedad.'],
+ tools:['Rodillo o aspersor','Pala','Nivel'],mat:['Waterproofing','Tubo perforado 4 in','Grava limpia','Tela filtrante'],safe:'Revisa que las paredes de la excavación sigan firmes antes de bajar.',days:2,cost:3500,
+ n:()=>3,v:k=>['Aplicar waterproofing','Colocar drain tile','Cubrir con grava'][k],
+ u(k){if(k===0)SIDES.forEach((sd,i)=>pop(sideBox(sd.k,.012,.03-FT,FT,[-.006,0],M.tar),i*.1));if(k===1)SIDES.forEach((sd,i)=>drop(sideBox(sd.k,1.1,.1,FT-.3,[-.45,-.35],M.pipe),i*.1,1));if(k===2)SIDES.forEach((sd,i)=>grow(sideBox(sd.k,1.2,.35,FT-.3,[-.55,-.2],texMat(TX.gravel,'#fff',6,1)),i*.1))}},
+{id:'crawlvb',ph:2,f:['crawl'],t:'Barrera de vapor del crawl space',d:'Cubres todo el suelo dentro del crawl space con plástico para que la humedad de la tierra no suba a la madera del piso.',
+ how:['Limpia piedras y escombro del suelo interior.','Tiende plástico de 6 mil (o más grueso) cubriendo todo el suelo.','Traslapa las uniones 6 in y sube el plástico unas pulgadas por el muro.','Revisa que las ventilas o el sistema de ventilación queden libres.'],
+ tools:['Navaja','Cinta'],mat:['Plástico 6 mil','Cinta'],safe:'En espacios bajos usa rodilleras y lámpara; revisa que no haya animales.',days:.5,cost:450,
+ q:{p:'¿Qué va en el suelo del crawl space?',o:['Nada, la tierra respira','Plástico de 6 mil cubriendo todo el suelo, traslapado 6 in','Solo un poco de grava'],c:1,why:'Sin barrera, la humedad sube y pudre los joists, y aparece moho. El IRC pide un vapor retarder en el suelo del crawl space.'},
+ n:()=>1,v:()=>'Tender el plástico',u(){pop(bx(W-.4,.004,D-.4,M.poly,0,.006,0))}},
+{id:'bslab',ph:2,f:['base'],t:'Losa del basement',d:'Haces el piso del sótano: grava, barrera de vapor y concreto dentro de los muros.',
+ how:['Antes van la plomería bajo el piso y el sump pit (aquí no se simulan).','Extiende y compacta 4 in de grava.','Tiende barrera de vapor de 6 mil traslapada 6 in.','Cuela 4 in de concreto y dale acabado con llana.'],
+ tools:['Bomba o canaleta','Regla','Llana mecánica'],mat:['Grava','Plástico 6 mil','Concreto'],safe:'Bajar material al basement: usa la rampa o la bomba, nunca lo avientes.',days:2,cost:4200,
+ n:()=>3,v:k=>['Extender grava','Colocar barrera de vapor 6 mil','Colar la losa del basement'][k],u(k){slabU(k,FT-.3)}},
 {id:'sill',ph:3,t:'Solera de desplante (sill plate)',d:'La primera madera de la casa: una tabla tratada que se atornilla a los pernos de anclaje sobre el muro.',
  how:['Marca y barrena agujeros en la tabla donde caen los pernos.','Pon espuma selladora (sill seal) sobre el muro.','Coloca la tabla con arandela cuadrada de 3 × 3 in y tuerca en cada perno.','Revisa que quede a nivel y al borde exterior del muro.'],
  tools:['Taladro','Llave de tuercas','Cinta métrica'],mat:['2x6 tratado a presión (PT)','Sill seal','Arandelas de 3 × 3 in y tuercas'],safe:'Usa guantes y cubrebocas al cortar madera tratada.',days:1,cost:500,
  q:{p:'¿Qué madera va directo sobre el concreto?',o:['Pino normal sin tratar','Madera tratada a presión (PT), con sill seal abajo','Plywood'],c:1,why:'El concreto pasa humedad. La madera tratada resiste la pudrición y las termitas.'},
- n:()=>1,v:()=>'Atornillar la solera',u(){SIDES.forEach((sd,i)=>drop(sd.nz?bx(W,.04,.14,M.pt,0,.3,sd.nz*(D/2-.07)):bx(.14,.04,D-.28,M.pt,sd.nx*(W/2-.07),.3,0),i*.1,1))}},
+ n:()=>1,v:()=>'Atornillar la solera',u(){SIDES.forEach((sd,i)=>drop(sd.nz?bx(W,.04,.14,M.pt,0,WT,sd.nz*(D/2-.07)):bx(.14,.04,D-.28,M.pt,sd.nx*(W/2-.07),WT,0),i*.1,1))}},
+{id:'joists',ph:3,f:['crawl','base'],t:'Viga central y joists del piso',d:'El piso de madera se apoya en los muros y en una viga central. Encima van los joists, como las costillas del piso.',
+ how:['Coloca la viga central (girder) sobre postes o pilares; en basement suele ser viga de acero con columnas (lally columns).','Clava el rim joist en todo el perímetro, sobre la sill plate.','Coloca joists de 2x10 a 16 in o.c., con la comba (crown) hacia arriba.','Fíjalos con joist hangers o clavos según el plano y pon bloqueo (blocking) sobre la viga.'],
+ tools:['Pistola de clavos','Sierra circular','Nivel láser'],mat:['2x10 para joists y rim','Viga central','Joist hangers'],safe:'Camina sobre los joists solo con tablas puestas; una caída entre joists rompe tobillos.',days:3,cost:5200,
+ q:{p:'¿Cómo pones cada joist?',o:['Con la comba (crown) hacia arriba, a 16 in o.c.','Con la comba hacia abajo','Como salga de la pila'],c:0,why:'Con la comba hacia arriba, el peso del piso la endereza. Al revés, el piso queda hundido y rechina.'},
+ n:()=>3,v:k=>['Colocar viga central y apoyos','Colocar rim joist','Colocar joists a 16 in o.c.'][k],
+ u(k){const jb=WT+.04,gb=jb-.235;
+  if(k===0){const g=grp(world);if(S.fnd==='base'){bx(W-.4,.235,.1,M.metal,0,gb,0,g);for(let x=-W/2+2;x<W/2-1;x+=2.4){const c=new T.Mesh(new T.CylinderGeometry(.05,.05,gb-FT),M.metal);c.position.set(x,(gb+FT)/2,0);c.castShadow=true;g.add(c)}}
+   else{bx(W-.4,.235,.14,M.wood2,0,gb,0,g);for(let x=-W/2+1.8;x<W/2-1;x+=2.4){bx(.6,.3,.6,M.conc,x,FT-.3,0,g);bx(.4,gb-FT,.4,texMat(TX.block,'#b5b2ab',1,(gb-FT)/.2),x,FT,0,g)}}drop(g,0,1.5)}
+  if(k===1)SIDES.forEach((sd,i)=>drop(sd.nz?bx(W,.235,.04,M.wood,0,jb,sd.nz*(D/2-.02)):bx(.04,.235,D-.08,M.wood,sd.nx*(W/2-.02),jb,0),i*.1,1));
+  if(k===2){let i=0;for(let x=-W/2+.41;x<W/2-.2;x+=.406)drop(bx(.04,.235,D-.08,M.wood,x,jb,0),(i++)*.04,1.2)}}},
+{id:'subfloor',ph:3,f:['crawl','base'],t:'Subfloor (piso de OSB)',d:'Sobre los joists pones hojas de OSB machihembrado de 3/4 in. Esta es la plataforma donde vas a armar los muros.',
+ how:['Pon pegamento de construcción en cada joist.','Coloca hojas de 3/4 in tongue and groove, atravesadas a los joists, con juntas desfasadas.','Deja 1/8 in entre hojas.','Clava o atornilla cada 6 in en orillas y 12 in en el centro.'],
+ tools:['Pistola de clavos','Pistola de pegamento','Mazo'],mat:['OSB 3/4 in T&G','Pegamento de construcción'],safe:'No pises la orilla de una hoja sin clavar: se voltea.',days:1,cost:2400,
+ n:()=>2,v:k=>'Colocar subfloor: mitad '+(k?'trasera':'del frente'),u(k){drop(bx(W,.019,D/2,k?M.osb1:M.osb2,0,FY-.019,(k?-1:1)*D/4),0,1)}},
+{id:'bbackfill',ph:3,f:['base'],t:'Rellenar alrededor del basement',d:'Ya con la losa y el piso puestos, que amarran los muros arriba y abajo, regresas la tierra alrededor del basement.',
+ how:['Revisa que el piso (joists y subfloor) ya esté clavado y anclado: eso apuntala la parte de arriba del muro.','Rellena en capas de 8 in y compacta con equipo ligero junto al muro.','No pases maquinaria pesada pegada al muro.','Deja el terreno con pendiente de 6 in en los primeros 10 ft.'],
+ tools:['Minicargador','Apisonador'],mat:[],safe:'Nadie dentro del basement junto al muro mientras se rellena.',days:1,cost:2200,
+ q:{p:'¿Cuándo rellenas alrededor del basement?',o:['Apenas se quita la cimbra','Cuando ya están la losa del basement y el piso de madera, que apuntalan el muro','Antes de colar los muros'],c:1,why:'La tierra empuja el muro hacia adentro. Sin la losa abajo y el piso arriba que lo sostengan, el muro se agrieta o se voltea.'},
+ n:()=>1,v:()=>'Rellenar y compactar',u(){CELLS.filter(c=>(Math.abs(c.cx)>W/2||Math.abs(c.cz)>D/2)&&Math.abs(c.cx)<W/2+.5&&Math.abs(c.cz)<D/2+.5).forEach((c,i)=>later(()=>{cell(c,true,'fill');lotUpd()},i*.006));PILES.forEach(p=>tween(.8,e=>p.scale.setScalar(Math.max(.2,1-e*.8))));BATTER.forEach(b=>gone(b))}},
 {id:'walls',ph:3,t:'Armar y levantar los muros',d:'Cada muro se arma acostado sobre la losa y luego se levanta entre varios. Fíjate en los huecos de puertas y ventanas con su dintel.',
  how:['Arma el muro en el piso: bottom plate, doble top plate y studs a 16 in o.c. (on center).','En cada hueco (rough opening): king stud, jack stud, header y, en ventanas, rough sill y cripples.','Entre varias personas levanta el muro y clávalo a la solera de desplante.','Clava las esquinas entre sí y traslapa el segundo top plate al menos 24 in en las uniones.'],
  tools:['Pistola de clavos','Martillo','Sierra circular','Escuadra','Nivel de 4 ft'],mat:['2x4 studs de 92 5/8 in','2x10 para headers','Clavos 16d'],safe:'Levanta muros con suficiente gente y nunca te pongas del lado hacia donde podría caer. Lentes con la pistola de clavos.',days:4,cost:6500,
@@ -514,7 +571,8 @@ const STEPS=[
  tools:['Tarjeta de inspección'],mat:[],safe:'Retira escombro, clavos y material suelto antes de la visita.',days:1,cost:300,
  n:()=>1,v:()=>'Pedir inspección final',u(){PILES.forEach(p=>gone(p))}}
 ];
-STEPS.find(s=>s.id==='win').cost=0;
+
+ALL.find(s=>s.id==='win').cost=0;
 const COSTX={win:()=>450*allOps('win').length,door:()=>900*allOps('door').length};
 function stepCost(st){return(COSTX[st.id]?COSTX[st.id]()/fac():st.cost)}
 function budget(){return STEPS.reduce((a,s)=>a+stepCost(s)*fac(),0)}
@@ -569,6 +627,7 @@ function card(i){const st=STEPS[i],live=i===S.step&&!S.fin,n=st.n(),k=live?S.pro
  h+=`<p class="safe"><b>Seguridad:</b> ${esc(st.safe)}</p><p class="meta">Tiempo estimado: ${st.days} ${st.days===1?'día':'días'} · Costo estimado: $${fmt(stepCost(st)*fac())}</p>`;
  return h}
 function planUI(ed){return `<div class="sizes" role="group" aria-label="Tamaño">${Object.entries(SIZES).map(([k,z])=>`<button data-size="${k}" aria-pressed="${S.size===k}" ${ed?'':'disabled'}><b>${z.n}</b>${z.ft} · ${z.sf} sq ft</button>`).join('')}</div>
+ <div class="sizes" role="group" aria-label="Cimentación">${Object.entries(FND).map(([k,f])=>`<button data-fnd="${k}" aria-pressed="${S.fnd===k}" ${ed?'':'disabled'}><b>${f.n}</b>${f.d}</button>`).join('')}</div>
  <svg id="plan" role="img" aria-label="Plano de planta"></svg><div class="legend">${ed?'Toca un hueco para cambiar: vacío, ventana (V), puerta (P). ':''}${allOps('win').length} ventanas · ${allOps('door').length} puertas</div>`}
 function drawPlan(){const sv=$('#plan');if(!sv)return;const m=1.4,ed=S.step===0&&S.prog===0;
  sv.setAttribute('viewBox',`${-W/2-m} ${-D/2-m} ${W+2*m} ${D+2*m+.6}`);
@@ -582,15 +641,16 @@ function drawPlan(){const sv=$('#plan');if(!sv)return;const m=1.4,ed=S.step===0&
 function showFinal(){const b=budget(),q=S.quality;const m=$('#modal');
  m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Inspección final aprobada</h2><p>Terminaste la obra exterior de tu casa ${esc(SIZES[S.size].n.toLowerCase())} de ${SIZES[S.size].ft} (${SIZES[S.size].sf} sq ft).</p>
  <div class="sum"><div><span>Días de obra</span><b>${Math.ceil(S.day)}</b></div><div><span>Costo total</span><b>$${fmt(S.cost)}</b></div><div><span>Calidad</span><b>${q}%</b></div><div><span>Errores de obra</span><b>${S.errors}</b></div></div>
- <p class="meta">Presupuesto sin errores: $${fmt(b)}. ${S.errors?'Cada decisión equivocada costó retrabajo.':'Obra perfecta: ninguna decisión equivocada.'}</p>
+ <p class="meta">Cimentación: ${FND[S.fnd].n}. Presupuesto sin errores: $${fmt(b)}. ${S.errors?'Cada decisión equivocada costó retrabajo.':'Obra perfecta: ninguna decisión equivocada.'}</p>
  <div class="row"><button class="pri" id="mClose">Ver mi casa</button><button class="sec" id="mNew">Construir otra</button></div></div>`;m.hidden=false;$('#mClose').focus()}
 function askReset(){const m=$('#modal');m.innerHTML=`<div role="dialog" aria-modal="true"><h2>¿Reiniciar la obra?</h2><p>Se borra todo el avance y empiezas desde los planos.</p><div class="row"><button class="pri" id="mNew">Reiniciar</button><button class="sec" id="mClose">Cancelar</button></div></div>`;m.hidden=false;$('#mClose').focus()}
-function newGame(){S=fresh();setDims();save();view=-1;$('#modal').hidden=true;buildSite();camPhase(0,true);O.th=.75;render()}
+function newGame(){S=fresh();setDims();refreshSteps();save();view=-1;$('#modal').hidden=true;buildSite();camPhase(0,true);O.th=.75;render()}
 
 $('#card').addEventListener('click',e=>{const b=e.target.closest('button,[data-slot]');if(!b)return;
  if(b.id==='go'){if(!running)doUnit();return}if(b.id==='all')return doAll();if(b.id==='sum')return showFinal();
  if(b.dataset.ans!=null)return answer(+b.dataset.ans);
  if(b.dataset.view!=null){view=+b.dataset.view;return render()}
+ if(b.dataset.fnd&&S.step===0&&S.prog===0){S.fnd=b.dataset.fnd;setDims();refreshSteps();buildSite();camPhase(0);save();return render()}
  if(b.dataset.size&&S.step===0&&S.prog===0){S.size=b.dataset.size;S.slots=defSlots(S.size);setDims();camPhase(0);save();return render()}
  if(b.dataset.color&&!S.prog){S.siding=b.dataset.color;save();return render()}
  if(b.dataset.slot&&S.step===0&&S.prog===0){const k=b.dataset.slot;S.slots[k]=((S.slots[k]||0)+1)%3;save();render()}});
@@ -628,7 +688,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  cam.position.set(O.tg.x+O.r*Math.sin(O.ph)*Math.sin(O.th),O.tg.y+O.r*Math.cos(O.ph),O.tg.z+O.r*Math.sin(O.ph)*Math.cos(O.th));cam.lookAt(O.tg);
  R.render(scene,cam);requestAnimationFrame(loop)}
 
-S=loadS();setDims();buildSite();replay();
+S=loadS();setDims();refreshSteps();buildSite();replay();
 if(S.step>3)EX.visible=false;
 camPhase(cur()?cur().ph:6,true);
 render();resize();$('#loading').remove();requestAnimationFrame(loop);

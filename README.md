@@ -2,7 +2,13 @@
 
 Simulador interactivo en 3D para construir una casa en Estados Unidos paso a paso, como en la vida real: medidas en pies y pulgadas, código IRC, inspecciones del Building Department y reglas de seguridad de OSHA.
 
-## Fases (31 pasos)
+## Tipos de cimentación
+En el paso de planos eliges:
+- **Slab**: footings, stem wall de block y losa sobre el terreno (31 pasos).
+- **Crawl space**: stem wall más alto con ventilas, barrera de vapor, viga central sobre pilares, joists y subfloor (33 pasos).
+- **Basement**: excavación completa de 8 ft, muros de concreto colados en cimbra, waterproofing y drain tile, losa del sótano, viga de acero con lally columns, joists, subfloor y relleno al final (33 pasos).
+
+## Fases
 1. **Preparación**: planos y permiso, limpieza del terreno, trazo con estacas e hilos
 2. **Excavación**: zanjas y compactación
 3. **Cimentación**: rebar, inspección de footings, footings, dowels, stem wall de block, anchor bolts, impermeabilización, slab
