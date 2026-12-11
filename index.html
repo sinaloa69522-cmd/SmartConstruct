@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulador de construcción de casas</title>
-<meta name="claude:search" content="Simulador interactivo en 3D para construir una casa paso a paso: planos, trazo, excavación, zapatas, muro de cimentación, losa, estructura de madera (framing), techo con armaduras y tejas, puertas, ventanas y revestimiento. El jugador hace cada acción, toma decisiones de obra como un encargado y lleva el control de días, costo y calidad. Parece un juego de construcción con una obra en 3D y un panel de pasos al lado.">
+<meta name="claude:search" content="Simulador interactivo en 3D para construir una casa paso a paso: planos, trazo, excavación, zapatas, muro de cimentación, losa, estructura de madera (framing), techo con armaduras y tejas, puertas, ventanas y revestimiento. Sigue la práctica y el código de Estados Unidos (IRC, medidas en pies y pulgadas). El jugador hace cada acción, toma decisiones de obra como un encargado y lleva el control de días, costo y calidad. Parece un juego de construcción con una obra en 3D y un panel de pasos al lado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -131,7 +131,7 @@ details li{margin-bottom:6px}
 </main>
 <aside id="panel">
 <div class="hz"></div>
-<header><h1>SmartConstruct<small>Construye una casa como en la vida real, paso a paso</small></h1></header>
+<header><h1>SmartConstruct<small>Construye una casa en EE. UU. como en la vida real, paso a paso</small></h1></header>
 <nav id="phases" aria-label="Fases"></nav>
 <div id="prog"><i></i></div>
 <ol id="steps"></ol>
@@ -147,8 +147,8 @@ const $=s=>document.querySelector(s);
 if(!window.THREE){$('#loading').textContent='No se pudo cargar el motor 3D. Revisa tu conexión y recarga la página.'}
 else{
 const T=THREE;
-const SIZES={s:{W:8,D:6,n:'Pequeña',ft:'26 × 20 ft'},m:{W:10,D:8,n:'Mediana',ft:'33 × 26 ft'},l:{W:12,D:9,n:'Grande',ft:'39 × 30 ft'}};
-const TH=.09,H=2.44,FY=.34,Y0=FY+H,OH=.45,OG=.3,KEY='smartconstruct-v1';
+const SIZES={s:{W:8.534,D:6.096,n:'Pequeña',ft:'28 × 20 ft',sf:560},m:{W:9.754,D:7.925,n:'Mediana',ft:'32 × 26 ft',sf:832},l:{W:12.192,D:9.144,n:'Grande',ft:'40 × 30 ft',sf:1200}};
+const TH=.09,H=2.44,FY=.34,Y0=FY+H,OH=.45,OG=.3,KEY='smartconstruct-us-v2';
 const PHASES=['Preparación','Excavación','Cimentación','Estructura','Techo','Puertas y ventanas','Acabado'];
 const COLORS=[['#c8b89a','Arena'],['#e9e4d8','Blanco hueso'],['#8fa3a8','Gris azulado'],['#6f8a6a','Verde salvia'],['#a8613f','Terracota'],['#3d4a5c','Azul pizarra']];
 let W=10,D=8,S=null,INSTANT=false,running=false,view=-1,roofOn=true,seed=7;
@@ -252,7 +252,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();camTw=null;O.r=Math.min(70,Ma
   const l2=new T.Mesh(new T.IcosahedronGeometry(1.1*sc,0),M.leaf2);l2.position.set(.5*sc,3.1*sc,.2);l2.castShadow=true;t.add(l2)}
 })();
 
-function signTex(){return canvasTex(256,160,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#f5b51b';g.fillRect(0,0,w,34);g.fillStyle='#1b1d20';g.font='bold 22px sans-serif';g.fillText('PERMISO DE',14,24);g.font='bold 26px sans-serif';g.fillText('CONSTRUCCIÓN',14,72);g.font='18px sans-serif';g.fillText('Obra autorizada',14,104);g.fillText('Lote 12 · Residencial',14,132)})}
+function signTex(){return canvasTex(256,160,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#f5b51b';g.fillRect(0,0,w,34);g.fillStyle='#1b1d20';g.font='bold 22px sans-serif';g.fillText('BUILDING',14,24);g.font='bold 34px sans-serif';g.fillText('PERMIT',14,74);g.font='18px sans-serif';g.fillText('Residential · IRC',14,104);g.fillText('Inspection record',14,132)})}
 
 function buildSite(){
  if(world)scene.remove(world);
@@ -320,20 +320,20 @@ function gable(m,off,d){[1,-1].forEach(sg=>{const o=new T.Mesh(gableGeo(D/4+.09,
 
 /* ---------- pasos ---------- */
 const STEPS=[
-{id:'plan',ph:0,t:'Planos y permiso de construcción',d:'Elige el tamaño de la casa y toca los huecos de cada muro para poner ventana (V) o puerta (P). El frente da a la calle. Con los planos listos sacas el permiso.',
- how:['Define tamaño, distribución y orientación de la casa en el lote.','Respeta las distancias mínimas a los linderos (setbacks) que pide tu municipio.','Entrega los planos al departamento de construcción y paga los derechos.','Pega el permiso en un lugar visible de la obra: el inspector lo va a pedir.'],
- tools:['Planos','Cinta métrica'],mat:['Permiso de construcción'],safe:'Antes de excavar llama al 811 (en EE. UU.) o a la compañía de servicios para que marquen tuberías y cables enterrados.',days:10,cost:1500,
+{id:'plan',ph:0,t:'Planos y permiso de construcción',d:'Elige el tamaño de la casa y toca los huecos de cada muro para poner ventana (V) o puerta (P). El frente da a la calle. Con los planos listos sacas el building permit en tu ciudad o condado.',
+ how:['Define tamaño, distribución y orientación de la casa en el lote (site plan).','Respeta los setbacks y la zonificación (zoning) de tu ciudad o condado, y las reglas del HOA si hay.','Entrega los planos al Building Department. Casi todo EE. UU. usa el IRC (International Residential Code) con cambios locales.','Paga el permiso y pégalo visible en la obra junto a la tarjeta de inspecciones.'],
+ tools:['Planos','Cinta métrica (tape measure)'],mat:['Building permit'],safe:'Llama al 811 por lo menos 2 a 3 días hábiles antes de excavar: es gratis y obligatorio, y marcan gas, luz, agua y cables enterrados.',days:10,cost:1500,
  n:()=>1,v:()=>'Aprobar planos y colocar el permiso',check:()=>Object.values(S.slots).includes(2)?'':'La casa necesita al menos una puerta.',
  u(){const s=grp(world,-7.6,0,6.6);bx(.08,1.4,.08,M.wood,-.5,0,0,s);bx(.08,1.4,.08,M.wood,.5,0,0,s);const b=new T.Mesh(new T.PlaneGeometry(1.2,.75),new T.MeshStandardMaterial({map:signTex()}));b.position.set(0,1.1,.05);s.add(b);pop(s)}},
 {id:'clear',ph:0,t:'Limpiar el terreno',d:'Quita arbustos, piedras y la capa de tierra vegetal donde va la casa. Esa tierra con raíces se pudre y no sirve para cimentar.',
- how:['Corta y saca arbustos y raíces.','Retira piedras grandes y basura.','Raspa 10 a 15 cm (4 a 6 in) de tierra vegetal (topsoil) y apártala para el jardín.','Deja el terreno con pendiente para que el agua escurra lejos de la casa.'],
- tools:['Minicargador (skid steer)','Pala','Rastrillo','Carretilla'],mat:[],safe:'Usa botas de casquillo, guantes y lentes. Nadie cerca de la máquina cuando trabaja.',days:2,cost:800,
+ how:['Corta y saca arbustos y raíces.','Pon cerca de limo (silt fence) para que el lodo no salga del lote: el condado lo revisa.','Retira piedras grandes y basura.','Raspa 4 a 6 in de tierra vegetal (topsoil) y apártala para el jardín.','Deja el terreno con pendiente para que el agua escurra lejos de la casa.'],
+ tools:['Minicargador (skid steer)','Pala','Rastrillo','Carretilla'],mat:['Silt fence'],safe:'Botas de casquillo (steel toe), guantes y lentes, como pide OSHA. Nadie cerca de la máquina cuando trabaja.',days:2,cost:800,
  n:()=>1,v:()=>'Limpiar el terreno',
  u(){BUSH.forEach((b,i)=>gone(b,i*.05));later(()=>{CELLS.forEach(c=>{if(Math.abs(c.cx)<W/2+3&&Math.abs(c.cz)<D/2+3)cell(c,true,'dirt')});lotUpd()},.4)}},
 {id:'layout',ph:0,t:'Trazar la casa con estacas e hilos',d:'Marca en el suelo el contorno exacto de la casa. Pones caballetes (batter boards) en cada esquina y tensas hilos que marcan el borde exterior de la cimentación.',
- how:['Clava una estaca en cada esquina exacta según el plano.','Instala caballetes 1 m (3 a 4 ft) afuera de cada esquina para no perder el trazo al excavar.','Tensa hilo de albañil entre caballetes, a nivel, marcando el borde exterior.','Comprueba escuadra con el 3-4-5 y que las dos diagonales midan igual.'],
- tools:['Estacas','Mazo','Hilo de albañil','Cinta métrica','Nivel'],mat:['Madera para caballetes','Hilo'],safe:'Marca las estacas con cinta de color para que nadie se tropiece.',days:1,cost:250,
- q:{p:'¿Cómo compruebas que las esquinas estén a escuadra (90°)?',o:['A simple vista, alineando los hilos','Mido 3 m en un lado y 4 m en el otro: la diagonal debe dar 5 m. Y las dos diagonales de la casa deben medir igual','Con un nivel de burbuja en cada esquina'],c:1,why:'El triángulo 3-4-5 garantiza un ángulo recto, y diagonales iguales confirman que el rectángulo no quedó chueco.'},
+ how:['Clava una estaca en cada esquina exacta según el plano.','Instala caballetes (batter boards) de 3 a 4 ft afuera de cada esquina para no perder el trazo al excavar.','Tensa hilo de albañil entre caballetes, a nivel, marcando el borde exterior.','Comprueba escuadra con el 3-4-5 (o 6-8-10 ft) y que las dos diagonales midan igual.'],
+ tools:['Estacas','Mazo','Hilo de albañil (mason line)','Cinta de 100 ft','Nivel láser'],mat:['Madera para caballetes','Hilo'],safe:'Marca las estacas con cinta de color para que nadie se tropiece.',days:1,cost:250,
+ q:{p:'¿Cómo compruebas que las esquinas estén a escuadra (90°)?',o:['A simple vista, alineando los hilos','Mido 6 ft en un lado y 8 ft en el otro: la diagonal debe dar 10 ft. Y las dos diagonales de la casa deben medir igual','Con un nivel de burbuja en cada esquina'],c:1,why:'El triángulo 3-4-5 garantiza un ángulo recto, y diagonales iguales confirman que el rectángulo no quedó chueco.'},
  n:()=>5,v:k=>k<4?'Colocar caballete en la esquina '+(k+1):'Tensar los hilos',
  u(k){if(k<4){const sx=k===0||k===3?-1:1,sz=k<2?1:-1,cx=sx*W/2,cz=sz*D/2;
    const st=bx(.05,.45,.05,M.wood,cx,0,cz);STAKES.push(st);drop(st);
@@ -341,10 +341,10 @@ const STEPS=[
    [[cx+sx*.4,cz+sz*1.2,1.5,.03],[cx+sx*1.2,cz+sz*.4,.03,1.5]].forEach(([x,z,w,d])=>bx(w,.12,d,M.wood,x,.32,z,g));
    [[cx-sx*.3,cz+sz*1.2],[cx+sx*1.2,cz+sz*1.2],[cx+sx*1.2,cz-sz*.3]].forEach(([x,z])=>bx(.06,.5,.06,M.wood,x,0,z,g));drop(g,.1)}
   else{[1,-1].forEach((sg,i)=>{const a=bx(W+2.4,.01,.01,M.string,0,.44,sg*D/2),b=bx(.01,.01,D+2.4,M.string,sg*W/2,.44,0);STRINGS.push(a,b);pop(a,i*.2);pop(b,.1+i*.2)})}}},
-{id:'dig',ph:1,t:'Excavar las zanjas de cimentación',d:'Con la excavadora abres una zanja por todo el perímetro, siguiendo los hilos. Ahí van a ir las zapatas de concreto.',
- how:['Excava por los hilos una zanja más ancha que la zapata (unos 60 cm o 24 in de zapata, más espacio para trabajar).','Baja hasta suelo firme y por debajo de la línea de congelamiento que marque el código local.','Apila la tierra a un lado: se usa después para el relleno.','Deja las paredes de la zanja verticales y el fondo sin tierra suelta.'],
- tools:['Excavadora','Pala','Nivel láser','Estadal'],mat:[],safe:'Zanjas de más de 1.5 m (5 ft) necesitan taludes o entibado. No te pares en el borde mientras trabaja la máquina.',days:2,cost:1800,
- q:{p:'¿Qué tan profundo excavas las zanjas?',o:['30 cm (12 in), lo justo para que no se vea','Hasta suelo firme y por debajo de la línea de congelamiento; aquí 60 cm (24 in)','2 m, para ir a la segura'],c:1,why:'La zapata debe apoyar en suelo firme sin alterar y quedar bajo la profundidad de congelamiento del código. Excavar de más solo cuesta tiempo y concreto.'},
+{id:'dig',ph:1,t:'Excavar las zanjas para los footings',d:'Con la excavadora abres una zanja por todo el perímetro, siguiendo los hilos. Ahí van a ir las zapatas de concreto.',
+ how:['Excava por los hilos una zanja más ancha que el footing (aquí footing de 24 in, más espacio para trabajar).','El IRC pide el fondo al menos 12 in bajo el terreno y por debajo de la frost line que fija tu condado (de 0 in en Florida a 48 in o más en el norte).','Apila la tierra a un lado: se usa después para el relleno.','Deja las paredes de la zanja verticales y el fondo sin tierra suelta.'],
+ tools:['Excavadora','Pala','Nivel láser','Estadal (grade rod)'],mat:[],safe:'OSHA: zanjas de 5 ft o más necesitan taludes, escalonado o caja de protección (trench box). No te pares en el borde mientras trabaja la máquina.',days:2,cost:1800,
+ q:{p:'¿Qué tan profundo excavas las zanjas?',o:['6 in, lo justo para que no se vea','Hasta suelo firme, mínimo 12 in y por debajo de la frost line local; aquí 24 in','6 ft, para ir a la segura'],c:1,why:'El footing debe apoyar en suelo firme sin alterar y quedar bajo la frost line para que el hielo no lo levante. Excavar de más solo cuesta tiempo y concreto.'},
  n:()=>4,v:k=>'Excavar zanja: '+SIDES[k].n,
  u(k){const sd=SIDES[k];if(k===0)STAKES.forEach(s=>gone(s));
   const cs=CELLS.filter(c=>trenchSide(c)===sd.k).sort((a,b)=>(sd.nz?a.cx-b.cx:a.cz-b.cz)*(k>1?-1:1));
@@ -356,82 +356,86 @@ const STEPS=[
   pl.position.set(sd.nx*(W/2+2.2)+(sd.nz?along:0),0.5,sd.nz*(D/2+2.2)+(sd.nx?-along:0));pl.castShadow=true;world.add(pl);PILES.push(pl);pop(pl,1.4);
   if(k===3)later(()=>tween(1.2,e=>{EX.position.x+=(18-EX.position.x)*e*.3;if(e>=1)EX.visible=false}),2.6)}},
 {id:'compact',ph:1,t:'Nivelar y compactar el fondo',d:'El fondo de la zanja debe quedar plano, firme y a la misma altura en todo el perímetro para que la zapata apoye parejo.',
- how:['Saca a mano la tierra suelta que dejó la máquina.','Pasa el apisonador (bailarina) en todo el fondo.','Con el nivel láser revisa que todo esté a la misma cota (±1 cm).','Si encuentras suelo blando, excava más y rellena con grava compactada.'],
+ how:['Saca a mano la tierra suelta que dejó la máquina.','Pasa el apisonador (bailarina) en todo el fondo.','Con el nivel láser revisa que todo esté a la misma altura (±1/2 in).','Si encuentras suelo blando, excava más y rellena con grava compactada.'],
  tools:['Apisonador (bailarina)','Nivel láser','Pala'],mat:[],safe:'El apisonador brinca: usa protección auditiva y cuida los pies.',days:1,cost:300,
  n:()=>1,v:()=>'Compactar y nivelar el fondo',u(){base.material.color.set('#6f5a44')}},
-{id:'insp1',ph:1,t:'Inspección de zanjas',d:'Antes de colar concreto, el inspector revisa la excavación. Sin su firma no puedes seguir.',
- how:['El inspector mide ancho y profundidad.','Revisa que el fondo sea suelo firme y no haya agua ni lodo.','Comprueba las distancias a los linderos.','Firma la tarjeta de inspección que está junto al permiso.'],
- tools:['Tarjeta de inspección'],mat:[],safe:'Ten la obra limpia y con acceso seguro para el inspector.',days:1,cost:150,
- n:()=>1,v:()=>'Pedir inspección',u(){toast('Inspector: zanjas aprobadas. Puedes armar y colar.','ok')}},
-{id:'rebar',ph:2,t:'Acero de refuerzo en las zapatas',d:'Colocas varillas corridas dentro de la zanja. El acero le da a la zapata la resistencia a la tensión que el concreto no tiene.',
- how:['Coloca dos varillas #4 (1/2 in) corridas a lo largo de la zapata.','Levanta la varilla 7.5 cm (3 in) del suelo con silletas (dobies) para que quede ahogada en concreto.','Traslapa las varillas unos 50 cm (40 diámetros) y amárralas con alambre.','En las esquinas usa varillas dobladas en L para que el refuerzo sea continuo.'],
- tools:['Cortadora de varilla','Dobladora','Gancho de amarre'],mat:['Varilla #4','Alambre recocido','Silletas'],safe:'Pon tapones a las puntas de varilla que sobresalgan.',days:1,cost:900,
+{id:'rebar',ph:2,t:'Varilla (rebar) en los footings',d:'Colocas varillas corridas dentro de la zanja. El acero le da a la zapata la resistencia a la tensión que el concreto no tiene.',
+ how:['Coloca dos varillas #4 (1/2 in) corridas a lo largo del footing.','Levanta la varilla 3 in del suelo con silletas (dobies): el concreto debe cubrirla al menos 3 in.','Traslapa las varillas 24 in (48 diámetros) y amárralas con alambre.','En las esquinas usa varillas dobladas en L para que el refuerzo sea continuo.'],
+ tools:['Cortadora de varilla','Dobladora','Gancho de amarre'],mat:['Varilla #4 grado 60','Alambre de amarre','Dobies'],safe:'Pon tapones a las puntas de varilla que sobresalgan.',days:1,cost:900,
  n:()=>4,v:k=>'Armar varilla: '+SIDES[k].n,
  u(k){const sd=SIDES[k].k,g=grp(world);[-.05,.25].forEach(o=>sideBox(sd,.3,.016,-.52,[o,o+.016],M.rebar,g));sideBox(sd,.3,.016,-.46,[.092,.108],M.rebar,g);drop(g,0,1)}},
-{id:'pour',ph:2,t:'Colar las zapatas de concreto',d:'Llega el camión revolvedor y llenas las zanjas con concreto hasta el nivel marcado. Esta es la base que carga toda la casa.',
+{id:'insp1',ph:2,t:'Inspección de footings',d:'Con la zanja lista y la varilla puesta, pides la inspección de footings al Building Department. Sin la firma del inspector no puedes colar.',
+ how:['Agenda la inspección en línea o por teléfono con un día de anticipación.','El inspector mide ancho, profundidad y distancia a los setbacks.','Revisa varilla, traslapes, silletas y que no haya agua ni lodo en la zanja.','Firma la tarjeta (job card). Si falla te deja una corrección y vuelves a pedirla.'],
+ tools:['Tarjeta de inspección'],mat:[],safe:'Ten la obra limpia y con acceso seguro para el inspector.',days:1,cost:150,
+ n:()=>1,v:()=>'Pedir inspección',u(){toast('Inspector: footings aprobados. Ya puedes colar.','ok')}},
+{id:'pour',ph:2,t:'Colar los footings',d:'Llega la olla (ready-mix truck) y llenas las zanjas con concreto: footing de 24 in de ancho por 12 in de alto. Esta es la base que carga toda la casa.',
  how:['Vierte desde la canaleta del camión, empezando por la esquina más lejana.','Vibra o pica el concreto para sacar el aire.','Enrasa a nivel con una regla.','Mantenlo húmedo mientras cura (riega o cubre con plástico).'],
- tools:['Camión revolvedor','Vibrador','Regla','Llana'],mat:['Concreto premezclado'],safe:'El concreto fresco quema la piel (es alcalino): botas altas, guantes y manga larga.',days:1,cost:2400,
- q:{p:'¿Qué concreto le pides a la planta?',o:['Uno barato, y en obra le agrego agua para que corra mejor','Concreto de 210 kg/cm² (3000 psi) y no se le agrega agua en la obra','Mortero de pegar block'],c:1,why:'Agregar agua en obra debilita el concreto. 3000 psi es lo típico para zapatas de casa.'},
- n:()=>4,v:k=>'Colar zapata: '+SIDES[k].n,u(k){grow(sideBox(SIDES[k].k,.4,.3,-.6,[-.2,.4],M.conc))}},
-{id:'dowels',ph:2,t:'Varillas verticales (bastones)',d:'Clavas varillas en el concreto fresco que van a subir dentro de los huecos del block para amarrar el muro con la zapata.',
- how:['Inserta varillas en forma de L cada 80 cm (32 in) mientras el concreto sigue fresco.','Que coincidan con los huecos del block que se van a rellenar.','Déjalas verticales y a plomo.'],
+ tools:['Camión revolvedor','Vibrador','Regla','Llana'],mat:['Concreto ready-mix 3000 psi'],safe:'El concreto fresco quema la piel (es alcalino): botas altas, guantes y manga larga.',days:1,cost:2400,
+ q:{p:'¿Qué concreto le pides a la planta?',o:['El más barato, y en obra le agrego agua para que corra mejor','3000 psi con el slump que pide el plano, sin agregarle agua en la obra','Mortero de pegar block'],c:1,why:'Agregar agua en obra debilita el concreto y el inspector puede rechazarlo. 3000 psi es lo típico en footings de casa (el IRC pide mínimo 2500).'},
+ n:()=>4,v:k=>'Colar footing: '+SIDES[k].n,u(k){grow(sideBox(SIDES[k].k,.4,.3,-.6,[-.2,.4],M.conc))}},
+{id:'dowels',ph:2,t:'Varillas verticales (dowels)',d:'Clavas varillas en el concreto fresco que van a subir dentro de los huecos del block para amarrar el stem wall con el footing.',
+ how:['Inserta varillas #4 en forma de L cada 32 in (o lo que pida el plano) mientras el concreto sigue fresco.','Que coincidan con los huecos del block que se van a rellenar.','Déjalas verticales y a plomo.'],
  tools:['Cinta métrica','Nivel'],mat:['Varilla #4 en L'],safe:'Tapones naranjas en las puntas.',days:.5,cost:300,
  n:()=>1,v:()=>'Colocar bastones',u(){perim(.1,.8).forEach(([x,z],i)=>{const d=bx(.016,.75,.016,M.rebar,x,-.32,z);DOWELS.push(d);drop(d,i*.01,1)})}},
-{id:'block',ph:2,t:'Muro de cimentación de block',d:'Sobre la zapata levantas el muro de block (stem wall) que sube la casa sobre el nivel del terreno.',
- how:['Primera hilada sobre una cama de mortero; revisa nivel y escuadra block por block.','Juntas de 1 cm (3/8 in) y block cuatrapeado (cada hilada se corre medio block).','Usa block de 20 cm (8 in).','Revisa el nivel con regla en cada hilada.'],
- tools:['Cuchara de albañil','Nivel','Hilo','Revolvedora'],mat:['Block de 8 in','Mortero'],safe:'Levanta el block doblando las rodillas, no la espalda.',days:3,cost:2200,
+{id:'block',ph:2,t:'Stem wall de block (CMU)',d:'Sobre el footing levantas el stem wall de block CMU que sube la casa sobre el terreno. El IRC pide el piso de madera al menos 8 in arriba del suelo exterior.',
+ how:['Primera hilada sobre una cama de mortero; revisa nivel y escuadra block por block.','Juntas de 3/8 in y block cuatrapeado (running bond).','Usa block CMU de 8 × 8 × 16 in.','Revisa el nivel con regla en cada hilada.'],
+ tools:['Cuchara de albañil','Nivel','Hilo','Revolvedora'],mat:['Block CMU 8 × 8 × 16 in','Mortero tipo S'],safe:'Levanta el block doblando las rodillas, no la espalda.',days:3,cost:2200,
  n:()=>3,v:k=>'Pegar hilada '+(k+1)+' de block',
  u(k){if(k===0)STRINGS.forEach((s,i)=>gone(s,i*.05));const y=-.3+k*.2;
   SIDES.forEach((sd,i)=>{const f=sd.k==='f'||sd.k==='b',len=f?W:D-.4;const m=texMat(TX.block,'#b5b2ab',len/.4,1,k%2?.5:0);const o=f?bx(W,.2,.2,m,0,y,(sd.nz)*(D/2-.1)):bx(.2,.2,D-.4,m,sd.nx*(W/2-.1),y,0);drop(o,i*.12,1.2)})}},
 {id:'grout',ph:2,t:'Rellenar celdas y colocar anclas',d:'Llenas con concreto los huecos del block donde están los bastones y dejas pernos de anclaje para sujetar la madera.',
- how:['Rellena con concreto fluido (grout) las celdas que tienen varilla.','Coloca pernos de anclaje de 1/2 in a no más de 1.8 m (6 ft) entre sí.','Pon un perno a 30 cm (12 in) de cada esquina y de cada unión de madera.','Deja salir unos 7 cm (2 3/4 in) de perno para la tuerca.'],
- tools:['Cubeta','Varilla para picar','Cinta métrica'],mat:['Grout','Pernos de anclaje 1/2 in'],safe:'Usa lentes: el grout salpica.',days:1,cost:400,
- q:{p:'¿Cada cuánto van los pernos de anclaje?',o:['Solo uno en cada esquina','Máximo cada 1.8 m (6 ft) y a 30 cm (12 in) de cada esquina','Cada 4 m para ahorrar'],c:1,why:'Los pernos evitan que el viento o un sismo deslicen o levanten la casa de la cimentación. El código pide máximo 6 ft entre ellos.'},
+ how:['Rellena con concreto fluido (grout) las celdas que tienen varilla.','Coloca anchor bolts de 1/2 in a no más de 6 ft entre sí (IRC R403.1.6).','Pon un perno a no más de 12 in de cada esquina y de cada unión de la sill plate.','Empotra el perno al menos 7 in en el concreto y deja salir lo suficiente para arandela y tuerca.'],
+ tools:['Cubeta','Varilla para picar','Cinta métrica'],mat:['Grout','Anchor bolts 1/2 in'],safe:'Usa lentes: el grout salpica.',days:1,cost:400,
+ q:{p:'¿Cada cuánto van los pernos de anclaje?',o:['Solo uno en cada esquina','Máximo cada 6 ft y a no más de 12 in de cada esquina','Cada 12 ft para ahorrar'],c:1,why:'Los pernos evitan que el viento o un sismo deslicen o levanten la casa de la cimentación. El código pide máximo 6 ft entre ellos.'},
  n:()=>1,v:()=>'Rellenar celdas y poner anclas',u(){DOWELS.forEach(d=>gone(d));perim(.1,1.8).forEach(([x,z],i)=>{const g=grp(world);bx(.016,.08,.016,M.metal,x,.3,z,g);bx(.05,.012,.05,M.metal,x,.34,z,g);pop(g,i*.03)})}},
 {id:'backfill',ph:2,t:'Impermeabilizar y rellenar',d:'Proteges la cara exterior del muro contra la humedad y regresas la tierra a la zanja, compactando por capas.',
- how:['Aplica impermeabilizante asfáltico en la cara exterior del muro, desde la zapata hasta el nivel del suelo.','Rellena con la tierra apartada en capas de 20 cm (8 in).','Compacta cada capa.','Deja pendiente hacia afuera para alejar el agua.'],
+ how:['Aplica impermeabilizante asfáltico en la cara exterior del muro, desde la zapata hasta el nivel del suelo.','Rellena con la tierra apartada en capas (lifts) de 8 in.','Compacta cada capa.','El IRC pide que el terreno baje 6 in en los primeros 10 ft alrededor de la casa.'],
  tools:['Brocha o rodillo','Minicargador','Apisonador'],mat:['Impermeabilizante asfáltico'],safe:'Ventila bien: el impermeabilizante tiene solventes.',days:1,cost:600,
  n:()=>2,v:k=>k?'Rellenar y compactar':'Aplicar impermeabilizante',
  u(k){if(!k){SIDES.forEach((sd,i)=>{const o=sd.nz?bx(W+.012,.33,.006,M.tar,0,-.3,sd.nz*(D/2+.003)):bx(.006,.33,D,M.tar,sd.nx*(W/2+.003),-.3,0);pop(o,i*.1)})}
   else{CELLS.filter(c=>trenchSide(c)).forEach((c,i)=>later(()=>{cell(c,true,'fill');lotUpd()},i*.004));PILES.forEach(p=>tween(.8,e=>p.scale.setScalar(Math.max(.2,1-e*.8))));BATTER.forEach(b=>gone(b))}}},
 {id:'slab',ph:2,t:'Losa de piso: grava, plástico y concreto',d:'Dentro del muro haces el piso: una cama de grava, una barrera de plástico contra la humedad y la losa de concreto.',
- how:['Antes de la losa van las tuberías de drenaje y agua bajo el piso (aquí no se simulan).','Extiende y compacta 10 cm (4 in) de grava.','Cubre con plástico de 6 mil traslapado 15 cm (6 in) y con cinta en las uniones.','Cuela 10 cm (4 in) de concreto con malla, nivela con regla y da acabado con llana.'],
+ how:['Antes de la losa van la plomería bajo el piso (underground plumbing) y su inspección (aquí no se simulan).','Extiende y compacta 4 in de grava.','Cubre con barrera de vapor de 6 mil, traslapada 6 in y con cinta en las uniones.','Cuela 4 in de concreto con malla o fibra, nivela con regla (screed) y da acabado con llana (power trowel).'],
  tools:['Rastrillo','Apisonador','Regla vibratoria','Llana mecánica'],mat:['Grava','Plástico 6 mil','Malla electrosoldada','Concreto'],safe:'Rodilleras y botas de hule para trabajar en concreto.',days:3,cost:4800,
  q:{p:'¿Cuánto esperas antes de cargar la losa con muros y material pesado?',o:['Unas horas, cuando ya no se ve mojado','Mínimo 7 días (alcanza unos 70% de su resistencia; 100% a los 28)','No hay que esperar'],c:1,why:'El concreto gana resistencia con el curado. Cargar antes puede agrietarlo.'},
- n:()=>3,v:k=>['Extender grava','Colocar barrera de vapor','Colar la losa'][k],
+ n:()=>3,v:k=>['Extender grava','Colocar barrera de vapor 6 mil','Colar la losa (slab)'][k],
  u(k){const w=W-.4,d=D-.4;if(k===0)grow(bx(w,.15,d,texMat(TX.gravel,'#fff',w/1.5,d/1.5),0,0,0));if(k===1)pop(bx(w,.004,d,M.poly,0,.15,0));if(k===2)grow(bx(w,.146,d,M.slab,0,.154,0),0,1.5)}},
 {id:'sill',ph:3,t:'Solera de desplante (sill plate)',d:'La primera madera de la casa: una tabla tratada que se atornilla a los pernos de anclaje sobre el muro.',
- how:['Marca y barrena agujeros en la tabla donde caen los pernos.','Pon espuma selladora (sill seal) sobre el muro.','Coloca la tabla con su arandela y tuerca en cada perno.','Revisa que quede a nivel y al borde exterior del muro.'],
- tools:['Taladro','Llave de tuercas','Cinta métrica'],mat:['2x6 tratado a presión','Sill seal','Arandelas y tuercas'],safe:'Usa guantes y cubrebocas al cortar madera tratada.',days:1,cost:500,
- q:{p:'¿Qué madera va directo sobre el concreto?',o:['Pino normal sin tratar','Madera tratada a presión, con espuma selladora abajo','Triplay'],c:1,why:'El concreto pasa humedad. La madera tratada resiste la pudrición y las termitas.'},
+ how:['Marca y barrena agujeros en la tabla donde caen los pernos.','Pon espuma selladora (sill seal) sobre el muro.','Coloca la tabla con arandela cuadrada de 3 × 3 in y tuerca en cada perno.','Revisa que quede a nivel y al borde exterior del muro.'],
+ tools:['Taladro','Llave de tuercas','Cinta métrica'],mat:['2x6 tratado a presión (PT)','Sill seal','Arandelas de 3 × 3 in y tuercas'],safe:'Usa guantes y cubrebocas al cortar madera tratada.',days:1,cost:500,
+ q:{p:'¿Qué madera va directo sobre el concreto?',o:['Pino normal sin tratar','Madera tratada a presión (PT), con sill seal abajo','Plywood'],c:1,why:'El concreto pasa humedad. La madera tratada resiste la pudrición y las termitas.'},
  n:()=>1,v:()=>'Atornillar la solera',u(){SIDES.forEach((sd,i)=>drop(sd.nz?bx(W,.04,.14,M.pt,0,.3,sd.nz*(D/2-.07)):bx(.14,.04,D-.28,M.pt,sd.nx*(W/2-.07),.3,0),i*.1,1))}},
 {id:'walls',ph:3,t:'Armar y levantar los muros',d:'Cada muro se arma acostado sobre la losa y luego se levanta entre varios. Fíjate en los huecos de puertas y ventanas con su dintel.',
- how:['Arma el muro en el piso: solera inferior, doble solera superior y polines (studs) cada 16 in.','En cada hueco: poste rey (king stud), poste de apoyo (jack stud), dintel (header) y, en ventanas, antepecho y cojinetes (cripples).','Entre varias personas levanta el muro y clávalo a la solera de desplante.','Clava las esquinas entre sí y traslapa la solera superior en las uniones.'],
- tools:['Pistola de clavos','Martillo','Sierra circular','Escuadra','Nivel de 4 ft'],mat:['2x4 para polines y soleras','2x10 para dinteles','Clavos 16d'],safe:'Levanta muros con suficiente gente y nunca te pongas del lado hacia donde podría caer.',days:4,cost:6500,
- q:{p:'¿A qué separación van los polines (studs)?',o:['40 cm (16 in) al centro','80 cm (32 in) al centro, para ahorrar madera','Donde caigan, sin medir'],c:0,why:'Las hojas de OSB y de tablaroca miden 4 ft (48 in), justo 3 espacios de 16 in. Así las orillas siempre caen sobre un polín.'},
+ how:['Arma el muro en el piso: bottom plate, doble top plate y studs a 16 in o.c. (on center).','En cada hueco (rough opening): king stud, jack stud, header y, en ventanas, rough sill y cripples.','Entre varias personas levanta el muro y clávalo a la solera de desplante.','Clava las esquinas entre sí y traslapa el segundo top plate al menos 24 in en las uniones.'],
+ tools:['Pistola de clavos','Martillo','Sierra circular','Escuadra','Nivel de 4 ft'],mat:['2x4 studs de 92 5/8 in','2x10 para headers','Clavos 16d'],safe:'Levanta muros con suficiente gente y nunca te pongas del lado hacia donde podría caer. Lentes con la pistola de clavos.',days:4,cost:6500,
+ q:{p:'¿A qué separación van los studs?',o:['16 in o.c. (on center)','32 in o.c., para ahorrar madera','Donde caigan, sin medir'],c:0,why:'Las hojas de OSB y de drywall miden 4 × 8 ft: 48 in son justo 3 espacios de 16 in, así las orillas siempre caen sobre un stud.'},
  n:()=>4,v:k=>'Levantar el muro '+wallList()[k].n,
  u(k){const w=wallList()[k],o=grp(world,w.x,FY,w.z);o.rotation.y=w.ry;const p=grp(o);frameWall(w,p);WALLS[w.k]={w,o,p};tween(1.5,e=>p.rotation.x=-Math.PI/2*(1-e))}},
 {id:'brace',ph:3,t:'Plomear, alinear y apuntalar',d:'Antes de seguir, cada muro debe quedar perfectamente vertical y recto. Lo sujetas con puntales temporales.',
- how:['Revisa plomo en cada esquina con nivel de 4 ft o plomada.','Tensa un hilo en la parte superior para ver que el muro esté recto.','Clava puntales diagonales de 2x4 del muro a bloques en el piso.','No quites los puntales hasta que estén las armaduras y el forro.'],
+ how:['Revisa plomo (plumb) en cada esquina con nivel de 4 ft o plomada.','Tensa un hilo en la parte superior para ver que el muro esté recto.','Clava puntales diagonales de 2x4 del muro a bloques en el piso.','No quites los puntales hasta que estén las armaduras y el forro.'],
  tools:['Nivel','Plomada','Hilo'],mat:['2x4 para puntales'],safe:'No te recargues en un muro sin apuntalar.',days:1,cost:400,
  n:()=>1,v:()=>'Plomear y apuntalar',u(){Object.values(WALLS).forEach((W2,j)=>{const L=W2.w.L;[-L/4,L/4].forEach((u,i)=>{const b=beam([u,1.9,-.03],[u,-.04,-1.6],.04,.09,M.wood2,W2.p);BRACES.push(b);pop(b,j*.1+i*.05)})})}},
-{id:'sheath',ph:3,t:'Forro de OSB en muros',d:'Cubres los muros con hojas de OSB. Esto hace la estructura rígida contra el viento y sismos.',
+{id:'sheath',ph:3,t:'Sheathing de OSB en muros',d:'Cubres los muros con hojas de OSB de 4 × 8 ft. Esto hace la estructura rígida contra viento y sismos (shear walls).',
  how:['Hojas de OSB de 7/16 in, en vertical, con las orillas sobre un polín.','Deja 1/8 in de separación entre hojas para que se dilaten.','Clava cada 6 in en las orillas y cada 12 in en el centro.','Corta los huecos de puertas y ventanas con la rotomartillo o sierra.'],
  tools:['Pistola de clavos','Sierra circular','Herramienta rotatoria'],mat:['OSB 7/16 in','Clavos 8d'],safe:'Lentes de seguridad al cortar; la hoja puede rebotar.',days:2,cost:2200,
  n:()=>4,v:k=>'Forrar el muro '+wallList()[k].n,
  u(k){const w=wallList()[k];skin(w,WALLS[w.k].p,TH,.012,i=>i%2?M.osb1:M.osb2,1.22).forEach((o,i)=>slide(o,i*.04,.6))}},
-{id:'truss',ph:4,t:'Montar las armaduras (trusses)',d:'Las armaduras son triángulos de madera hechos en fábrica que forman el techo. Se colocan una por una sobre los muros.',
- how:['Marca la solera superior cada 24 in.','Sube las armaduras con grúa o a mano y gíralas a su posición.','Fíjalas con clips contra huracán (hurricane ties).','Arriostra con tablas a lo largo mientras colocas las demás.'],
- tools:['Grúa o pluma','Pistola de clavos','Cinta métrica'],mat:['Armaduras de fábrica','Clips de huracán','Tablas para arriostrar'],safe:'Arnés anticaídas al trabajar en las soleras.',days:2,cost:5200,
- q:{p:'¿Cada cuánto colocas las armaduras?',o:['Cada 60 cm (24 in) al centro, como indica el fabricante','Cada 1.5 m para ir más rápido','Pegadas una con otra'],c:0,why:'Las armaduras se diseñan para 24 in. Más separadas, el techo se pandea; las hojas de 4 ft caen justo sobre ellas.'},
- n:()=>trussX().length,v:k=>'Colocar armadura '+(k+1)+' de '+trussX().length,
+{id:'insp2',ph:3,t:'Inspección de framing y sheathing',d:'Antes de tapar los muros, el inspector revisa la estructura y el clavado del sheathing. En EE. UU. es una de las inspecciones que más correcciones deja.',
+ how:['Revisa tamaño de headers, separación de studs y que los top plates estén traslapados.','Cuenta el clavado del OSB en los shear walls (cada 6 in en orillas, 12 in en el centro).','Revisa anchor bolts, hurricane ties y que no haya cortes en studs fuera de norma.','Firma la job card o deja una lista de correcciones.'],
+ tools:['Job card','Planos aprobados'],mat:[],safe:'Deja escaleras firmes y la obra limpia para el inspector.',days:1,cost:150,
+ n:()=>1,v:()=>'Pedir inspección de framing',u(){toast('Inspector: framing aprobado. Sigue con el techo.','ok')}},
+{id:'truss',ph:4,t:'Montar los trusses',d:'Los trusses son armaduras de madera hechas en fábrica, con su plano de ingeniería. Se colocan una por una sobre los muros.',
+ how:['Marca la solera superior cada 24 in.','Sube los trusses con grúa (crane) o a mano y gíralos a su posición.','Fíjalos con hurricane ties (Simpson H2.5 o el que pida el plano).','Arriostra según el truss package mientras colocas los demás.'],
+ tools:['Grúa o pluma','Pistola de clavos','Cinta métrica'],mat:['Armaduras de fábrica','Clips de huracán','Tablas para arriostrar'],safe:'OSHA pide protección contra caídas desde 6 ft: arnés y línea de vida.',days:2,cost:5200,
+ q:{p:'¿Cada cuánto colocas los trusses?',o:['24 in o.c., como indica el plano del fabricante','Cada 5 ft para ir más rápido','Pegados uno con otro'],c:0,why:'Los trusses se diseñan para 24 in o.c. Más separados, el techo se pandea; las hojas de 8 ft caen justo sobre ellos.'},
+ n:()=>trussX().length,v:k=>'Colocar truss '+(k+1)+' de '+trussX().length,
  u(k){const x=trussX()[k],g=grp(roofG,x,Y0,0),s=D/2,P=z=>[0,.045+(s-Math.abs(z))*.5,z];
   beam([0,.045,-s],[0,.045,s],.04,.09,M.wood,g);beam(P(-s-OH),P(0),.04,.09,M.wood,g);beam(P(s+OH),P(0),.04,.09,M.wood,g);
   const b1=[0,.045,-s/3],b2=[0,.045,s/3];[[P(-s/2),b1],[b1,P(0)],[P(0),b2],[b2,P(s/2)]].forEach(([a,b])=>beam(a,b,.035,.07,M.wood2,g));
-  drop(g,0,3);if(k===trussX().length-1){later(()=>{BRACES.forEach((b,i)=>gone(b,i*.03))},.6);if(!INSTANT)toast('Armaduras listas: ya puedes quitar los puntales.')}}},
-{id:'deck',ph:4,t:'Forro del techo (OSB)',d:'Cubres las armaduras con hojas de OSB, de abajo hacia arriba, y forras los triángulos de los lados (hastiales).',
- how:['Primera fila en el alero, hojas horizontales.','Cuatrapea las juntas entre filas.','Pon clips H entre armaduras en las juntas de las hojas.','Clava cada 6 in en orillas y 12 in en el centro.'],
- tools:['Pistola de clavos','Sierra circular','Arnés'],mat:['OSB 7/16 in','Clips H'],safe:'Arnés y línea de vida en el techo. Nunca trabajes solo en las alturas.',days:1.5,cost:1800,
+  drop(g,0,3);if(k===trussX().length-1){later(()=>{BRACES.forEach((b,i)=>gone(b,i*.03))},.6);if(!INSTANT)toast('Trusses listos: ya puedes quitar los puntales.')}}},
+{id:'deck',ph:4,t:'Roof sheathing (OSB)',d:'Cubres los trusses con hojas de OSB, de abajo hacia arriba, y forras los triángulos de los lados (gables).',
+ how:['Primera fila en el alero, hojas horizontales.','Cuatrapea las juntas entre filas.','Pon H-clips entre trusses en las juntas de las hojas.','Clava cada 6 in en orillas y 12 in en el centro.'],
+ tools:['Pistola de clavos','Sierra circular','Arnés'],mat:['OSB 7/16 in','H-clips'],safe:'Arnés y línea de vida en el techo. Nunca trabajes solo en las alturas.',days:1.5,cost:1800,
  n:()=>Math.ceil(Ls()/1.22),v:k=>'Colocar fila '+(k+1)+' de OSB',
  u(k){const z2=Ls()-k*1.22,z1=Math.max(0,z2-1.22);slopes().forEach((s,i)=>drop(bx(RL(),.012,z2-z1,k%2?M.osb1:M.osb2,0,0,(z1+z2)/2,s),i*.15,1.5));
   if(k===this.n()-1)gable(M.osb1,0,.012)}},
@@ -441,14 +445,14 @@ const STEPS=[
  n:()=>1,v:()=>'Colocar fascia y gotero',
  u(){const zf=D/2+OH,ey=RY()-zf*.5;[1,-1].forEach((sg,i)=>drop(bx(RL(),.22,.03,M.trim,0,ey-.2,sg*(zf+.015),roofG),i*.15,1));slopes().forEach(s=>pop(bx(RL(),.02,.06,M.metal,0,.012,Ls()-.03,s)))}},
 {id:'under',ph:4,t:'Membrana bajo teja (underlayment)',d:'Una capa impermeable sobre el OSB. Es la segunda defensa contra el agua por si alguna teja falla.',
- how:['En el alero pon primero membrana autoadherible contra hielo y agua.','Desenrolla la membrana horizontal empezando abajo.','Traslapa cada fila unos 15 cm (6 in).','Fija con clavos de botón.'],
- tools:['Engrapadora','Navaja','Línea de gis'],mat:['Membrana sintética','Clavos de botón'],safe:'La membrana es resbalosa: zapatos con buen agarre.',days:.5,cost:500,
+ how:['En climas fríos, el IRC pide ice and water shield en el alero.','Desenrolla la membrana horizontal empezando abajo.','Traslapa cada fila (lo típico son 4 a 6 in; sigue al fabricante).','Fija con clavos de botón.'],
+ tools:['Engrapadora','Navaja','Línea de gis'],mat:['Underlayment sintético','Clavos de botón (cap nails)'],safe:'La membrana es resbalosa: zapatos con buen agarre.',days:.5,cost:500,
  n:()=>Math.ceil(Ls()/.9),v:k=>'Colocar fila '+(k+1)+' de membrana',
  u(k){const z2=Ls()-k*.85,z1=Math.max(0,z2-.9);slopes().forEach((s,i)=>pop(bx(RL(),.003,z2-z1,M.under,0,.012+k*.0004,(z1+z2)/2,s),i*.1))}},
 {id:'shingle',ph:4,t:'Tejas asfálticas (shingles)',d:'Pones las tejas fila por fila. Cada fila tapa los clavos de la de abajo.',
- how:['Primero una hilera de arranque (starter) en el alero.','Alinea cada fila con una línea de gis.','4 clavos por teja (6 en zonas de mucho viento), justo en la línea de clavado.','Exposición de 5 in y juntas desfasadas entre filas.'],
+ how:['Primero una hilera de arranque (starter) en el alero.','Alinea cada fila con una línea de gis.','4 clavos por teja (6 en zonas de viento fuerte), justo en la línea de clavado.','Exposición de 5 5/8 in (architectural shingles) y juntas desfasadas entre filas.'],
  tools:['Pistola de clavos para techo','Navaja','Línea de gis','Arnés'],mat:['Tejas asfálticas','Hilera de arranque','Clavos para techo'],safe:'Arnés obligatorio. No subas al techo con lluvia o rocío.',days:2,cost:4200,
- q:{p:'¿Desde dónde empiezas a poner tejas?',o:['Desde la cumbrera hacia abajo','Desde el alero hacia arriba, con hilera de arranque','De un lado del techo en franjas verticales'],c:1,why:'Cada fila tapa los clavos de la anterior y el agua escurre por encima. Empezando arriba, el agua se metería debajo.'},
+ q:{p:'¿Desde dónde empiezas a poner tejas?',o:['Desde la cumbrera (ridge) hacia abajo','Desde el alero hacia arriba, con starter strip','De un lado del techo en franjas verticales'],c:1,why:'Cada fila tapa los clavos de la anterior y el agua escurre por encima. Empezando arriba, el agua se metería debajo.'},
  n:()=>Math.ceil(Ls()/1),v:k=>'Colocar fila '+(k+1)+' de tejas',
  u(k){const z2=Ls()-k*.97,z1=Math.max(0,z2-1);slopes().forEach((s,i)=>drop(bx(RL(),.016,z2-z1,texMat(TX.shingle,'#5a5f68',RL(),(z2-z1)/.5),0,.016+k*.002,(z1+z2)/2,s),i*.15,.6))}},
 {id:'ridge',ph:4,t:'Caballete y ventilación',d:'Cierras la parte más alta del techo con el caballete, que también deja salir el aire caliente del ático.',
@@ -456,11 +460,11 @@ const STEPS=[
  tools:['Pistola de clavos','Sierra circular','Navaja'],mat:['Ventila de cumbrera','Tejas de caballete'],safe:'El punto más alto: asegura tu arnés al anclaje.',days:.5,cost:400,
  n:()=>1,v:()=>'Colocar el caballete',u(){drop(bx(RL(),.06,.38,M.shg,0,RY()-.01,0,roofG),0,1)}},
 {id:'wrap',ph:5,t:'Barrera de humedad (house wrap)',d:'Envuelves los muros con una membrana que deja salir el vapor pero no deja entrar el agua.',
- how:['Empieza abajo y sube, para que cada capa traslape a la de abajo.','Traslapa 15 cm (6 in) horizontal y 30 cm (12 in) vertical.','Fija con grapas o clavos de botón.','En ventanas corta en forma de I y dobla las solapas hacia adentro.'],
+ how:['Empieza abajo y sube, para que cada capa traslape a la de abajo.','Traslapa 6 in en horizontal y 12 in en vertical.','Fija con grapas o clavos de botón.','En ventanas corta en forma de I y dobla las solapas hacia adentro.'],
  tools:['Engrapadora','Navaja','Cinta para house wrap'],mat:['House wrap','Cinta'],safe:'Con viento la membrana jala fuerte: trabaja en parejas.',days:1,cost:700,
  n:()=>4,v:k=>'Envolver el muro '+wallList()[k].n,u(k){const w=wallList()[k];skin(w,WALLS[w.k].p,TH+.012,.004,()=>M.wrap,2.7).forEach((o,i)=>slide(o,i*.05,.4))}},
 {id:'flash',ph:5,t:'Cinta tapajuntas en los huecos',d:'Sellas las orillas de cada hueco con cinta autoadherible para que el agua nunca llegue a la madera.',
- how:['Primero la cinta del antepecho (abajo), subiendo 15 cm por los lados.','Después las cintas de los lados.','La de arriba va hasta después de poner la ventana, sobre la aleta.','Presiona bien con rodillo.'],
+ how:['Primero la cinta del sill (abajo), subiendo 6 in por los lados.','Después las cintas de los lados.','La de arriba va hasta después de poner la ventana, sobre la aleta.','Presiona bien con rodillo.'],
  tools:['Rodillo','Navaja'],mat:['Cinta tapajuntas (flashing tape)'],safe:'Cuidado con la navaja: corta alejándote del cuerpo.',days:.5,cost:300,
  q:{p:'¿En qué orden pones la cinta alrededor del hueco?',o:['Arriba, lados y al final abajo','Abajo, lados y arriba (como tejas: lo de arriba traslapa a lo de abajo)','No importa el orden'],c:1,why:'Igual que en el techo: cada pieza de arriba se encima sobre la de abajo y el agua resbala hacia afuera.'},
  n:()=>1,v:()=>'Encintar todos los huecos',
@@ -489,13 +493,13 @@ const STEPS=[
  u(){Object.values(WALLS).forEach(({w,p})=>w.ops.forEach((o,i)=>{const z=TH+.055,g=grp(p);bx(.014,o.top-o.bot,.01,M.caulk,o.a-.002,o.bot,z,g);bx(.014,o.top-o.bot,.01,M.caulk,o.b+.002,o.bot,z,g);bx(o.b-o.a+.02,.014,.01,M.caulk,o.u,o.top,z,g);pop(g,i*.08)}))}},
 {id:'siding',ph:6,t:'Revestimiento exterior (siding)',d:'Elige el color y reviste los muros con tablas horizontales. Al final pones molduras en esquinas y alrededor de puertas y ventanas.',
  how:['Coloca una tira de arranque nivelada en la parte baja.','Instala las tablas de abajo hacia arriba, traslapando 1 1/4 in.','Clava en la parte de arriba de cada tabla, sin apretar de más (el material se dilata).','Termina con molduras en esquinas, ventanas y puertas.'],
- tools:['Sierra ingletadora','Nivel','Pistola de clavos','Gis'],mat:['Siding de fibrocemento o vinil','Molduras','Clavos galvanizados'],safe:'Al cortar fibrocemento usa cubrebocas N95: el polvo tiene sílice.',days:4,cost:5500,
+ tools:['Sierra ingletadora','Nivel','Pistola de clavos','Gis'],mat:['Siding de fibrocemento (fiber cement) o vinyl','Trim','Clavos galvanizados'],safe:'Al cortar fibrocemento usa N95 y sierra con aspiradora: OSHA regula el polvo de sílice.',days:4,cost:5500,
  n:()=>4,v:k=>'Revestir el muro '+wallList()[k].n,
  u(k){const w=wallList()[k],p=WALLS[w.k].p;skin(w,p,TH+.02,.02,(i,ww,hh)=>texMat(TX.lap,S.siding,1,hh/.18),0).forEach((o,i)=>slide(o,i*.04,.5));
   const z=TH+.05,ext=(w.side?TH:0)+.06;[-1,1].forEach(sg=>pop(bx(.1,H+.1,.02,M.trim,sg*(w.L/2+ext-.05),-.1,z,p),.3));
   w.ops.forEach((o,i)=>{const g=grp(p);bx(.1,o.top-o.bot+.1,.02,M.trim,o.a-.05,o.bot-(o.bot?.05:0),z,g);bx(.1,o.top-o.bot+.1,.02,M.trim,o.b+.05,o.bot-(o.bot?.05:0),z,g);bx(o.b-o.a+.2,.12,.02,M.trim,o.u,o.top,z,g);if(o.bot)bx(o.b-o.a+.2,.08,.03,M.trim,o.u,o.bot-.08,z,g);pop(g,.4+i*.1)});
   if(k===3)gable(texMat(TX.lap,S.siding,1,1/.18),.012,.02)}},
-{id:'final',ph:6,t:'Inspección final',d:'El inspector revisa toda la obra exterior. Si aprueba, la casa queda lista por fuera para seguir con instalaciones y acabados interiores.',
+{id:'final',ph:6,t:'Inspección final del exterior',d:'El inspector revisa toda la obra exterior. Con eso la casa queda lista por fuera; faltarían instalaciones, aislamiento, drywall y la inspección final para el Certificate of Occupancy (CO).',
  how:['Revisa que todo coincida con los planos aprobados.','Verifica tapajuntas, sellos, techo y anclajes.','Revisa la pendiente del terreno alejando el agua.','Firma la tarjeta de inspección.'],
  tools:['Tarjeta de inspección'],mat:[],safe:'Retira escombro, clavos y material suelto antes de la visita.',days:1,cost:300,
  n:()=>1,v:()=>'Pedir inspección final',u(){PILES.forEach(p=>gone(p))}}
@@ -554,19 +558,19 @@ function card(i){const st=STEPS[i],live=i===S.step&&!S.fin,n=st.n(),k=live?S.pro
  h+=chips('Herramientas',st.tools)+chips('Materiales',st.mat);
  h+=`<p class="safe"><b>Seguridad:</b> ${esc(st.safe)}</p><p class="meta">Tiempo estimado: ${st.days} ${st.days===1?'día':'días'} · Costo estimado: $${fmt(stepCost(st)*fac())}</p>`;
  return h}
-function planUI(ed){return `<div class="sizes" role="group" aria-label="Tamaño">${Object.entries(SIZES).map(([k,z])=>`<button data-size="${k}" aria-pressed="${S.size===k}" ${ed?'':'disabled'}><b>${z.n}</b>${z.W} × ${z.D} m · ${z.ft}</button>`).join('')}</div>
+function planUI(ed){return `<div class="sizes" role="group" aria-label="Tamaño">${Object.entries(SIZES).map(([k,z])=>`<button data-size="${k}" aria-pressed="${S.size===k}" ${ed?'':'disabled'}><b>${z.n}</b>${z.ft} · ${z.sf} sq ft</button>`).join('')}</div>
  <svg id="plan" role="img" aria-label="Plano de planta"></svg><div class="legend">${ed?'Toca un hueco para cambiar: vacío, ventana (V), puerta (P). ':''}${allOps('win').length} ventanas · ${allOps('door').length} puertas</div>`}
 function drawPlan(){const sv=$('#plan');if(!sv)return;const m=1.4,ed=S.step===0&&S.prog===0;
  sv.setAttribute('viewBox',`${-W/2-m} ${-D/2-m} ${W+2*m} ${D+2*m+.6}`);
  let h=`<rect x="${-W/2}" y="${-D/2}" width="${W}" height="${D}" fill="#fff" stroke="#1b1d20" stroke-width=".2"/>`;
- h+=`<text x="0" y="${D/2+m+.3}" font-size=".55" text-anchor="middle" fill="#555">Frente · calle</text><text x="0" y=".2" font-size=".6" text-anchor="middle" fill="#999">${W} × ${D} m</text>`;
+ h+=`<text x="0" y="${D/2+m+.3}" font-size=".55" text-anchor="middle" fill="#555">Frente · calle</text><text x="0" y=".2" font-size=".6" text-anchor="middle" fill="#999">${SIZES[S.size].ft}</text>`;
  wallList().forEach(w=>{slotU(w.su).forEach((u,i)=>{const v=S.slots[w.k+i]||0,c=Math.cos(w.ry),s=Math.sin(w.ry),dx=c,dz=-s,nx=s,nz=c;
   const px=w.x+u*dx+TH*nx,pz=w.z+u*dz+TH*nz,len=v===2?.95:1.2,horiz=Math.abs(dx)>.5,wd=horiz?len:.45,ht=horiz?.45:len;
   const fill=v===2?'#7a2e22':v===1?'#8ec5ea':'transparent',str=v?'#1b1d20':'#a0a0a0';
   h+=`<g class="sl" data-slot="${w.k+i}" ${ed?'tabindex="0" role="button"':''} aria-label="Hueco ${i+1} muro ${w.n}"><rect x="${px-wd/2}" y="${pz-ht/2}" width="${wd}" height="${ht}" fill="${fill}" stroke="${str}" stroke-width=".06" ${v?'':'stroke-dasharray=".15 .1"'}/>${v?`<text x="${px+(horiz?0:nx*.75)}" y="${pz+(horiz?nz*.8:0)+.2}" font-size=".55" font-weight="700" text-anchor="middle" fill="#1b1d20">${v===2?'P':'V'}</text>`:''}</g>`})});
  sv.innerHTML=h}
 function showFinal(){const b=budget(),q=S.quality;const m=$('#modal');
- m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Inspección final aprobada</h2><p>Terminaste la obra exterior de tu casa ${esc(SIZES[S.size].n.toLowerCase())} de ${W} × ${D} m.</p>
+ m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Inspección final aprobada</h2><p>Terminaste la obra exterior de tu casa ${esc(SIZES[S.size].n.toLowerCase())} de ${SIZES[S.size].ft} (${SIZES[S.size].sf} sq ft).</p>
  <div class="sum"><div><span>Días de obra</span><b>${Math.ceil(S.day)}</b></div><div><span>Costo total</span><b>$${fmt(S.cost)}</b></div><div><span>Calidad</span><b>${q}%</b></div><div><span>Errores de obra</span><b>${S.errors}</b></div></div>
  <p class="meta">Presupuesto sin errores: $${fmt(b)}. ${S.errors?'Cada decisión equivocada costó retrabajo.':'Obra perfecta: ninguna decisión equivocada.'}</p>
  <div class="row"><button class="pri" id="mClose">Ver mi casa</button><button class="sec" id="mNew">Construir otra</button></div></div>`;m.hidden=false;$('#mClose').focus()}
