@@ -27,7 +27,7 @@ Todas las casas llevan muros interiores (pasillo, recámaras y cocina), y con ba
 2. **Excavación**: zanjas y compactación
 3. **Cimentación**: rebar, inspección de footings, footings, dowels, stem wall de block, anchor bolts, impermeabilización, plomería bajo la losa (drenaje, línea de agua y prueba, en slab y basement) antes de colar, slab
 4. **Framing**: sill plate, muros, apuntalado, sheathing de OSB, inspección de framing
-5. **Techo**: armaduras, forro, fascia y gotero, membrana, tejas, caballete
+5. **Techo**: armaduras, sub-fascia y box eaves, forro, gotero, membrana, tejas, caballete
 6. **Puertas y ventanas**: house wrap, cinta tapajuntas, ventanas, puertas, sellado
 7. **Instalaciones MEP (rough-in)**: plomería (DWV con vent stack, PEX, water heater, tina), HVAC (furnace, condensadora, ductos y registros), eléctrico (medidor, panel de 200 A, cajas, Romex, luces) e inspección de rough-in. Se hace con la casa techada y antes del siding y drywall; en crawl space y basement la plomería, el furnace y los ductos van bajo el piso, y los registros quedan en el piso
 8. **Exterior**: box eaves y soffit ventilado, siding con color a elegir

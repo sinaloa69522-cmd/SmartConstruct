@@ -534,6 +534,14 @@ const ALL=[
  tools:['Navaja','Cinta'],mat:['Plástico 6 mil','Cinta'],safe:'En espacios bajos usa rodilleras y lámpara; revisa que no haya animales.',days:.5,cost:450,
  q:{p:'¿Qué va en el suelo del crawl space?',o:['Nada, la tierra respira','Plástico de 6 mil cubriendo todo el suelo, traslapado 6 in','Solo un poco de grava'],c:1,why:'Sin barrera, la humedad sube y pudre los joists, y aparece moho. El IRC pide un vapor retarder en el suelo del crawl space.'},
  n:()=>1,v:()=>'Tender el plástico',u(){pop(bx(W-.4,.004,D-.4,M.poly,0,.006,0))}},
+{id:'caccess',ph:2,f:['crawl'],t:'Acceso al crawl space',d:'Dejas una entrada al crawl space en el stem wall para poder revisar plomería, ductos y cables debajo del piso.',
+ how:['El IRC R408.4 pide un acceso de al menos 16 × 24 in si es por el muro de cimentación (18 × 24 in si es por el piso).','El hueco se deja al pegar el block, con un dintel (lintel) de concreto o acero arriba.','Si hay equipo (furnace o bomba) en el crawl space, el acceso debe ser lo bastante grande para sacar el equipo (IRC M1305).','Pon un marco de madera tratada y una puerta de acceso con cierre, para que no entren animales ni agua.'],
+ tools:['Nivel','Taladro con broca para concreto','Pistola de clavos'],mat:['Lintel','Marco de madera tratada (PT)','Puerta de acceso para crawl space','Tornillos Tapcon'],safe:'Antes de entrar al crawl space revisa que no haya agua, animales ni cables sueltos.',days:.5,cost:350,
+ q:{p:'¿Qué tamaño mínimo pide el IRC para el acceso al crawl space por el muro?',o:['12 × 12 in','16 × 24 in','No hace falta acceso'],c:1,why:'Con 16 × 24 in cabe una persona para revisar y reparar las instalaciones bajo el piso.'},
+ n:()=>2,v:k=>k?'Colocar la puerta de acceso':'Abrir el hueco con su lintel y marco',
+ u(k){const x=W/2+.005,z=-.8,g=grp(world);
+  if(!k){bx(.02,.42,.62,M.dark,x,.12,z,g);bx(.03,.08,.8,M.conc,x+.005,.54,z,g);[[-.33],[.33]].forEach(([d])=>bx(.025,.42,.04,M.pt,x+.008,.12,z+d,g));bx(.025,.04,.7,M.pt,x+.008,.1,z,g);pop(g)}
+  else{bx(.02,.4,.6,M.metal,x+.02,.13,z,g);for(let i=0;i<4;i++)bx(.01,.02,.48,M.dark,x+.031,.2+i*.08,z,g);bx(.03,.06,.03,M.dark,x+.04,.3,z+.24,g);pop(g)}}},
 {id:'bslab',ph:2,f:['base'],t:'Losa del basement',d:'Haces el piso del sótano: grava, barrera de vapor y concreto dentro de los muros.',
  how:['La plomería bajo el piso ya quedó instalada e inspeccionada; el sump pit también va antes de colar.','Extiende y compacta 4 in de grava.','Tiende barrera de vapor de 6 mil traslapada 6 in.','Cuela 4 in de concreto y dale acabado con llana.'],
  tools:['Bomba o canaleta','Regla','Llana mecánica'],mat:['Grava','Plástico 6 mil','Concreto'],safe:'Bajar material al basement: usa la rampa o la bomba, nunca lo avientes.',days:2,cost:4200,
@@ -632,17 +640,25 @@ const ALL=[
  how:['Coloca collar ties de 2x4 en el tercio superior del ático.','El IRC pide máximo cada 4 ft (en este techo, uno sí y uno no).','Clava cada collar tie a los dos rafters del par.','Revisa que la cumbrera siga a nivel.'],
  tools:['Pistola de clavos','Sierra circular'],mat:['2x4 para collar ties'],safe:'Trabaja desde los ceiling joists con tablas encima, no pisando entre ellos.',days:.5,cost:400,
  n:()=>1,v:()=>'Colocar collar ties',u(){trussX().forEach((x0,i)=>{if(i%2)return;const z=D/6,y=Y0+.045+(D/2-z)*.5-.053-.1;pop(bx(.04,.09,2*z+.1,M.wood2,x0+.09,y,0,roofG),i*.02)})}},
+{id:'eave',ph:4,t:'Armar box eaves y sub-fascia',d:'Antes de forrar el techo armas la estructura del alero: el sub-fascia en las puntas de los trusses o rafters, el nailer en el muro y los lookouts. Así el OSB del techo llega hasta la orilla y se clava sobre el sub-fascia.',
+ how:['Corta las colas (tails) de los trusses o rafters a la misma línea con chalk line, a plomo.','Clava el sub-fascia de 2x6 en las colas: debe quedar recto y a nivel, porque ahí se alinea el OSB, el gotero y la canaleta.','Clava un nailer de 2x4 en el muro, a nivel con la parte baja del sub-fascia.','Pon lookouts de 2x4 cada 16 a 24 in del nailer al sub-fascia: ahí se clava después el soffit.'],
+ tools:['Chalk line','Nivel','Pistola de clavos','Sierra circular'],mat:['2x6 para sub-fascia','2x4 para nailer y lookouts'],safe:'Trabaja desde andamio firme, no desde la escalera, cuando clavas en la orilla del techo.',days:1,cost:900,
+ q:{p:'¿Cuándo se arma el sub-fascia y el box eave?',o:['Al final, después de los shingles','Antes del OSB del techo, para que el forro llegue a la orilla y se clave sobre el sub-fascia','Cuando se pone el siding'],c:1,why:'El sub-fascia alinea la orilla del techo. Si va después del OSB, la orilla queda chueca y no hay dónde clavar la primera hoja ni el gotero.'},
+ n:()=>2,v:k=>k?'Nailer y lookouts del box eave':'Colocar sub-fascia de 2x6',
+ u(k){const zf=D/2+OH,ey=RY()-zf*.5,ys=Y0-.25;
+  if(!k)[1,-1].forEach((sg,i)=>drop(bx(RL(),.2,.04,M.wood,0,ey-.2,sg*(zf+.02),roofG),i*.15,1));
+  else [1,-1].forEach((sg,i)=>{const g=grp(roofG);bx(W+2*OG,.09,.04,M.wood,0,ys,sg*(D/2+.06),g);for(let x=-W/2-OG+.05;x<W/2+OG;x+=.61)bx(.04,.09,OH-.06,M.wood,x,ys,sg*(D/2+.06+(OH-.06)/2),g);drop(g,i*.2,1)})}},
 {id:'deck',ph:4,t:'Roof sheathing (OSB)',d:'Cubres los trusses o rafters con hojas de OSB, de abajo hacia arriba, y forras los triángulos de los lados (gables).',
  how:['Hojas de 4 × 8 ft con el lado largo atravesado a los trusses o rafters. Primera fila en el alero.','Cuatrapea: cada fila se corre 4 ft (media hoja) para que las juntas no queden en línea.','Las juntas de los extremos siempre caen sobre un truss o rafter.','Pon H-clips entre trusses o rafters en las juntas de las hojas.','Clava cada 6 in en orillas y 12 in en el centro.'],
  tools:['Pistola de clavos','Sierra circular','Arnés'],mat:['OSB 7/16 in','H-clips'],safe:'Arnés y línea de vida en el techo. Nunca trabajes solo en las alturas.',days:1.5,cost:1800,
  n:()=>Math.ceil(Ls()/SW),v:k=>'Colocar fila '+(k+1)+' de OSB (hojas de 4 × 8 ft)',
  u(k){const z2=Ls()-k*SW,z1=Math.max(0,z2-SW);slopes().forEach((s,i)=>sheets(-RL()/2,RL()/2,z1,z2,k).forEach((q,j)=>drop(bx(q[1]-q[0]-GAP,.012,q[3]-q[2]-GAP,j%2?M.osb1:M.osb2,(q[0]+q[1])/2,0,(q[2]+q[3])/2,s),i*.15+j*.05,1.5)));
   if(k===this.n()-1)gable(M.osb1,0,.012)}},
-{id:'fascia',ph:4,t:'Fascia y gotero (drip edge)',d:'Tapas las puntas de los trusses o rafters con la fascia y pones el gotero metálico en la orilla para que el agua caiga lejos.',
+{id:'fascia',ph:4,t:'Gotero (drip edge) en aleros',d:'Con el OSB ya clavado sobre el sub-fascia, pones el gotero metálico en la orilla de los aleros para que el agua caiga lejos de la fascia.',
  how:['Clava la fascia en las puntas de los trusses o rafters, a nivel.','Pon el gotero en el alero ANTES de la membrana.','En los lados inclinados (rastrillos) el gotero va DESPUÉS de la membrana.','Traslapa los goteros 2 in.'],
  tools:['Pistola de clavos','Tijeras para lámina'],mat:['Fascia','Gotero (drip edge)'],safe:'Andamio firme en el perímetro.',days:1,cost:600,
- n:()=>1,v:()=>'Colocar fascia y gotero',
- u(){const zf=D/2+OH,ey=RY()-zf*.5;[1,-1].forEach((sg,i)=>drop(bx(RL(),.22,.03,M.trim,0,ey-.2,sg*(zf+.015),roofG),i*.15,1));slopes().forEach(s=>pop(bx(RL(),.02,.06,M.metal,0,.012,Ls()-.03,s)))}},
+ n:()=>1,v:()=>'Colocar gotero en aleros',
+ u(){slopes().forEach(s=>pop(bx(RL(),.02,.06,M.metal,0,.012,Ls()-.03,s)))}},
 {id:'under',ph:4,t:'Membrana bajo teja (underlayment)',d:'Una capa impermeable sobre el OSB. Es la segunda defensa contra el agua por si alguna teja falla.',
  how:['En climas fríos, el IRC pide ice and water shield en el alero.','Desenrolla la membrana horizontal empezando abajo.','Traslapa cada fila (lo típico son 4 a 6 in; sigue al fabricante).','Fija con clavos de botón.'],
  tools:['Engrapadora','Navaja','Línea de gis'],mat:['Underlayment sintético','Clavos de botón (cap nails)'],safe:'La membrana es resbalosa: zapatos con buen agarre.',days:.5,cost:500,
@@ -747,13 +763,13 @@ const ALL=[
  tools:['Manómetro','Tapones de prueba','Job card'],mat:[],safe:'Libera la presión de prueba antes de quitar tapones.',days:1,cost:300,
  q:{p:'¿Cómo pruebas el drenaje (DWV) para la inspección?',o:['Abro una llave y veo si escurre','Lo tapo y lo lleno de agua hasta el vent (o con aire a presión) y no debe bajar el nivel','No se prueba, solo se ve'],c:1,why:'La prueba de agua o aire encuentra fugas antes de que queden escondidas dentro del muro.'},
  n:()=>1,v:()=>'Pedir inspecciones de rough-in',u(){toast('Inspectores: plomería, mecánica y eléctrico aprobados.','ok')}},
-{id:'soffit',ph:7,t:'Box eaves y soffit',d:'Cierras los aleros: armas la caja (box eave) con lookouts y la cubres por abajo con soffit ventilado. En los lados del gable cierras el rake.',
+{id:'soffit',ph:7,t:'Fascia y soffit',d:'El box eave ya está armado desde el techo: ahora forras el sub-fascia con la fascia (lámina o madera) y cierras el alero por abajo con soffit ventilado. En los lados del gable cierras el rake.',
  how:['Clava un nailer (ledger) en el muro a la altura de la parte baja de la fascia, a nivel.','Pon lookouts de 2x4 cada 16 a 24 in, del nailer a la cola del truss o rafter.','Coloca el soffit ventilado (vinyl o aluminio) en canales J o F, de la pared a la fascia.','En los gables cierra el rake con su tabla y soffit, y deja libre la ventilación hacia el ático.'],
  tools:['Nivel','Chalk line','Pistola de clavos','Tijeras para lámina'],mat:['2x4 para lookouts y nailer','Soffit ventilado','Canal J y F'],safe:'Andamio firme y lentes: trabajas con los brazos arriba de la cabeza.',days:2,cost:1900,
  q:{p:'¿Para qué sirve que el soffit sea ventilado?',o:['Solo se ve mejor','Deja entrar aire al ático por abajo, que sale por la ventila de cumbrera, y así no se juntan calor ni humedad','Para que entren menos insectos'],c:1,why:'La ventilación del ático entra por el soffit y sale por la cumbrera. Sin ella se pudre el OSB, se forma hielo en el alero y se calienta la casa.'},
- n:()=>2,v:k=>k?'Colocar soffit ventilado y rakes':'Armar el box: nailer y lookouts',
+ n:()=>2,v:k=>k?'Colocar soffit ventilado y rakes':'Forrar el sub-fascia (fascia)',
  u(k){const ys=Y0-.25;
-  if(!k){[1,-1].forEach((sg,i)=>{const g=grp(roofG);bx(W+2*OG,.09,.04,M.wood,0,ys,sg*(D/2+.06),g);for(let x=-W/2-OG+.05;x<W/2+OG;x+=.61)bx(.04,.09,OH-.06,M.wood,x,ys,sg*(D/2+.06+(OH-.06)/2),g);drop(g,i*.2,1)})}
+  if(!k){const zf=D/2+OH,ey=RY()-zf*.5;[1,-1].forEach((sg,i)=>pop(bx(RL()+.01,.22,.012,M.trim,0,ey-.205,sg*(zf+.046),roofG),i*.15))}
   else{[1,-1].forEach((sg,i)=>{const sf=texMat(TX.soffit,'#f4f3ee',(W+2*OG)/.15,1);pop(bx(W+2*OG,.012,OH+.02,sf,0,ys-.012,sg*(D/2+.04+OH/2)),i*.2)});
    slopes().forEach((sl,i)=>[1,-1].forEach(sg=>{pop(bx(.03,.2,Ls(),M.trim,sg*(RL()/2-.015),-.2,Ls()/2,sl),.3+i*.2);pop(bx(OG,.012,Ls(),M.trim,sg*(W/2+OG/2),-.2,Ls()/2,sl),.4+i*.2)}))}}},
 {id:'siding',ph:7,t:'Revestimiento exterior (siding)',d:'Elige el color y reviste los muros con tablas horizontales. Al final pones molduras en esquinas y alrededor de puertas y ventanas.',
@@ -847,7 +863,7 @@ const ALL=[
   if(!k){drop(bx(pw,top,pd,M.walk,x,0,z0+pd/2,g),0,.6);stepsAt(x,z0+pd,1,top,sw,M.walk,g,.3)}
   else{if(top>.76){rail([x-pw/2+.05,z0],[x-pw/2+.05,z0+pd-.05],top,g);rail([x+pw/2-.05,z0],[x+pw/2-.05,z0+pd-.05],top,g);rail([x-pw/2+.05,z0+pd-.05],[x-sw/2,z0+pd-.05],top,g);rail([x+sw/2,z0+pd-.05],[x+pw/2-.05,z0+pd-.05],top,g)}
    const n=Math.ceil(top/.19);if(n>=4)[-1,1].forEach(sg=>beam([x+sg*(sw/2-.04),top+.9,z0+pd],[x+sg*(sw/2-.04),.9,z0+pd+.28*(n-1)],.05,.05,M.metal,g));if(top<=.76&&n<4)toast('El porch mide menos de 30 in y tiene menos de 4 escalones: no lleva barandal ni pasamanos.');pop(g)}}},
-{id:'deck',ph:9,t:'Deck de madera atrás',d:'Construyes un deck de madera tratada en la puerta trasera: footings, postes, ledger, joists, decking, barandal y escalones.',
+{id:'bdeck',ph:9,t:'Deck de madera atrás',d:'Construyes un deck de madera tratada en la puerta trasera: footings, postes, ledger, joists, decking, barandal y escalones.',
  how:['Footings de concreto bajo la frost line, con base metálica para cada poste de 6x6.','El ledger se atornilla al rim joist de la casa con lag screws o LedgerLOKs y lleva tapajuntas (flashing) arriba; nunca se clava solo.','Joists 2x8 a 16 in o.c. con colgadores (joist hangers) en el ledger y apoyados en una viga sobre los postes.','Decking con 1/8 in de separación entre tablas; barandal de 36 in si el deck pasa de 30 in sobre el terreno, con balaustres a menos de 4 in.'],
  tools:['Barrena para hoyos (auger)','Sierra circular','Taladro de impacto','Nivel','Escuadra'],mat:['Madera tratada (PT) para contacto con el suelo','Joist hangers y tornillería galvanizada','Lag screws o LedgerLOKs','Flashing','Decking'],safe:'El ledger mal fijado es la causa número uno de decks que se caen: atorníllalo al rim, no a la pared.',days:5,cost:8500,
  q:{p:'¿Cómo se fija el ledger del deck a la casa?',o:['Con clavos al siding','Con lag screws o tornillos estructurales al rim joist, con flashing arriba','Pegado con adhesivo'],c:1,why:'El ledger carga la mitad del deck. Atornillado al rim y con flashing no se zafa ni pudre la casa.'},
