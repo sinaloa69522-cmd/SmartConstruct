@@ -29,7 +29,7 @@ Todas las casas llevan muros interiores (pasillo, recámaras y cocina), y con ba
 4. **Framing**: sill plate, muros, apuntalado, sheathing de OSB, inspección de framing
 5. **Techo**: armaduras, forro, fascia y gotero, membrana, tejas, caballete
 6. **Puertas y ventanas**: house wrap, cinta tapajuntas, ventanas, puertas, sellado
-7. **Acabado**: siding con color a elegir, inspección final
+7. **Acabado**: box eaves y soffit ventilado, siding con color a elegir, inspección final
 
 Cada paso explica cómo se hace en la vida real (herramientas, materiales y seguridad), y algunos tienen decisiones de encargado que afectan costo, días y calidad.
 

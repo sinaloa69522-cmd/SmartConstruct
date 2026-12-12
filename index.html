@@ -230,6 +230,7 @@ const TX={
  lap:canvasTex(16,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#fff');gr.addColorStop(.82,'#e6e6e6');gr.addColorStop(.86,'#8a8a8a');gr.addColorStop(1,'#d4d4d4');g.fillStyle=gr;g.fillRect(0,0,w,h)}),
  shingle:canvasTex(256,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let r=0;r<4;r++){const y=r*32,off=r%2?32:0;for(let i=0;i<600;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;g.fillRect(Math.random()*w,y+Math.random()*32,2,2)}g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,y+29,w,3);for(let x=off;x<w+64;x+=64)g.fillRect(x%w,y+8,3,24)}}),
  osb:canvasTex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){g.fillStyle=`rgba(${120+Math.random()*60},${80+Math.random()*40},20,${.15+Math.random()*.2})`;g.save();g.translate(Math.random()*w,Math.random()*h);g.rotate(Math.random()*3);g.fillRect(-9,-2,18,4);g.restore()}}),
+ soffit:canvasTex(16,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#c9c9c4';g.fillRect(0,0,2,h);g.fillStyle='#9a9a95';for(let y=8;y<h;y+=8)g.fillRect(6,y,5,2)}),
  gravel:canvasTex(64,64,(g,w,h)=>{g.fillStyle='#9a958c';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){const v=110+Math.random()*90|0;g.fillStyle=`rgb(${v},${v-4},${v-10})`;g.beginPath();g.arc(Math.random()*w,Math.random()*h,1+Math.random()*1.6,0,7);g.fill()}})
 };
 const M={grass:mat('#6f9a48'),base:mat('#5e4631'),dirt:mat('#8b6a47'),wood:mat('#dcb47c'),wood2:mat('#c39258'),pt:mat('#9aa06d'),conc:mat('#a9a6a0'),slab:mat('#bdbab3',{roughness:.95}),
@@ -349,6 +350,13 @@ function skin(w,p,z0,dz,mf,tile){
   const add=(y1,y2)=>{if(y2-y1<.01)return;out.push(bx(e-s,y2-y1,dz,mf(n++,e-s,y2-y1),mid,y1,z0+dz/2,p))};
   if(o){if(o.bot>0)add(-.1,o.bot);add(o.top,H)}else add(-.1,H)}
  return out}
+const SW=1.219,SL2=2.438,GAP=.004;
+function sheets(x0,x1,z0,z1,row){const out=[],off=row%2?-SW:0;for(let a=x0+off;a<x1;a+=SL2){const b=Math.min(x1,a+SL2),s0=Math.max(x0,a);if(b-s0>.02)out.push([s0,b,z0,z1])}return out}
+function rsub(r,h){if(!h||r[1]<=h[0]||r[0]>=h[1]||r[3]<=h[2]||r[2]>=h[3])return[r];const o=[],xa=Math.max(r[0],h[0]),xb=Math.min(r[1],h[1]);
+ if(h[0]>r[0])o.push([r[0],h[0],r[2],r[3]]);if(h[1]<r[1])o.push([h[1],r[1],r[2],r[3]]);if(h[2]>r[2])o.push([xa,xb,r[2],h[2]]);if(h[3]<r[3])o.push([xa,xb,h[3],r[3]]);return o.filter(q=>q[1]-q[0]>.02&&q[3]-q[2]>.02)}
+function osbWall(w,p){const ext=(w.side?TH:0)+.012,L=w.L+2*ext,rows=[[-.1,-.1+SW],[-.1+SW,-.1+2*SW],[-.1+2*SW,H]],out=[];let n=0;
+ rows.forEach(([y1,y2],r)=>sheets(-L/2,L/2,y1,y2,r).forEach(sh=>{let parts=[sh];w.ops.forEach(o=>{parts=parts.flatMap(q=>rsub(q,[o.a,o.b,o.bot,o.top]))});
+  const m=(n++)%2?M.osb1:M.osb2;parts.forEach(q=>out.push(bx(q[1]-q[0]-GAP,q[3]-q[2]-GAP,.012,m,(q[0]+q[1])/2,q[2],TH+.006,p)))}));return out}
 function wallFor(k){return WALLS[k]}
 function trussX(){const a=[];for(let x=-W/2+.03;x<W/2-.2;x+=.61)a.push(x);a.push(W/2-.03);return a}
 const Ls=()=>(D/2+OH)*Math.sqrt(1.25),RL=()=>W+2*OG,RY=()=>Y0+.095+D/4;
@@ -499,10 +507,13 @@ const ALL=[
   if(k===2){const st=S.fnd==='base'?stairBox():null;let i=0;for(let x=-W/2+.41;x<W/2-.2;x+=.406){if(st&&x>st.x0-.02&&x<st.x1+.02){const z0=-D/2+.04,z1=st.zh;drop(bx(.04,.235,z1-z0,M.wood,x,jb,(z0+z1)/2),(i++)*.04,1.2)}else drop(bx(.04,.235,D-.08,M.wood,x,jb,0),(i++)*.04,1.2)}
    if(st){[st.x0-.04,st.x1+.04].forEach(x=>drop(bx(.08,.235,D-.08,M.wood2,x,jb,0),.6,1.2));drop(bx(st.x1-st.x0+.08,.235,.08,M.wood2,(st.x0+st.x1)/2,jb,st.zh+.04),.8,1.2)}}}},
 {id:'subfloor',ph:3,f:['crawl','base'],t:'Subfloor (piso de OSB)',d:'Sobre los joists pones hojas de OSB machihembrado de 3/4 in. Esta es la plataforma donde vas a armar los muros.',
- how:['Pon pegamento de construcción en cada joist.','Coloca hojas de 3/4 in tongue and groove, atravesadas a los joists, con juntas desfasadas.','Deja 1/8 in entre hojas.','Clava o atornilla cada 6 in en orillas y 12 in en el centro.'],
+ how:['Pon pegamento de construcción en cada joist.','Coloca hojas de 4 × 8 ft de 3/4 in tongue and groove, con el lado de 8 ft atravesado a los joists.','Cuatrapea las hojas: cada fila se corre 4 ft para que las juntas no queden en línea.','Deja 1/8 in entre hojas.','Clava o atornilla cada 6 in en orillas y 12 in en el centro.'],
  tools:['Pistola de clavos','Pistola de pegamento','Mazo'],mat:['OSB 3/4 in T&G','Pegamento de construcción'],safe:'No pises la orilla de una hoja sin clavar: se voltea.',days:1,cost:2400,
- n:()=>2,v:k=>'Colocar subfloor: mitad '+(k?'trasera':'del frente'),u(k){const st=S.fnd==='base'&&!k?stairBox():null,m=k?M.osb1:M.osb2,zc=(k?-1:1)*D/4;if(!st)return drop(bx(W,.019,D/2,m,0,FY-.019,zc),0,1);
-  const g=grp(world);bx(st.x0+W/2,.019,D/2,m,(-W/2+st.x0)/2,FY-.019,zc,g);bx(W/2-st.x1,.019,D/2,m,(st.x1+W/2)/2,FY-.019,zc,g);bx(st.x1-st.x0,.019,st.zh+.08,m,(st.x0+st.x1)/2,FY-.019,(st.zh+.08)/2,g);drop(g,0,1)}},
+ n:()=>2,v:k=>'Colocar subfloor: mitad '+(k?'trasera':'del frente'),
+ u(k){const st=S.fnd==='base'?stairBox():null,hole=st?[st.x0,st.x1,st.zh+.08,D/2+.1]:null,g=grp(world);let n=0;
+  for(let r=0,z=-D/2;z<D/2-.01;r++,z+=SW){const z1=Math.min(D/2,z+SW),zl=Math.max(z,k?-D/2:0),zh=Math.min(z1,k?0:D/2);if(zh-zl<.02)continue;
+   sheets(-W/2,W/2,zl,zh,r).forEach(sh=>{const m=(n++)%2?M.osb1:M.osb2;rsub(sh,hole).forEach(q=>bx(q[1]-q[0]-GAP,.019,q[3]-q[2]-GAP,m,(q[0]+q[1])/2,FY-.019,(q[2]+q[3])/2,g))})}
+  drop(g,0,1)}},
 {id:'bbackfill',ph:3,f:['base'],t:'Rellenar alrededor del basement',d:'Ya con la losa y el piso puestos, que amarran los muros arriba y abajo, regresas la tierra alrededor del basement.',
  how:['Revisa que el piso (joists y subfloor) ya esté clavado y anclado: eso apuntala la parte de arriba del muro.','Rellena en capas de 8 in y compacta con equipo ligero junto al muro.','No pases maquinaria pesada pegada al muro.','Deja el terreno con pendiente de 6 in en los primeros 10 ft.'],
  tools:['Minicargador','Apisonador'],mat:[],safe:'Nadie dentro del basement junto al muro mientras se rellena.',days:1,cost:2200,
@@ -534,10 +545,10 @@ const ALL=[
   if(k===1){for(let i=1;i<n;i++){const g=grp(world),xc=st.x1-(i-.5)*run;bx(run+.03,.03,wd,M.wood,xc,y0+i*rh-.03,zc,g);bx(.02,rh,wd,M.wood2,st.x1-(i-1)*run,y0+(i-1)*rh,zc,g);drop(g,i*.06,.8)}}
   if(k===2){const g=grp(world),z=zs[0]-.05;beam([st.x1+.1,y0+.95,z],[st.x0,FY+.9,z],.05,.05,M.wood2,g);[st.x1+.1,(st.x0+st.x1)/2].forEach((x,i)=>{const yb=y0+Math.max(0,(st.x1-x)/run)*rh;bx(.05,.95+(i?(FY-y0)/2:0),.05,M.wood2,x,yb,z,g)});pop(g)}}},
 {id:'sheath',ph:3,t:'Sheathing de OSB en muros',d:'Cubres los muros con hojas de OSB de 4 × 8 ft. Esto hace la estructura rígida contra viento y sismos (shear walls).',
- how:['Hojas de OSB de 7/16 in, en vertical, con las orillas sobre un polín.','Deja 1/8 in de separación entre hojas para que se dilaten.','Clava cada 6 in en las orillas y cada 12 in en el centro.','Corta los huecos de puertas y ventanas con la rotomartillo o sierra.'],
+ how:['Hojas de OSB de 7/16 in de 4 × 8 ft (48 × 96 in), puestas horizontales y cuatrapeadas: cada fila se corre 4 ft para que las juntas verticales no queden en línea.','Las juntas verticales siempre caen sobre un stud.','Deja 1/8 in de separación entre hojas para que se dilaten.','Clava cada 6 in en las orillas y cada 12 in en el centro.','Corta los huecos de puertas y ventanas con la rotomartillo o sierra.'],
  tools:['Pistola de clavos','Sierra circular','Herramienta rotatoria'],mat:['OSB 7/16 in','Clavos 8d'],safe:'Lentes de seguridad al cortar; la hoja puede rebotar.',days:2,cost:2200,
  n:()=>4,v:k=>'Forrar el muro '+wallList()[k].n,
- u(k){const w=wallList()[k];skin(w,WALLS[w.k].p,TH,.012,i=>i%2?M.osb1:M.osb2,1.22).forEach((o,i)=>slide(o,i*.04,.6))}},
+ u(k){const w=wallList()[k];osbWall(w,WALLS[w.k].p).forEach((o,i)=>slide(o,i*.04,.6))}},
 {id:'insp2',ph:3,t:'Inspección de framing y sheathing',d:'Antes de tapar los muros, el inspector revisa la estructura y el clavado del sheathing. En EE. UU. es una de las inspecciones que más correcciones deja.',
  how:['Revisa tamaño de headers, separación de studs y que los top plates estén traslapados.','Cuenta el clavado del OSB en los shear walls (cada 6 in en orillas, 12 in en el centro).','Revisa anchor bolts, hurricane ties y que no haya cortes en studs fuera de norma.','Firma la job card o deja una lista de correcciones.'],
  tools:['Job card','Planos aprobados'],mat:[],safe:'Deja escaleras firmes y la obra limpia para el inspector.',days:1,cost:150,
@@ -574,10 +585,10 @@ const ALL=[
  tools:['Pistola de clavos','Sierra circular'],mat:['2x4 para collar ties'],safe:'Trabaja desde los ceiling joists con tablas encima, no pisando entre ellos.',days:.5,cost:400,
  n:()=>1,v:()=>'Colocar collar ties',u(){trussX().forEach((x0,i)=>{if(i%2)return;const z=D/6,y=Y0+.045+(D/2-z)*.5-.053-.1;pop(bx(.04,.09,2*z+.1,M.wood2,x0+.09,y,0,roofG),i*.02)})}},
 {id:'deck',ph:4,t:'Roof sheathing (OSB)',d:'Cubres los trusses o rafters con hojas de OSB, de abajo hacia arriba, y forras los triángulos de los lados (gables).',
- how:['Primera fila en el alero, hojas horizontales.','Cuatrapea las juntas entre filas.','Pon H-clips entre trusses o rafters en las juntas de las hojas.','Clava cada 6 in en orillas y 12 in en el centro.'],
+ how:['Hojas de 4 × 8 ft con el lado largo atravesado a los trusses o rafters. Primera fila en el alero.','Cuatrapea: cada fila se corre 4 ft (media hoja) para que las juntas no queden en línea.','Las juntas de los extremos siempre caen sobre un truss o rafter.','Pon H-clips entre trusses o rafters en las juntas de las hojas.','Clava cada 6 in en orillas y 12 in en el centro.'],
  tools:['Pistola de clavos','Sierra circular','Arnés'],mat:['OSB 7/16 in','H-clips'],safe:'Arnés y línea de vida en el techo. Nunca trabajes solo en las alturas.',days:1.5,cost:1800,
- n:()=>Math.ceil(Ls()/1.22),v:k=>'Colocar fila '+(k+1)+' de OSB',
- u(k){const z2=Ls()-k*1.22,z1=Math.max(0,z2-1.22);slopes().forEach((s,i)=>drop(bx(RL(),.012,z2-z1,k%2?M.osb1:M.osb2,0,0,(z1+z2)/2,s),i*.15,1.5));
+ n:()=>Math.ceil(Ls()/SW),v:k=>'Colocar fila '+(k+1)+' de OSB (hojas de 4 × 8 ft)',
+ u(k){const z2=Ls()-k*SW,z1=Math.max(0,z2-SW);slopes().forEach((s,i)=>sheets(-RL()/2,RL()/2,z1,z2,k).forEach((q,j)=>drop(bx(q[1]-q[0]-GAP,.012,q[3]-q[2]-GAP,j%2?M.osb1:M.osb2,(q[0]+q[1])/2,0,(q[2]+q[3])/2,s),i*.15+j*.05,1.5)));
   if(k===this.n()-1)gable(M.osb1,0,.012)}},
 {id:'fascia',ph:4,t:'Fascia y gotero (drip edge)',d:'Tapas las puntas de los trusses o rafters con la fascia y pones el gotero metálico en la orilla para que el agua caiga lejos.',
  how:['Clava la fascia en las puntas de los trusses o rafters, a nivel.','Pon el gotero en el alero ANTES de la membrana.','En los lados inclinados (rastrillos) el gotero va DESPUÉS de la membrana.','Traslapa los goteros 2 in.'],
@@ -631,13 +642,22 @@ const ALL=[
  tools:['Pistola de sellador','Espuma en aerosol'],mat:['Sellador exterior','Espuma de baja expansión'],safe:'Guantes: la espuma se pega a la piel.',days:.5,cost:200,
  n:()=>1,v:()=>'Sellar todos los marcos',
  u(){Object.values(WALLS).forEach(({w,p})=>w.ops.forEach((o,i)=>{const z=TH+.055,g=grp(p);bx(.014,o.top-o.bot,.01,M.caulk,o.a-.002,o.bot,z,g);bx(.014,o.top-o.bot,.01,M.caulk,o.b+.002,o.bot,z,g);bx(o.b-o.a+.02,.014,.01,M.caulk,o.u,o.top,z,g);pop(g,i*.08)}))}},
+{id:'soffit',ph:6,t:'Box eaves y soffit',d:'Cierras los aleros: armas la caja (box eave) con lookouts y la cubres por abajo con soffit ventilado. En los lados del gable cierras el rake.',
+ how:['Clava un nailer (ledger) en el muro a la altura de la parte baja de la fascia, a nivel.','Pon lookouts de 2x4 cada 16 a 24 in, del nailer a la cola del truss o rafter.','Coloca el soffit ventilado (vinyl o aluminio) en canales J o F, de la pared a la fascia.','En los gables cierra el rake con su tabla y soffit, y deja libre la ventilación hacia el ático.'],
+ tools:['Nivel','Chalk line','Pistola de clavos','Tijeras para lámina'],mat:['2x4 para lookouts y nailer','Soffit ventilado','Canal J y F'],safe:'Andamio firme y lentes: trabajas con los brazos arriba de la cabeza.',days:2,cost:1900,
+ q:{p:'¿Para qué sirve que el soffit sea ventilado?',o:['Solo se ve mejor','Deja entrar aire al ático por abajo, que sale por la ventila de cumbrera, y así no se juntan calor ni humedad','Para que entren menos insectos'],c:1,why:'La ventilación del ático entra por el soffit y sale por la cumbrera. Sin ella se pudre el OSB, se forma hielo en el alero y se calienta la casa.'},
+ n:()=>2,v:k=>k?'Colocar soffit ventilado y rakes':'Armar el box: nailer y lookouts',
+ u(k){const ys=Y0-.25;
+  if(!k){[1,-1].forEach((sg,i)=>{const g=grp(roofG);bx(W+2*OG,.09,.04,M.wood,0,ys,sg*(D/2+.06),g);for(let x=-W/2-OG+.05;x<W/2+OG;x+=.61)bx(.04,.09,OH-.06,M.wood,x,ys,sg*(D/2+.06+(OH-.06)/2),g);drop(g,i*.2,1)})}
+  else{[1,-1].forEach((sg,i)=>{const sf=texMat(TX.soffit,'#f4f3ee',(W+2*OG)/.15,1);pop(bx(W+2*OG,.012,OH+.02,sf,0,ys-.012,sg*(D/2+.04+OH/2)),i*.2)});
+   slopes().forEach((sl,i)=>[1,-1].forEach(sg=>{pop(bx(.03,.2,Ls(),M.trim,sg*(RL()/2-.015),-.2,Ls()/2,sl),.3+i*.2);pop(bx(OG,.012,Ls(),M.trim,sg*(W/2+OG/2),-.2,Ls()/2,sl),.4+i*.2)}))}}},
 {id:'siding',ph:6,t:'Revestimiento exterior (siding)',d:'Elige el color y reviste los muros con tablas horizontales. Al final pones molduras en esquinas y alrededor de puertas y ventanas.',
  how:['Coloca una tira de arranque nivelada en la parte baja.','Instala las tablas de abajo hacia arriba, traslapando 1 1/4 in.','Clava en la parte de arriba de cada tabla, sin apretar de más (el material se dilata).','Termina con molduras en esquinas, ventanas y puertas.'],
  tools:['Sierra ingletadora','Nivel','Pistola de clavos','Gis'],mat:['Siding de fibrocemento (fiber cement) o vinyl','Trim','Clavos galvanizados'],safe:'Al cortar fibrocemento usa N95 y sierra con aspiradora: OSHA regula el polvo de sílice.',days:4,cost:5500,
  n:()=>4,v:k=>'Revestir el muro '+wallList()[k].n,
  u(k){const w=wallList()[k],p=WALLS[w.k].p;skin(w,p,TH+.02,.02,(i,ww,hh)=>texMat(TX.lap,S.siding,1,hh/.18),0).forEach((o,i)=>slide(o,i*.04,.5));
   const z=TH+.05,ext=(w.side?TH:0)+.06;[-1,1].forEach(sg=>pop(bx(.1,H+.1,.02,M.trim,sg*(w.L/2+ext-.05),-.1,z,p),.3));
-  w.ops.forEach((o,i)=>{const g=grp(p);bx(.1,o.top-o.bot+.1,.02,M.trim,o.a-.05,o.bot-(o.bot?.05:0),z,g);bx(.1,o.top-o.bot+.1,.02,M.trim,o.b+.05,o.bot-(o.bot?.05:0),z,g);bx(o.b-o.a+.2,.12,.02,M.trim,o.u,o.top,z,g);if(o.bot)bx(o.b-o.a+.2,.08,.03,M.trim,o.u,o.bot-.08,z,g);pop(g,.4+i*.1)});
+  w.ops.forEach((o,i)=>{const g=grp(p);bx(.1,o.top-o.bot+.1,.02,M.trim,o.a-.05,o.bot-(o.bot?.05:0),z,g);bx(.1,o.top-o.bot+.1,.02,M.trim,o.b+.05,o.bot-(o.bot?.05:0),z,g);bx(o.b-o.a+.2,.08,.02,M.trim,o.u,o.top,z,g);if(o.bot)bx(o.b-o.a+.2,.08,.03,M.trim,o.u,o.bot-.08,z,g);pop(g,.4+i*.1)});
   if(k===3)gable(texMat(TX.lap,S.siding,1,1/.18),.012,.02)}},
 {id:'final',ph:6,t:'Inspección final del exterior',d:'El inspector revisa toda la obra exterior. Con eso la casa queda lista por fuera; faltarían instalaciones, aislamiento, drywall y la inspección final para el Certificate of Occupancy (CO).',
  how:['Revisa que todo coincida con los planos aprobados.','Verifica tapajuntas, sellos, techo y anclajes.','Revisa la pendiente del terreno alejando el agua.','Firma la tarjeta de inspección.'],
