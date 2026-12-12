@@ -29,7 +29,8 @@ Todas las casas llevan muros interiores (pasillo, recámaras y cocina), y con ba
 4. **Framing**: sill plate, muros, apuntalado, sheathing de OSB, inspección de framing
 5. **Techo**: armaduras, forro, fascia y gotero, membrana, tejas, caballete
 6. **Puertas y ventanas**: house wrap, cinta tapajuntas, ventanas, puertas, sellado
-7. **Acabado**: box eaves y soffit ventilado, siding con color a elegir, inspección final
+7. **Instalaciones MEP (rough-in)**: plomería (DWV con vent stack, PEX, water heater, tina), HVAC (furnace, condensadora, ductos y registros), eléctrico (medidor, panel de 200 A, cajas, Romex, luces) e inspección de rough-in
+8. **Acabado**: box eaves y soffit ventilado, siding con color a elegir, inspección final
 
 Cada paso explica cómo se hace en la vida real (herramientas, materiales y seguridad), y algunos tienen decisiones de encargado que afectan costo, días y calidad.
 
