@@ -180,7 +180,7 @@ else{
 const T=THREE;
 const SIZES={s:{W:8.534,D:6.096,n:'Pequeña',ft:'28 × 20 ft',sf:560},m:{W:9.754,D:7.925,n:'Mediana',ft:'32 × 26 ft',sf:832},l:{W:12.192,D:9.144,n:'Grande',ft:'40 × 30 ft',sf:1200}};
 const TH=.09,H=2.44,OH=.45,OG=.3,KEY='smartconstruct-us-v2';
-const PHASES=['Preparación','Excavación','Cimentación','Estructura','Techo','Puertas y ventanas','Instalaciones MEP','Exterior','Interiores'];
+const PHASES=['Preparación','Excavación','Cimentación','Estructura','Techo','Puertas y ventanas','Instalaciones MEP','Exterior','Interiores','Deck, porch y jardín'];
 const COLORS=[['#c8b89a','Arena'],['#e9e4d8','Blanco hueso'],['#8fa3a8','Gris azulado'],['#6f8a6a','Verde salvia'],['#a8613f','Terracota'],['#3d4a5c','Azul pizarra']];
 let LX=9,LZ=7.5,STATIC=null,FY=.34,Y0=FY+H,WT=.3,FT=-.3,DEP=.6,STEPS=[],FORMS=[];
 const ROOFS={truss:{n:'Trusses',d:'Armaduras hechas en fábrica'},rafter:{n:'Rafters',d:'Techo armado a mano: ceiling joists, ridge y rafters'}};
@@ -266,10 +266,10 @@ function later(fn,d){tween(.01,()=>{},d,null,fn)}
 
 /* ---------- cámara ---------- */
 const O={th:.75,ph:.95,r:28,tg:new T.Vector3(0,0,0)};
-const CAMS=[[0,0,24,.9],[0,-.2,22,.8],[0,0,18,.75],[0,1.4,20,1],[0,2.4,23,.95],[0,1.4,15,1.2],[0,1.6,16,1.05],[0,1.4,21,1.15],[0,1.2,13,.8]];
+const CAMS=[[0,0,24,.9],[0,-.2,22,.8],[0,0,18,.75],[0,1.4,20,1],[0,2.4,23,.95],[0,1.4,15,1.2],[0,1.6,16,1.05],[0,1.4,21,1.15],[0,1.2,13,.8],[0,.6,24,1.05]];
 let camTw=null;
 function camTo(y,r,ph,th){camTw={t:0,from:{y:O.tg.y,r:O.r,ph:O.ph,th:O.th},to:{y,r,ph,th:th==null?O.th:th}}}
-function camPhase(p,now){const c=CAMS[p]||CAMS[0];if(p>=8&&!now&&roofOn)$('#vRoof').click();const sc=Math.max(W,D)/10,y=c[1]+(p>=3?FY-.34:S&&S.fnd==='base'&&p>=1?-1.2:0);if(now){O.tg.y=y;O.r=c[2]*sc;O.ph=c[3]}else camTo(y,c[2]*sc,c[3])}
+function camPhase(p,now){const c=CAMS[p]||CAMS[0];if(p===8&&!now&&roofOn)$('#vRoof').click();if(p>=9&&!now&&!roofOn)$('#vRoof').click();const sc=Math.max(W,D)/10,y=c[1]+(p>=3?FY-.34:S&&S.fnd==='base'&&p>=1?-1.2:0);if(now){O.tg.y=y;O.r=c[2]*sc;O.ph=c[3]}else camTo(y,c[2]*sc,c[3])}
 const ptrs=new Map();let pinch=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});camTw=null});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
@@ -415,6 +415,10 @@ function rooms(){const t=TH,zA=-D/2+D*.45,xB=-W/6,xC=W/6,fx=mepFix();
  return{bath:[xB+t/2,xC-t/2,-D/2+t,zA-t/2],beds:[[-W/2+t,xB-t/2,-D/2+t,zA-t/2],[xC+t/2,W/2-t,-D/2+t,zA-t/2]],van:fx.van,zk:[zA+t/2+.05,Math.min(D/2-t-.1,zA+2.6)]}}
 function outletU(w){const a=[];for(let u=-w.L/2+.9;u<w.L/2-.5;u+=3){if(w.ops.some(o=>u>o.a-.2&&u<o.b+.2))continue;a.push(u)}return a}
 function floorRect(r,m,y,h,g){const st=S.fnd==='base'?stairBox():null,hole=st?[st.x0,st.x1,st.zh+.08,D/2+.1]:null;rsub(r,hole).forEach(q=>bx(q[1]-q[0],h,q[3]-q[2],m,(q[0]+q[1])/2,y,(q[2]+q[3])/2,g))}
+function doorAt(k){const d=allOps('door').find(x=>x.w.k===k);return d?d.o.u:0}
+function rail(a,b,y0,g,step){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/(step||.12)));for(let i=0;i<=n;i++){const t=i/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;bx(i%15?.03:.09,.91,i%15?.03:.09,M.dwood,x,y0,z,g)}beam([a[0],y0+.91,a[1]],[b[0],y0+.91,b[1]],.09,.04,M.dwood,g);beam([a[0],y0+.08,a[1]],[b[0],y0+.08,b[1]],.06,.04,M.dwood,g)}
+function stepsAt(x,z0,dir,top,w,m,g,dl){const n=Math.ceil(top/.19),rise=top/n,run=.28;for(let i=1;i<n;i++)drop(bx(w,top-i*rise,run,m,x,0,z0+dir*(run*(i-.5)),g),(dl||0)+i*.12,.6);return{n,end:z0+dir*run*(n-1)}}
+Object.assign(M,{dwood:mat('#a8754a',{roughness:.8}),deckb:mat('#b98657',{roughness:.75}),mulch:mat('#5a3a22',{roughness:1})});
 const ALL=[
 {id:'plan',ph:0,t:'Planos y permiso de construcción',d:'Elige el tamaño, el tipo de techo (trusses o rafters), la cimentación (slab, crawl space o basement) y toca los huecos de cada muro para poner ventana (V) o puerta (P). El frente da a la calle. Con los planos listos sacas el building permit en tu ciudad o condado.',
  how:['Define tamaño, distribución y orientación de la casa en el lote (site plan).','Respeta los setbacks y la zonificación (zoning) de tu ciudad o condado, y las reglas del HOA si hay.','Entrega los planos al Building Department. Casi todo EE. UU. usa el IRC (International Residential Code) con cambios locales.','Paga el permiso y pégalo visible en la obra junto a la tarjeta de inspecciones.'],
@@ -834,7 +838,40 @@ const ALL=[
    const sx=W/2-TH-.32,sz=fx.sink[1];bx(.45,.012,.7,M.chrome,sx,FY+.905,sz,g);tube([sx+.2,FY+.9,sz],[sx+.2,FY+1.2,sz],.016,M.chrome,g);tube([sx+.2,FY+1.2,sz],[sx+.05,FY+1.15,sz],.014,M.chrome,g);
    bx(.6,.04,.04,M.chrome,fx.bath[0],FY+.95,-D/2+TH+.03,g);pop(g)}
   if(k===2){const zA=-D/2+D*.45;bx(.09,.12,.02,M.porc,-W/2+1.2,FY+1.4,S.custom?-D/2+TH+.03:zA-TH/2-.025,g);pop(g);later(()=>toast('Equipo de HVAC encendido: el aire sale por todas las rejillas.','ok'),.5)}}},
-{id:'final',ph:8,t:'Inspección final y Certificate of Occupancy',d:'Con todo terminado, los inspectores revisan la casa completa. Si aprueba, el condado entrega el Certificate of Occupancy (CO) y la casa se puede habitar.',
+{id:'porch',ph:9,t:'Porch y steps del frente',d:'Cuelas el porch de concreto frente a la puerta principal y sus escalones (steps) hasta el terreno.',
+ how:['Cimbra el porch y los steps; amárralos a la cimentación con dowels para que no se separen.','Escalones según el IRC: peralte (riser) máximo 7 3/4 in y huella (tread) mínima 10 in, todos iguales (máximo 3/8 in de diferencia).','El descanso frente a la puerta debe medir al menos 36 in de fondo y quedar máximo 7 3/4 in abajo del umbral.','Si el porch pasa de 30 in sobre el terreno lleva barandal (guard) de 36 in; con 4 o más escalones va pasamanos (handrail).'],
+ tools:['Cimbra','Revolvedora o camión de concreto','Regla','Llana y escoba para acabado antiderrapante'],mat:['Concreto 3000 psi','Rebar #4','Dowels','Barandal'],safe:'Acabado de escoba en los escalones para que no resbalen cuando están mojados.',days:3,cost:4200,
+ q:{p:'¿Cuál es el peralte (altura) máximo de un escalón según el IRC?',o:['10 in','7 3/4 in, y todos iguales','El que salga, mientras se pueda subir'],c:1,why:'Escalones disparejos o muy altos causan caídas. El IRC pide máximo 7 3/4 in y que no varíen más de 3/8 in.'},
+ n:()=>2,v:k=>k?'Barandal y pasamanos (si se requiere)':'Colar el porch y los steps',
+ u(k){const g=grp(world),x=doorAt('f'),top=FY-.04,z0=D/2+.06,pd=1.5,pw=2.4,sw=1.3;
+  if(!k){drop(bx(pw,top,pd,M.walk,x,0,z0+pd/2,g),0,.6);stepsAt(x,z0+pd,1,top,sw,M.walk,g,.3)}
+  else{if(top>.76){rail([x-pw/2+.05,z0],[x-pw/2+.05,z0+pd-.05],top,g);rail([x+pw/2-.05,z0],[x+pw/2-.05,z0+pd-.05],top,g);rail([x-pw/2+.05,z0+pd-.05],[x-sw/2,z0+pd-.05],top,g);rail([x+sw/2,z0+pd-.05],[x+pw/2-.05,z0+pd-.05],top,g)}
+   const n=Math.ceil(top/.19);if(n>=4)[-1,1].forEach(sg=>beam([x+sg*(sw/2-.04),top+.9,z0+pd],[x+sg*(sw/2-.04),.9,z0+pd+.28*(n-1)],.05,.05,M.metal,g));if(top<=.76&&n<4)toast('El porch mide menos de 30 in y tiene menos de 4 escalones: no lleva barandal ni pasamanos.');pop(g)}}},
+{id:'deck',ph:9,t:'Deck de madera atrás',d:'Construyes un deck de madera tratada en la puerta trasera: footings, postes, ledger, joists, decking, barandal y escalones.',
+ how:['Footings de concreto bajo la frost line, con base metálica para cada poste de 6x6.','El ledger se atornilla al rim joist de la casa con lag screws o LedgerLOKs y lleva tapajuntas (flashing) arriba; nunca se clava solo.','Joists 2x8 a 16 in o.c. con colgadores (joist hangers) en el ledger y apoyados en una viga sobre los postes.','Decking con 1/8 in de separación entre tablas; barandal de 36 in si el deck pasa de 30 in sobre el terreno, con balaustres a menos de 4 in.'],
+ tools:['Barrena para hoyos (auger)','Sierra circular','Taladro de impacto','Nivel','Escuadra'],mat:['Madera tratada (PT) para contacto con el suelo','Joist hangers y tornillería galvanizada','Lag screws o LedgerLOKs','Flashing','Decking'],safe:'El ledger mal fijado es la causa número uno de decks que se caen: atorníllalo al rim, no a la pared.',days:5,cost:8500,
+ q:{p:'¿Cómo se fija el ledger del deck a la casa?',o:['Con clavos al siding','Con lag screws o tornillos estructurales al rim joist, con flashing arriba','Pegado con adhesivo'],c:1,why:'El ledger carga la mitad del deck. Atornillado al rim y con flashing no se zafa ni pudre la casa.'},
+ n:()=>5,v:k=>['Footings y postes','Ledger con flashing, viga y joists','Decking','Barandal','Escalones del deck'][k],
+ u(k){const g=grp(world),x=-doorAt('b'),top=FY-.03,dw=3.6,dd=3,z0=-D/2-.06,z1=z0-dd,jh=Math.min(.235,Math.max(.09,top-.12)),yj=top-.03-jh,drp=yj-.24>.15,by=drp?yj-.24:yj-.24,xs=[x-dw/2+.1,x,x+dw/2-.1];
+  if(k===0){xs.forEach((px,i)=>{const c=new T.Mesh(new T.CylinderGeometry(.18,.18,.12,14),M.conc);c.position.set(px,.06,z1+.3);g.add(c);if(drp)bx(.14,by,.14,M.pt,px,.12,z1+.3,g)});pop(g)}
+  if(k===1){bx(dw,jh,.05,M.pt,x,yj,z0-.025,g);bx(dw,.02,.08,M.metal,x,yj+jh,z0-.03,g);if(drp)bx(dw,.24,.1,M.pt,x,by,z1+.3,g);else xs.forEach(px=>bx(.14,.06,.14,M.metal,px,.06,z1+.3,g));
+   for(let px=x-dw/2+.02;px<=x+dw/2;px+=.406)bx(.04,jh,dd-.05,M.pt,Math.min(px,x+dw/2-.02),yj,(z0+z1)/2,g);bx(dw,jh,.04,M.pt,x,yj,z1+.02,g);drop(g,0,1)}
+  if(k===2){let i=0;for(let z=z0-.075;z>z1;z-=.145)drop(bx(dw+.04,.03,.14,M.deckb,x,top-.03,z,g),(i++)*.04,.5);}
+  if(k===3){if(top>.76){const sw=1.1;rail([x-dw/2+.04,z0],[x-dw/2+.04,z1+.04],top,g);rail([x+dw/2-.04,z0],[x+dw/2-.04,z1+.04],top,g);rail([x-dw/2+.04,z1+.04],[x-sw/2,z1+.04],top,g);rail([x+sw/2,z1+.04],[x+dw/2-.04,z1+.04],top,g);pop(g)}else toast('El deck está a menos de 30 in del terreno: el código no pide barandal.')}
+  if(k===4){if(top>.2){const r=stepsAt(x,z1,-1,top,1.1,M.deckb,g);[-1,1].forEach(sg=>beam([x+sg*.53,top-.05,z1],[x+sg*.53,.05,r.end-.1],.04,.24,M.pt,g));drop(bx(1.2,.05,.9,M.walk,x,0,r.end-.6,g),.5,.5)}else toast('El deck está casi al nivel del suelo: no necesita escalones.')}}},
+{id:'land',ph:9,t:'Landscaping',d:'Terminas el terreno: nivelación final con pendiente hacia afuera, driveway y banqueta de concreto, pasto en rollo (sod), arbustos y árboles.',
+ how:['Nivelación final: el terreno debe caer 6 in en los primeros 10 ft alejándose de la casa (IRC R401.3).','Driveway y banqueta (walkway) de concreto con juntas de control cada 10 ft.','Tierra buena (topsoil) y pasto en rollo (sod) bien regado los primeros días.','Arbustos al frente con mulch, dejando 2 a 3 ft de la pared; árboles lejos de la cimentación y del drenaje.'],
+ tools:['Minicargador','Rastrillo','Rodillo','Carretilla'],mat:['Topsoil','Concreto','Sod','Arbustos y árboles','Mulch'],safe:'Vuelve a llamar al 811 antes de hacer hoyos para árboles: ya hay servicios enterrados.',days:4,cost:7500,
+ n:()=>4,v:k=>['Nivelación final','Driveway y walkway de concreto','Poner pasto (sod)','Arbustos, mulch y árboles'][k],
+ u(k){const g=grp(world),out=c=>Math.abs(c.cx)>W/2+.25||Math.abs(c.cz)>D/2+.25;
+  if(k===0){PILES.forEach(p=>gone(p));later(()=>{CELLS.forEach(c=>{if(out(c))cell(c,true,'dirt')});lotUpd()},.3)}
+  if(k===1){const x=doorAt('f'),n=Math.ceil((FY-.04)/.19),ze=D/2+.06+1.5+.28*(n-1),dx=Math.min(W/2+2,LX-1.8);
+   grow(bx(1.1,.05,LZ+2-ze,M.walk,x,0,(ze+LZ+2)/2,g),0,.8);grow(bx(3,.05,LZ+3.5-(D/2-1),M.walk,dx,0,(D/2-1+LZ+3.5)/2,g),.3,.8);pop(g)}
+  if(k===2){const cs=CELLS.filter(out).sort((a,b)=>b.cz-a.cz);cs.forEach((c,i)=>later(()=>{cell(c,true,'grass');if(i%40===0||i===cs.length-1)lotUpd()},i*1.4/cs.length))}
+  if(k===3){const x=doorAt('f'),fz=D/2+.7;[[-W/2+.6,x-1.4],[x+1.4,W/2-.6]].forEach(([a,b])=>{const a0=Math.min(a,b),b0=Math.max(a,b);if(b0-a0<.6)return;bx(b0-a0,.03,.9,M.mulch,(a0+b0)/2,0,fz,g)});
+   for(let px=-W/2+.8;px<W/2-.6;px+=1.1){if(Math.abs(px-x)<1.6)continue;const b=new T.Mesh(new T.IcosahedronGeometry(.32,0),M.leaf2);b.position.set(px,.28,fz);b.castShadow=true;g.add(b)}
+   [[-W/2-1,LZ-1.6],[W/2+4.2,LZ-1.8]].forEach(([tx,tz])=>{if(Math.abs(tx)>LX-.8)return;const t=grp(g,tx,0,tz);bx(.22,1.5,.22,M.trunk,0,0,0,t);const l=new T.Mesh(new T.IcosahedronGeometry(1.1,0),M.leaf);l.position.y=2;l.castShadow=true;t.add(l)});pop(g)}}},
+{id:'final',ph:9,t:'Inspección final y Certificate of Occupancy',d:'Con todo terminado, los inspectores revisan la casa completa. Si aprueba, el condado entrega el Certificate of Occupancy (CO) y la casa se puede habitar.',
  how:['Finales de building, plomería, mecánica y eléctrico (muchos condados también energía y blower door).','Barandales, detectores de humo y CO, GFCI/AFCI, salida de emergencia en recámaras (egress).','Pendiente del terreno y drenaje alejando el agua de la casa.','Con todas las firmas el condado emite el CO.'],
  tools:['Tarjeta de inspección'],mat:[],safe:'Retira escombro, clavos y material suelto antes de la visita.',days:2,cost:400,
  n:()=>1,v:()=>'Pedir inspección final y el CO',u(){PILES.forEach(p=>gone(p));toast('¡Certificate of Occupancy aprobado! La casa está lista para habitarse.','ok')}}
