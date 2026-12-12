@@ -694,15 +694,16 @@ const ALL=[
  u(k){const g=grp(world),fx=mepFix(),fl=FY;
   if(k===0){const sl=S.fnd==='slab',cr=S.fnd==='crawl',b0=sl?.58:cr?WT-.02:ugY()+.58,st=[fx.vent,fx.stackZ],ya=Y0+.12;
    [[fx.bath,.035],[fx.wc,.05]].forEach(([[x,z],r])=>tube([x,b0,z],[x,fl+.02,z],r,M.pvc,g));
-   [[fx.sw,[-1,0]],[fx.lw,fx.vanB?[0,1]:[1,0]]].forEach(([[x,z],[dx,dz]])=>{tube([x,b0,z],[x,fl+.45,z],.035,M.pvc,g);tube([x,fl+.45,z],[x+dx*(TH/2+.08),fl+.45,z+dz*(TH/2+.08)],.025,M.pvc,g);tube([x,fl+.45,z],[x,ya,z],.02,M.pvc,g)});
-   tube([fx.tubv[0],sl?fl+.02:b0,fx.tubv[1]],[fx.tubv[0],ya,fx.tubv[1]],.02,M.pvc,g);
-   path([[fx.sw[0],ya,fx.sw[1]],[st[0],ya,fx.sw[1]],[st[0],ya,st[1]]],.02,M.pvc,g);path([[fx.lw[0],ya,fx.lw[1]],[fx.lw[0],ya,st[1]],[st[0],ya,st[1]]],.02,M.pvc,g);
-   const ry=RY()-(D/2-TH/2)*.5;tube([st[0],b0,st[1]],[st[0],ry+.45,st[1]],.045,M.pvc,g);bx(.3,.03,.3,M.dark,st[0],ry+.03,st[1],g);
+   [[fx.sw,[-1,0]],[fx.lw,fx.vanB?[0,1]:[1,0]]].forEach(([[x,z],[dx,dz]])=>{tube([x,b0,z],[x,fl+.45,z],.035,M.pvc,g);tube([x,fl+.45,z],[x+dx*(TH/2+.08),fl+.45,z+dz*(TH/2+.08)],.025,M.pvc,g);tube([x,fl+.45,z],[x,ya-.13,z],.02,M.pvc,g)});
+   const yv=Y0-.3,ha=Y0+.5,zh=-Math.min(.9,D/2-1.2);tube([fx.tubv[0],sl?fl+.02:b0,fx.tubv[1]],[fx.tubv[0],yv,fx.tubv[1]],.02,M.pvc,g);tube([fx.tubv[0]-.02,yv,st[1]],[st[0],yv,st[1]],.02,M.pvc,g);
+   [fx.sw,fx.lw].forEach(([x,z])=>path([[x,ya-.13,z],[x,ha,z],[x,ha,zh],[st[0],ha,zh]],.02,M.pvc,g));tube([st[0],ha,zh],[st[0],Y0-.05,st[1]],.02,M.pvc,g);
+   const ry=RY()-(D/2-TH/2)*.5;tube([st[0],b0,st[1]],[st[0],ry+.45,st[1]],.045,M.pvc,g);const bt=new T.Mesh(new T.BoxGeometry(.34,.012,.42),M.dark);bt.position.set(st[0],ry+.042,st[1]);bt.rotation.x=-Math.atan(.5);bt.castShadow=true;roofG.add(bt);pop(bt,.5);
+   const cl=new T.Mesh(new T.CylinderGeometry(.055,.075,.12,14),M.dark);cl.position.set(st[0],ry+.1,st[1]);roofG.add(cl);pop(cl,.5);
    if(cr){const hy=WT-.02,zc=-.55,pts=[fx.bath,fx.wc,fx.sw,fx.lw,fx.tubv,st];pts.forEach(([x,z])=>tube([x,hy,z],[x,hy,zc],.04,M.pvc,g));
     const xs=pts.map(q=>q[0]);tube([Math.min(...xs)-.04,hy,zc],[Math.max(...xs)+.04,hy,zc],.05,M.pvc,g);
     path([[fx.wc[0],hy,zc],[fx.wc[0],.35,D/2-TH-.2],[fx.wc[0],.25,D/2+.3],[fx.wc[0],-.35,D/2+2.5]],.05,M.pvc,g)}drop(g,0,1)}
   if(k===1){const wh=[-W/2+.45,-D/2+.55],wb=S.fnd==='base'?FT:fl;const t2=new T.Mesh(new T.CylinderGeometry(.28,.28,1.5,16),M.appl);t2.position.set(wh[0],wb+.75,wh[1]);t2.castShadow=true;g.add(t2);
-   const uf=S.fnd!=='slab',yc=uf?WT-.1:Y0+.06,tg=[[...fx.tubv,.9],[...fx.sw,.5],[...fx.lw,.5]];[[M.pexr,0],[M.pexb,.05]].forEach(([m,o])=>{tube([wh[0]+o,wb+1.5,wh[1]],[wh[0]+o,yc,wh[1]],.013,m,g);
+   const uf=S.fnd!=='slab',yc=uf?WT-.1:Y0+.06,tg=[[...fx.tubv,.9],[...fx.sw,.5],[...fx.lw,.5]];[[M.pexr,-.02],[M.pexb,.02]].forEach(([m,o])=>{tube([wh[0]+o,wb+1.5,wh[1]],[wh[0]+o,yc,wh[1]],.013,m,g);
     tg.forEach(([x,z,h])=>path([[wh[0]+o,yc,wh[1]],[x+o,yc,wh[1]],[x+o,yc,z],[x+o,fl+h,z]],.013,m,g))});drop(g,0,1)}
   if(k===2){bx(1.52,.5,.76,M.appl,fx.bath[0],fl,-D/2+TH+.4,g);bx(.4,.04,.4,M.pvc,fx.wc[0],fl,fx.wc[1],g);pop(g)}}},
 {id:'hvac',ph:6,t:'HVAC: calefacción y aire acondicionado',d:'Instalas el furnace, la unidad condensadora afuera y los ductos. En slab los ductos van por el ático y los registros en el techo; en crawl space y basement van bajo el piso y los registros quedan en el piso.',
@@ -711,7 +712,7 @@ const ALL=[
  q:{p:'¿Cómo escoges el tamaño del equipo de aire?',o:['Una tonelada por cada cuarto','Con un cálculo de carga Manual J de la casa','El más grande que quepa, para que enfríe rápido'],c:1,why:'Un equipo grande de más prende y apaga seguido, no quita la humedad y gasta más. El código pide dimensionarlo con Manual J.'},
  n:()=>3,v:k=>['Colocar furnace y condensadora','Correr el ducto principal','Conectar flex y registros'][k],
  u(k){const g=grp(world),uf=S.fnd!=='slab';
-  if(!uf){const fx=[-W/2+1.15,-D/2+.55],yt=Y0+.22,regs=mepGrid();
+  if(!uf){const fx=[-W/2+1.15,-D/2+.9],yt=Y0+.06,regs=mepGrid();
   if(k===0){bx(.55,1.25,.7,M.appl,fx[0],FY,fx[1],g);bx(.5,yt-FY-1.25,.4,M.duct,fx[0],FY+1.25,fx[1],g);bx(.85,.15,.85,M.conc,-W/2-.9,0,-D/2+1.5,g);bx(.75,.75,.75,M.appl,-W/2-.9,.15,-D/2+1.5,g);path([[-W/2-.5,.6,-D/2+1.5],[-W/2+.05,.6,-D/2+1.5]],.012,M.metal,g);drop(g,0,1)}
   if(k===1){bx(W-2.2,.25,.4,M.duct,.3,yt,0,g);bx(.4,.25,Math.abs(fx[1]),M.duct,fx[0],yt,fx[1]/2,g);drop(g,0,1.2)}
   if(k===2){regs.forEach(([x,z],i)=>{tube([x,yt+.12,0],[x+.3,Y0+.02,z],.08,M.flex,g);bx(.3,.02,.25,M.trim,x+.3,Y0-.02,z,g)});bx(.6,.02,.4,M.trim,fx[0]+.6,Y0-.02,fx[1]+.4,g);pop(g)}return}
@@ -782,7 +783,7 @@ const ALL=[
 {id:'attic',ph:8,t:'Aislamiento del ático (blown-in)',d:'Con el techo de drywall puesto, soplas aislamiento suelto sobre el techo, dentro del ático. (Con «Ocultar techo» ves el interior.)',
  how:['Coloca baffles en cada espacio junto al soffit para que el aislamiento no tape la ventilación.','Sopla fibra de vidrio o celulosa hasta R-38 a R-60 según tu zona (unas 13 a 20 in).','Pon reglas de profundidad (depth markers) para que el inspector vea el espesor.','Aísla y sella la tapa de acceso al ático.'],
  tools:['Máquina sopladora','Reglas de profundidad'],mat:['Fibra suelta o celulosa','Baffles de ventilación'],safe:'Pisa solo sobre las vigas: el drywall del techo no aguanta a una persona.',days:1,cost:1400,
- n:()=>1,v:()=>'Soplar aislamiento en el ático',u(){grow(bx(W-2*TH,.3,D-2*TH,M.blown,0,Y0,0,roofG),0,1.4)}},
+ n:()=>1,v:()=>'Soplar aislamiento en el ático',u(){const g=grp(roofG),dd=D-2*TH-1.2;bx(W-2*TH,.28,dd,M.blown,0,Y0,0,g);[1,-1].forEach(sg=>bx(W-2*TH,.12,.6,M.blown,0,Y0,sg*(dd/2+.3),g));grow(g,0,1.4)}},
 {id:'paint',ph:8,t:'Pintura interior',d:'Das una mano de primer a todo el drywall y luego pintas: techo blanco y muros del color que elijas.',
  how:['Limpia el polvo del lijado y tapa pisos y ventanas.','Una mano de primer (PVA) sobre el drywall nuevo para sellar el mud.','Techo primero, con rodillo y extensión; luego los muros.','Dos manos de pintura látex: eggshell en recámaras y sala, semi-gloss en baño y cocina.'],
  tools:['Rodillos y extensiones','Brochas','Charola','Rociador (airless sprayer)','Cinta de pintor'],mat:['Primer PVA','Pintura látex','Cinta y plástico'],safe:'Ventila bien y usa lentes cuando pintes el techo.',days:4,cost:4200,
