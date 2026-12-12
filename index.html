@@ -162,6 +162,7 @@ const TH=.09,H=2.44,OH=.45,OG=.3,KEY='smartconstruct-us-v2';
 const PHASES=['Preparación','Excavación','Cimentación','Estructura','Techo','Puertas y ventanas','Acabado'];
 const COLORS=[['#c8b89a','Arena'],['#e9e4d8','Blanco hueso'],['#8fa3a8','Gris azulado'],['#6f8a6a','Verde salvia'],['#a8613f','Terracota'],['#3d4a5c','Azul pizarra']];
 let FY=.34,Y0=FY+H,WT=.3,FT=-.3,DEP=.6,STEPS=[],FORMS=[];
+const ROOFS={truss:{n:'Trusses',d:'Armaduras hechas en fábrica'},rafter:{n:'Rafters',d:'Techo armado a mano: ceiling joists, ridge y rafters'}};
 const FND={slab:{n:'Slab',d:'Losa de concreto sobre el terreno'},crawl:{n:'Crawl space',d:'Piso de madera elevado, con espacio abajo'},base:{n:'Basement',d:'Sótano completo de 8 ft'}};
 let W=10,D=8,S=null,INSTANT=false,running=false,view=-1,roofOn=true,seed=7;
 let world,lot,base,roofG,SL=null,WALLS={},BUSH=[],STAKES=[],STRINGS=[],BATTER=[],DOWELS=[],BRACES=[],PILES=[],EX=null,CELLS=[],lotWrap=null;
@@ -173,9 +174,9 @@ function defSlots(sz){const z=SIZES[sz],o={},nf=slotU(z.W).length,ns=slotU(z.D).
  o.b1=2;o['b'+(nf-1)]=1;if(nf>=5)o['b'+(nf-3)]=1;
  for(let i=0;i<ns;i++)if(i%2===1){o['l'+i]=1;o['r'+i]=1}
  return o}
-function fresh(){return{size:'m',slots:defSlots('m'),step:0,prog:0,quiz:{},wrong:{},day:0,cost:0,quality:100,errors:0,siding:'#c8b89a',fnd:'slab',fin:false}}
+function fresh(){return{size:'m',slots:defSlots('m'),step:0,prog:0,quiz:{},wrong:{},day:0,cost:0,quality:100,errors:0,siding:'#c8b89a',fnd:'slab',roof:'truss',fin:false}}
 function setDims(){W=SIZES[S.size].W;D=SIZES[S.size].D;const f=S.fnd;FT=f==='base'?-2.1:-.3;WT=f==='crawl'?.7:.3;DEP=f==='base'?2.4:.6;FY=f==='slab'?WT+.04:WT+.294;Y0=FY+H}
-function refreshSteps(){STEPS=ALL.filter(s=>!s.f||s.f.includes(S.fnd))}
+function refreshSteps(){STEPS=ALL.filter(s=>(!s.f||s.f.includes(S.fnd))&&(!s.r||s.r.includes(S.roof)))}
 function fac(){return W*D/80}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadS(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.slots&&SIZES[j.size])return Object.assign(fresh(),j)}catch(e){}return fresh()}
@@ -270,7 +271,7 @@ function signTex(){return canvasTex(256,160,(g,w,h)=>{g.fillStyle='#fff';g.fillR
 function buildSite(){
  if(world)scene.remove(world);
  world=new T.Group();scene.add(world);SL=null;WALLS={};BUSH=[];STAKES=[];STRINGS=[];BATTER=[];DOWELS=[];BRACES=[];PILES=[];CELLS=[];
- roofG=grp(world);roofG.visible=roofOn;
+ roofG=grp(world);roofG.visible=roofOn;RIDGEP=[];
  base=bx(18,.1,15,mat('#5e4631'),0,-DEP-.1,0);FORMS=[];
  const n=36*30,g=new T.BoxGeometry(.5,.6,.5);g.translate(0,.3,0);
  lot=new T.InstancedMesh(g,mat('#ffffff',{roughness:1}),n);lot.receiveShadow=true;world.add(lot);
@@ -340,9 +341,18 @@ function digWork(k,cs,sc){const sd=SIDES[k];
   const along=sd.nz?W/2-1:D/2-1,pl=new T.Mesh(new T.ConeGeometry(1.3*sc,1.1*sc,9),mat('#7d5d3e',{flatShading:true}));
   pl.position.set(sd.nx*(W/2+2.2)+(sd.nz?along:0),.55*sc,sd.nz*(D/2+2.2)+(sd.nx?-along:0));pl.castShadow=true;world.add(pl);PILES.push(pl);pop(pl,1.4);
   if(k===3)later(()=>tween(1.2,e=>{EX.position.x+=(18-EX.position.x)*e*.3;if(e>=1)EX.visible=false}),2.6)}
+function stairBox(){return{x0:-W/2+.3,x1:-W/2+3.6,zh:D/2-1.15}}
+function innerWalls(){const t=TH,zA=-D/2+D*.45,xB=-W/6,xC=W/6,L=W-2*t,ws=[];
+ const rooms=[[-W/2+t,xB],[xB,xC],[xC,W/2-t]];
+ ws.push({n:'pasillo',L,ry:0,x:0,z:zA,ops:rooms.map(([a,b])=>{const u=(a+b)/2;return{u,type:'door',a:u-.45,b:u+.45,bot:0,top:2.1}})});
+ const zb0=-D/2+t,zb1=zA-t/2,lb=zb1-zb0;
+ ws.push({n:'recámara 1',L:lb,ry:Math.PI/2,x:xB,z:(zb0+zb1)/2,ops:[]},{n:'recámara 2',L:lb,ry:Math.PI/2,x:xC,z:(zb0+zb1)/2,ops:[]});
+ const ze0=zA+t/2,ze1=Math.min(D/2-t-1.2,ze0+2.4);if(ze1-ze0>1)ws.push({n:'cocina',L:ze1-ze0,ry:Math.PI/2,x:W/2-W*.3,z:(ze0+ze1)/2,ops:[]});
+ return ws}
+let RIDGEP=[];
 function slabU(k,y){const w=W-.4,d=D-.4;if(k===0)grow(bx(w,.15,d,texMat(TX.gravel,'#fff',w/1.5,d/1.5),0,y,0));if(k===1)pop(bx(w,.004,d,M.poly,0,y+.15,0));if(k===2)grow(bx(w,.146,d,M.slab,0,y+.154,0),0,1.5)}
 const ALL=[
-{id:'plan',ph:0,t:'Planos y permiso de construcción',d:'Elige el tamaño, el tipo de cimentación (slab, crawl space o basement) y toca los huecos de cada muro para poner ventana (V) o puerta (P). El frente da a la calle. Con los planos listos sacas el building permit en tu ciudad o condado.',
+{id:'plan',ph:0,t:'Planos y permiso de construcción',d:'Elige el tamaño, el tipo de techo (trusses o rafters), la cimentación (slab, crawl space o basement) y toca los huecos de cada muro para poner ventana (V) o puerta (P). El frente da a la calle. Con los planos listos sacas el building permit en tu ciudad o condado.',
  how:['Define tamaño, distribución y orientación de la casa en el lote (site plan).','Respeta los setbacks y la zonificación (zoning) de tu ciudad o condado, y las reglas del HOA si hay.','Entrega los planos al Building Department. Casi todo EE. UU. usa el IRC (International Residential Code) con cambios locales.','Paga el permiso y pégalo visible en la obra junto a la tarjeta de inspecciones.'],
  tools:['Planos','Cinta métrica (tape measure)'],mat:['Building permit'],safe:'Llama al 811 por lo menos 2 a 3 días hábiles antes de excavar: es gratis y obligatorio, y marcan gas, luz, agua y cables enterrados.',days:10,cost:1500,
  n:()=>1,v:()=>'Aprobar planos y colocar el permiso',check:()=>Object.values(S.slots).includes(2)?'':'La casa necesita al menos una puerta.',
@@ -462,11 +472,13 @@ const ALL=[
   if(k===0){const g=grp(world);if(S.fnd==='base'){bx(W-.4,.235,.1,M.metal,0,gb,0,g);for(let x=-W/2+2;x<W/2-1;x+=2.4){const c=new T.Mesh(new T.CylinderGeometry(.05,.05,gb-FT),M.metal);c.position.set(x,(gb+FT)/2,0);c.castShadow=true;g.add(c)}}
    else{bx(W-.4,.235,.14,M.wood2,0,gb,0,g);for(let x=-W/2+1.8;x<W/2-1;x+=2.4){bx(.6,.3,.6,M.conc,x,FT-.3,0,g);bx(.4,gb-FT,.4,texMat(TX.block,'#b5b2ab',1,(gb-FT)/.2),x,FT,0,g)}}drop(g,0,1.5)}
   if(k===1)SIDES.forEach((sd,i)=>drop(sd.nz?bx(W,.235,.04,M.wood,0,jb,sd.nz*(D/2-.02)):bx(.04,.235,D-.08,M.wood,sd.nx*(W/2-.02),jb,0),i*.1,1));
-  if(k===2){let i=0;for(let x=-W/2+.41;x<W/2-.2;x+=.406)drop(bx(.04,.235,D-.08,M.wood,x,jb,0),(i++)*.04,1.2)}}},
+  if(k===2){const st=S.fnd==='base'?stairBox():null;let i=0;for(let x=-W/2+.41;x<W/2-.2;x+=.406){if(st&&x>st.x0-.02&&x<st.x1+.02){const z0=-D/2+.04,z1=st.zh;drop(bx(.04,.235,z1-z0,M.wood,x,jb,(z0+z1)/2),(i++)*.04,1.2)}else drop(bx(.04,.235,D-.08,M.wood,x,jb,0),(i++)*.04,1.2)}
+   if(st){[st.x0-.04,st.x1+.04].forEach(x=>drop(bx(.08,.235,D-.08,M.wood2,x,jb,0),.6,1.2));drop(bx(st.x1-st.x0+.08,.235,.08,M.wood2,(st.x0+st.x1)/2,jb,st.zh+.04),.8,1.2)}}}},
 {id:'subfloor',ph:3,f:['crawl','base'],t:'Subfloor (piso de OSB)',d:'Sobre los joists pones hojas de OSB machihembrado de 3/4 in. Esta es la plataforma donde vas a armar los muros.',
  how:['Pon pegamento de construcción en cada joist.','Coloca hojas de 3/4 in tongue and groove, atravesadas a los joists, con juntas desfasadas.','Deja 1/8 in entre hojas.','Clava o atornilla cada 6 in en orillas y 12 in en el centro.'],
  tools:['Pistola de clavos','Pistola de pegamento','Mazo'],mat:['OSB 3/4 in T&G','Pegamento de construcción'],safe:'No pises la orilla de una hoja sin clavar: se voltea.',days:1,cost:2400,
- n:()=>2,v:k=>'Colocar subfloor: mitad '+(k?'trasera':'del frente'),u(k){drop(bx(W,.019,D/2,k?M.osb1:M.osb2,0,FY-.019,(k?-1:1)*D/4),0,1)}},
+ n:()=>2,v:k=>'Colocar subfloor: mitad '+(k?'trasera':'del frente'),u(k){const st=S.fnd==='base'&&!k?stairBox():null,m=k?M.osb1:M.osb2,zc=(k?-1:1)*D/4;if(!st)return drop(bx(W,.019,D/2,m,0,FY-.019,zc),0,1);
+  const g=grp(world);bx(st.x0+W/2,.019,D/2,m,(-W/2+st.x0)/2,FY-.019,zc,g);bx(W/2-st.x1,.019,D/2,m,(st.x1+W/2)/2,FY-.019,zc,g);bx(st.x1-st.x0,.019,st.zh+.08,m,(st.x0+st.x1)/2,FY-.019,(st.zh+.08)/2,g);drop(g,0,1)}},
 {id:'bbackfill',ph:3,f:['base'],t:'Rellenar alrededor del basement',d:'Ya con la losa y el piso puestos, que amarran los muros arriba y abajo, regresas la tierra alrededor del basement.',
  how:['Revisa que el piso (joists y subfloor) ya esté clavado y anclado: eso apuntala la parte de arriba del muro.','Rellena en capas de 8 in y compacta con equipo ligero junto al muro.','No pases maquinaria pesada pegada al muro.','Deja el terreno con pendiente de 6 in en los primeros 10 ft.'],
  tools:['Minicargador','Apisonador'],mat:[],safe:'Nadie dentro del basement junto al muro mientras se rellena.',days:1,cost:2200,
@@ -482,6 +494,21 @@ const ALL=[
  how:['Revisa plomo (plumb) en cada esquina con nivel de 4 ft o plomada.','Tensa un hilo en la parte superior para ver que el muro esté recto.','Clava puntales diagonales de 2x4 del muro a bloques en el piso.','No quites los puntales hasta que estén las armaduras y el forro.'],
  tools:['Nivel','Plomada','Hilo'],mat:['2x4 para puntales'],safe:'No te recargues en un muro sin apuntalar.',days:1,cost:400,
  n:()=>1,v:()=>'Plomear y apuntalar',u(){Object.values(WALLS).forEach((W2,j)=>{const L=W2.w.L;[-L/4,L/4].forEach((u,i)=>{const b=beam([u,1.9,-.03],[u,-.04,-1.6],.04,.09,M.wood2,W2.p);BRACES.push(b);pop(b,j*.1+i*.05)})})}},
+{id:'inner',ph:3,t:'Muros interiores',d:'Ahora armas las divisiones de adentro: el pasillo, las recámaras, el baño y la cocina, cada una con el hueco de su puerta.',
+ how:['Marca con gis (chalk line) en el piso dónde va cada muro, según el plano.','Arma cada muro igual que los exteriores: bottom plate, top plates y studs a 16 in o.c.','Los huecos de puertas interiores llevan header; en muros que no cargan puede ser un header plano o de 2x4.','Clava el muro al piso y amárralo a los muros exteriores con blocking o clips.'],
+ tools:['Chalk line','Pistola de clavos','Sierra circular','Nivel de 4 ft'],mat:['2x4 studs','2x6 o 2x8 para headers'],safe:'Mantén el piso limpio de recortes: es donde más se tropieza la gente.',days:2,cost:2600,
+ q:{p:'¿Cuál es un muro de carga (bearing wall)?',o:['Cualquier muro que tenga puerta','El que recibe peso de arriba, como los ceiling joists o rafters, y lo baja hasta la cimentación','Solo los muros exteriores'],c:1,why:'Un bearing wall carga peso de arriba. Con trusses casi todos los muros interiores son divisorios, pero con ceiling joists el muro del pasillo suele cargar.'},
+ n:()=>innerWalls().length,v:k=>'Levantar muro interior: '+innerWalls()[k].n,
+ u(k){const w=innerWalls()[k],o=grp(world,w.x,FY,w.z);o.rotation.y=w.ry;const p=grp(o,0,0,-TH/2);frameWall(w,p);tween(1.3,e=>p.rotation.x=-Math.PI/2*(1-e))}},
+{id:'stairs',ph:3,f:['base'],t:'Escalera del basement',d:'Por el hueco que dejaste en el piso armas la escalera que baja al basement.',
+ how:['Calcula: altura total ÷ 7 3/4 in = número de peraltes (risers). El IRC pide máximo 7 3/4 in de peralte y mínimo 10 in de huella.','Traza los zancos (stringers) de 2x12 con la escuadra y córtalos.','Fija los zancos arriba al header y abajo a la losa sobre madera tratada.','Pon huellas (treads) y pasamanos a 34 a 38 in de alto.'],
+ tools:['Escuadra de carpintero','Sierra circular','Serrucho','Nivel'],mat:['2x12 para stringers','Huellas','Pasamanos'],safe:'Pon un barandal temporal alrededor del hueco hasta que la escalera esté lista.',days:1.5,cost:1600,
+ q:{p:'¿Cuánto puede medir de alto cada escalón (riser) según el IRC?',o:['Máximo 7 3/4 in, todos iguales (diferencia máxima de 3/8 in)','Lo que salga, 9 o 10 in está bien','Mínimo 12 in'],c:0,why:'Escalones altos o disparejos causan caídas. El IRC limita el peralte a 7 3/4 in y la huella mínima a 10 in.'},
+ n:()=>3,v:k=>['Colocar los stringers','Colocar huellas y peraltes','Poner pasamanos'][k],
+ u(k){const st=stairBox(),y0=FT,n=14,rh=(FY-y0)/n,run=(st.x1-st.x0)/(n-1),zs=[st.zh+.1,D/2-.26],zc=(zs[0]+zs[1])/2,wd=zs[1]-zs[0]+.06;
+  if(k===0){const g=grp(world);zs.forEach(z=>beam([st.x1+.15,y0+.12,z],[st.x0,FY-.12,z],.04,.28,M.wood2,g));drop(g,0,1.5)}
+  if(k===1){for(let i=1;i<n;i++){const g=grp(world),xc=st.x1-(i-.5)*run;bx(run+.03,.03,wd,M.wood,xc,y0+i*rh-.03,zc,g);bx(.02,rh,wd,M.wood2,st.x1-(i-1)*run,y0+(i-1)*rh,zc,g);drop(g,i*.06,.8)}}
+  if(k===2){const g=grp(world),z=zs[0]-.05;beam([st.x1+.1,y0+.95,z],[st.x0,FY+.9,z],.05,.05,M.wood2,g);[st.x1+.1,(st.x0+st.x1)/2].forEach((x,i)=>{const yb=y0+Math.max(0,(st.x1-x)/run)*rh;bx(.05,.95+(i?(FY-y0)/2:0),.05,M.wood2,x,yb,z,g)});pop(g)}}},
 {id:'sheath',ph:3,t:'Sheathing de OSB en muros',d:'Cubres los muros con hojas de OSB de 4 × 8 ft. Esto hace la estructura rígida contra viento y sismos (shear walls).',
  how:['Hojas de OSB de 7/16 in, en vertical, con las orillas sobre un polín.','Deja 1/8 in de separación entre hojas para que se dilaten.','Clava cada 6 in en las orillas y cada 12 in en el centro.','Corta los huecos de puertas y ventanas con la rotomartillo o sierra.'],
  tools:['Pistola de clavos','Sierra circular','Herramienta rotatoria'],mat:['OSB 7/16 in','Clavos 8d'],safe:'Lentes de seguridad al cortar; la hoja puede rebotar.',days:2,cost:2200,
@@ -491,7 +518,7 @@ const ALL=[
  how:['Revisa tamaño de headers, separación de studs y que los top plates estén traslapados.','Cuenta el clavado del OSB en los shear walls (cada 6 in en orillas, 12 in en el centro).','Revisa anchor bolts, hurricane ties y que no haya cortes en studs fuera de norma.','Firma la job card o deja una lista de correcciones.'],
  tools:['Job card','Planos aprobados'],mat:[],safe:'Deja escaleras firmes y la obra limpia para el inspector.',days:1,cost:150,
  n:()=>1,v:()=>'Pedir inspección de framing',u(){toast('Inspector: framing aprobado. Sigue con el techo.','ok')}},
-{id:'truss',ph:4,t:'Montar los trusses',d:'Los trusses son armaduras de madera hechas en fábrica, con su plano de ingeniería. Se colocan una por una sobre los muros.',
+{id:'truss',ph:4,r:['truss'],t:'Montar los trusses',d:'Los trusses son armaduras de madera hechas en fábrica, con su plano de ingeniería. Se colocan una por una sobre los muros.',
  how:['Marca la solera superior cada 24 in.','Sube los trusses con grúa (crane) o a mano y gíralos a su posición.','Fíjalos con hurricane ties (Simpson H2.5 o el que pida el plano).','Arriostra según el truss package mientras colocas los demás.'],
  tools:['Grúa o pluma','Pistola de clavos','Cinta métrica'],mat:['Armaduras de fábrica','Clips de huracán','Tablas para arriostrar'],safe:'OSHA pide protección contra caídas desde 6 ft: arnés y línea de vida.',days:2,cost:5200,
  q:{p:'¿Cada cuánto colocas los trusses?',o:['24 in o.c., como indica el plano del fabricante','Cada 5 ft para ir más rápido','Pegados uno con otro'],c:0,why:'Los trusses se diseñan para 24 in o.c. Más separados, el techo se pandea; las hojas de 8 ft caen justo sobre ellos.'},
@@ -500,14 +527,36 @@ const ALL=[
   beam([0,.045,-s],[0,.045,s],.04,.09,M.wood,g);beam(P(-s-OH),P(0),.04,.09,M.wood,g);beam(P(s+OH),P(0),.04,.09,M.wood,g);
   const b1=[0,.045,-s/3],b2=[0,.045,s/3];[[P(-s/2),b1],[b1,P(0)],[P(0),b2],[b2,P(s/2)]].forEach(([a,b])=>beam(a,b,.035,.07,M.wood2,g));
   drop(g,0,3);if(k===trussX().length-1){later(()=>{BRACES.forEach((b,i)=>gone(b,i*.03))},.6);if(!INSTANT)toast('Trusses listos: ya puedes quitar los puntales.')}}},
-{id:'deck',ph:4,t:'Roof sheathing (OSB)',d:'Cubres los trusses con hojas de OSB, de abajo hacia arriba, y forras los triángulos de los lados (gables).',
- how:['Primera fila en el alero, hojas horizontales.','Cuatrapea las juntas entre filas.','Pon H-clips entre trusses en las juntas de las hojas.','Clava cada 6 in en orillas y 12 in en el centro.'],
+{id:'cjoist',ph:4,r:['rafter'],t:'Ceiling joists',d:'Con techo de rafters, primero pones los ceiling joists: forman el techo de los cuartos y amarran la base de los rafters para que no abran los muros.',
+ how:['Marca la top plate a 16 in o.c.','Coloca joists de 2x6 o 2x8 de muro exterior a muro exterior, apoyados sobre el muro de carga del pasillo.','Traslapa o empalma los joists sobre el muro de carga y clávalos entre sí.','Cada joist se clava junto a un rafter para formar el triángulo.'],
+ tools:['Pistola de clavos','Sierra circular','Cinta'],mat:['2x6 o 2x8 para ceiling joists'],safe:'Trabaja desde escalera o andamio, no caminando sobre la top plate.',days:1.5,cost:2400,
+ q:{p:'Además de sostener el techo de los cuartos, ¿para qué sirven los ceiling joists?',o:['Solo para colgar las lámparas','Amarran la parte baja de los rafters para que el peso del techo no abra los muros (rafter thrust)','No sirven para nada estructural'],c:1,why:'Los rafters empujan los muros hacia afuera. El ceiling joist trabaja como tirante y cierra el triángulo.'},
+ n:()=>2,v:k=>'Colocar ceiling joists: mitad '+(k?'derecha':'izquierda'),
+ u(k){let i=0;for(let x=-W/2+.03;x<W/2-.02;x+=.406){if((x<0)!==(k===0))continue;drop(bx(.04,.14,D-.04,M.wood,x,Y0,0,roofG),(i++)*.03,1.2)}}},
+{id:'ridge',ph:4,r:['rafter'],t:'Ridge board (cumbrera)',d:'Subes la tabla de la cumbrera a la altura exacta, sostenida con postes temporales. Ahí se apoyan los rafters arriba.',
+ how:['Calcula la altura: con pendiente 6/12 el techo sube 6 in por cada pie de medio claro.','Usa una tabla al menos tan alta como el corte del rafter (2x10 para rafters de 2x8).','Sostén la cumbrera con postes temporales a plomo.','Revisa que esté a nivel y centrada.'],
+ tools:['Nivel','Escuadra de techos (speed square)','Postes temporales'],mat:['2x10 para ridge board'],safe:'Arnés al trabajar arriba de la top plate.',days:.5,cost:500,
+ n:()=>1,v:()=>'Colocar la cumbrera',u(){const c=Y0+.045+D/4-.053,g=grp(roofG);bx(W,.24,.04,M.wood2,0,c-.15,0,g);[-W/3,0,W/3].forEach(x=>bx(.09,c-.15-Y0-.14,.04,M.wood,x,Y0+.14,.05,g));RIDGEP=g.children.slice(1);drop(g,0,2)}},
+{id:'rafters',ph:4,r:['rafter'],t:'Cortar y colocar los rafters',d:'Cada rafter se corta con el bird mouth que asienta en la top plate y el corte de plomo arriba. Se ponen en pares, uno de cada lado.',
+ how:['Traza un rafter modelo con la speed square: corte de plomo arriba, bird mouth en el muro y la cola del alero.','Pruébalo en varios lugares y úsalo de plantilla para cortar los demás.','Pon los rafters en pares, uno frente al otro, para no empujar la cumbrera.','Clava cada rafter al ceiling joist y a la top plate, con hurricane tie.'],
+ tools:['Speed square','Sierra circular','Pistola de clavos','Arnés'],mat:['2x8 para rafters','Hurricane ties'],safe:'Nunca te pares en la cumbrera sin arnés. Los rafters sueltos se voltean.',days:2,cost:3800,
+ q:{p:'¿Cómo colocas los rafters?',o:['Primero todos los de un lado y luego los del otro','En pares, uno de cada lado frente al otro','Uno sí y uno no'],c:1,why:'Si pones todos de un lado, empujan la cumbrera y la sacan de plomo. En pares, las fuerzas se equilibran.'},
+ n:()=>trussX().length,v:k=>'Colocar par de rafters '+(k+1)+' de '+trussX().length,
+ u(k){const x=trussX()[k]+.045,g=grp(roofG,x,Y0,0),s2=D/2,P=z=>[0,.045+(s2-Math.abs(z))*.5-.053,z];
+  beam(P(-s2-OH),P(-.02),.04,.184,M.wood,g);beam(P(s2+OH),P(.02),.04,.184,M.wood,g);drop(g,0,2.5);
+  if(k===trussX().length-1){later(()=>{BRACES.forEach((b,i)=>gone(b,i*.03));RIDGEP.forEach(p=>gone(p))},.6);if(!INSTANT)toast('Rafters listos: ya puedes quitar puntales y postes temporales.')}}},
+{id:'collar',ph:4,r:['rafter'],t:'Collar ties',d:'Pones tablas horizontales en el tercio de arriba de los rafters para que el viento no separe los pares en la cumbrera.',
+ how:['Coloca collar ties de 2x4 en el tercio superior del ático.','El IRC pide máximo cada 4 ft (en este techo, uno sí y uno no).','Clava cada collar tie a los dos rafters del par.','Revisa que la cumbrera siga a nivel.'],
+ tools:['Pistola de clavos','Sierra circular'],mat:['2x4 para collar ties'],safe:'Trabaja desde los ceiling joists con tablas encima, no pisando entre ellos.',days:.5,cost:400,
+ n:()=>1,v:()=>'Colocar collar ties',u(){trussX().forEach((x0,i)=>{if(i%2)return;const z=D/6,y=Y0+.045+(D/2-z)*.5-.053-.1;pop(bx(.04,.09,2*z+.1,M.wood2,x0+.09,y,0,roofG),i*.02)})}},
+{id:'deck',ph:4,t:'Roof sheathing (OSB)',d:'Cubres los trusses o rafters con hojas de OSB, de abajo hacia arriba, y forras los triángulos de los lados (gables).',
+ how:['Primera fila en el alero, hojas horizontales.','Cuatrapea las juntas entre filas.','Pon H-clips entre trusses o rafters en las juntas de las hojas.','Clava cada 6 in en orillas y 12 in en el centro.'],
  tools:['Pistola de clavos','Sierra circular','Arnés'],mat:['OSB 7/16 in','H-clips'],safe:'Arnés y línea de vida en el techo. Nunca trabajes solo en las alturas.',days:1.5,cost:1800,
  n:()=>Math.ceil(Ls()/1.22),v:k=>'Colocar fila '+(k+1)+' de OSB',
  u(k){const z2=Ls()-k*1.22,z1=Math.max(0,z2-1.22);slopes().forEach((s,i)=>drop(bx(RL(),.012,z2-z1,k%2?M.osb1:M.osb2,0,0,(z1+z2)/2,s),i*.15,1.5));
   if(k===this.n()-1)gable(M.osb1,0,.012)}},
-{id:'fascia',ph:4,t:'Fascia y gotero (drip edge)',d:'Tapas las puntas de las armaduras con la fascia y pones el gotero metálico en la orilla para que el agua caiga lejos.',
- how:['Clava la fascia en las puntas de las armaduras, a nivel.','Pon el gotero en el alero ANTES de la membrana.','En los lados inclinados (rastrillos) el gotero va DESPUÉS de la membrana.','Traslapa los goteros 2 in.'],
+{id:'fascia',ph:4,t:'Fascia y gotero (drip edge)',d:'Tapas las puntas de los trusses o rafters con la fascia y pones el gotero metálico en la orilla para que el agua caiga lejos.',
+ how:['Clava la fascia en las puntas de los trusses o rafters, a nivel.','Pon el gotero en el alero ANTES de la membrana.','En los lados inclinados (rastrillos) el gotero va DESPUÉS de la membrana.','Traslapa los goteros 2 in.'],
  tools:['Pistola de clavos','Tijeras para lámina'],mat:['Fascia','Gotero (drip edge)'],safe:'Andamio firme en el perímetro.',days:1,cost:600,
  n:()=>1,v:()=>'Colocar fascia y gotero',
  u(){const zf=D/2+OH,ey=RY()-zf*.5;[1,-1].forEach((sg,i)=>drop(bx(RL(),.22,.03,M.trim,0,ey-.2,sg*(zf+.015),roofG),i*.15,1));slopes().forEach(s=>pop(bx(RL(),.02,.06,M.metal,0,.012,Ls()-.03,s)))}},
@@ -627,6 +676,7 @@ function card(i){const st=STEPS[i],live=i===S.step&&!S.fin,n=st.n(),k=live?S.pro
  h+=`<p class="safe"><b>Seguridad:</b> ${esc(st.safe)}</p><p class="meta">Tiempo estimado: ${st.days} ${st.days===1?'día':'días'} · Costo estimado: $${fmt(stepCost(st)*fac())}</p>`;
  return h}
 function planUI(ed){return `<div class="sizes" role="group" aria-label="Tamaño">${Object.entries(SIZES).map(([k,z])=>`<button data-size="${k}" aria-pressed="${S.size===k}" ${ed?'':'disabled'}><b>${z.n}</b>${z.ft} · ${z.sf} sq ft</button>`).join('')}</div>
+ <div class="sizes" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Techo">${Object.entries(ROOFS).map(([k,f])=>`<button data-roof="${k}" aria-pressed="${S.roof===k}" ${ed?'':'disabled'}><b>${f.n}</b>${f.d}</button>`).join('')}</div>
  <div class="sizes" role="group" aria-label="Cimentación">${Object.entries(FND).map(([k,f])=>`<button data-fnd="${k}" aria-pressed="${S.fnd===k}" ${ed?'':'disabled'}><b>${f.n}</b>${f.d}</button>`).join('')}</div>
  <svg id="plan" role="img" aria-label="Plano de planta"></svg><div class="legend">${ed?'Toca un hueco para cambiar: vacío, ventana (V), puerta (P). ':''}${allOps('win').length} ventanas · ${allOps('door').length} puertas</div>`}
 function drawPlan(){const sv=$('#plan');if(!sv)return;const m=1.4,ed=S.step===0&&S.prog===0;
@@ -641,7 +691,7 @@ function drawPlan(){const sv=$('#plan');if(!sv)return;const m=1.4,ed=S.step===0&
 function showFinal(){const b=budget(),q=S.quality;const m=$('#modal');
  m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Inspección final aprobada</h2><p>Terminaste la obra exterior de tu casa ${esc(SIZES[S.size].n.toLowerCase())} de ${SIZES[S.size].ft} (${SIZES[S.size].sf} sq ft).</p>
  <div class="sum"><div><span>Días de obra</span><b>${Math.ceil(S.day)}</b></div><div><span>Costo total</span><b>$${fmt(S.cost)}</b></div><div><span>Calidad</span><b>${q}%</b></div><div><span>Errores de obra</span><b>${S.errors}</b></div></div>
- <p class="meta">Cimentación: ${FND[S.fnd].n}. Presupuesto sin errores: $${fmt(b)}. ${S.errors?'Cada decisión equivocada costó retrabajo.':'Obra perfecta: ninguna decisión equivocada.'}</p>
+ <p class="meta">Cimentación: ${FND[S.fnd].n}. Techo: ${ROOFS[S.roof].n}. Presupuesto sin errores: $${fmt(b)}. ${S.errors?'Cada decisión equivocada costó retrabajo.':'Obra perfecta: ninguna decisión equivocada.'}</p>
  <div class="row"><button class="pri" id="mClose">Ver mi casa</button><button class="sec" id="mNew">Construir otra</button></div></div>`;m.hidden=false;$('#mClose').focus()}
 function askReset(){const m=$('#modal');m.innerHTML=`<div role="dialog" aria-modal="true"><h2>¿Reiniciar la obra?</h2><p>Se borra todo el avance y empiezas desde los planos.</p><div class="row"><button class="pri" id="mNew">Reiniciar</button><button class="sec" id="mClose">Cancelar</button></div></div>`;m.hidden=false;$('#mClose').focus()}
 function newGame(){S=fresh();setDims();refreshSteps();save();view=-1;$('#modal').hidden=true;buildSite();camPhase(0,true);O.th=.75;render()}
@@ -650,6 +700,7 @@ $('#card').addEventListener('click',e=>{const b=e.target.closest('button,[data-s
  if(b.id==='go'){if(!running)doUnit();return}if(b.id==='all')return doAll();if(b.id==='sum')return showFinal();
  if(b.dataset.ans!=null)return answer(+b.dataset.ans);
  if(b.dataset.view!=null){view=+b.dataset.view;return render()}
+ if(b.dataset.roof&&S.step===0&&S.prog===0){S.roof=b.dataset.roof;refreshSteps();save();return render()}
  if(b.dataset.fnd&&S.step===0&&S.prog===0){S.fnd=b.dataset.fnd;setDims();refreshSteps();buildSite();camPhase(0);save();return render()}
  if(b.dataset.size&&S.step===0&&S.prog===0){S.size=b.dataset.size;S.slots=defSlots(S.size);setDims();camPhase(0);save();return render()}
  if(b.dataset.color&&!S.prog){S.siding=b.dataset.color;save();return render()}

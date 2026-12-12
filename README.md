@@ -8,6 +8,12 @@ En el paso de planos eliges:
 - **Crawl space**: stem wall más alto con ventilas, barrera de vapor, viga central sobre pilares, joists y subfloor (33 pasos).
 - **Basement**: excavación completa de 8 ft, muros de concreto colados en cimbra, waterproofing y drain tile, losa del sótano, viga de acero con lally columns, joists, subfloor y relleno al final (33 pasos).
 
+## Techo
+- **Trusses**: armaduras de fábrica.
+- **Rafters**: techo armado a mano con ceiling joists, ridge board, rafters en pares y collar ties.
+
+Todas las casas llevan muros interiores (pasillo, recámaras y cocina), y con basement se arma la escalera con su hueco en el piso.
+
 ## Fases
 1. **Preparación**: planos y permiso, limpieza del terreno, trazo con estacas e hilos
 2. **Excavación**: zanjas y compactación
