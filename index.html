@@ -148,6 +148,7 @@ details li{margin-bottom:6px}
 <button id="vTop">Vista aérea</button>
 <button id="vStreet">Desde la calle</button>
 <button id="vRoof" aria-pressed="false">Ocultar techo</button>
+<button id="vFrame" aria-pressed="false">Solo estructura</button>
 </div>
 <div id="hint">Arrastra para girar · rueda para acercar</div>
 <div id="toast"></div>
@@ -934,6 +935,10 @@ $('#reset').addEventListener('click',askReset);
 $('#vRot').addEventListener('click',()=>camTo(O.tg.y,O.r,O.ph,O.th+Math.PI/2));
 $('#vTop').addEventListener('click',()=>camTo(0,Math.max(W,D)*2.3,.18));
 $('#vStreet').addEventListener('click',()=>camTo(1.5,Math.max(W,D)*1.5,1.36,0));
+let frameOnly=false,fCnt=0;
+function isSkin(m){if(!m)return false;if([M.osb1,M.osb2,M.under,M.wrap,M.tape,M.gyp,M.gypC,M.blown,M.shgI,M.shgI1,M.shg,M.carpet,M.trim].includes(m))return true;const im=m.map&&m.map.image;return !!im&&m!==M.form&&[TX.lap,TX.batt,TX.soffit,TX.osb,TX.plank,TX.tile,TX.tab,TX.shingle].some(t=>t.image===im)}
+function skinVis(v){world.traverse(o=>{if(o.isMesh&&isSkin(o.material)&&o.visible!==v){o.visible=v}})}
+$('#vFrame').addEventListener('click',e=>{frameOnly=!frameOnly;skinVis(!frameOnly);e.currentTarget.setAttribute('aria-pressed',frameOnly);e.currentTarget.textContent=frameOnly?'Mostrar todo':'Solo estructura';toast(frameOnly?'Solo estructura: se ocultan OSB, house wrap, siding, shingles, aislamiento, drywall, pisos y trim.':'Se muestran otra vez todas las capas.')});
 $('#vRoof').addEventListener('click',e=>{roofOn=!roofOn;roofG.visible=roofOn;e.currentTarget.setAttribute('aria-pressed',!roofOn)});
 
 
@@ -1059,7 +1064,7 @@ new ResizeObserver(()=>{if(E){const r=ecv.getBoundingClientRect(),dp=devicePixel
 function resize(){const r=$('#stage').getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe($('#stage'));
 let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(frameOnly&&(++fCnt%15===0))skinVis(false);
  for(let i=TW.length-1;i>=0;i--){const t=TW[i];const was=t.t;t.t+=dt;if(t.t<0)continue;if(was<0&&t.obj)t.obj.visible=true;const p=Math.min(1,t.t/t.dur);t.fn(ease(p));if(p>=1){TW.splice(i,1);t.done&&t.done()}}
  if(camTw){camTw.t+=dt/1.2;const p=ease(Math.min(1,camTw.t)),a=camTw.from,b=camTw.to;O.tg.y=a.y+(b.y-a.y)*p;O.r=a.r+(b.r-a.r)*p;O.ph=a.ph+(b.ph-a.ph)*p;O.th=a.th+(b.th-a.th)*p;if(camTw.t>=1)camTw=null}
  cam.position.set(O.tg.x+O.r*Math.sin(O.ph)*Math.sin(O.th),O.tg.y+O.r*Math.cos(O.ph),O.tg.z+O.r*Math.sin(O.ph)*Math.cos(O.th));cam.lookAt(O.tg);
