@@ -100,6 +100,20 @@ details li{margin-bottom:6px}
 .sw button[aria-pressed=true]{border-color:var(--y)}
 #panel footer{margin-top:auto;padding:4px 20px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
 #panel footer button{background:none;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 12px;color:var(--mute)}
+#ed{position:fixed;inset:0;z-index:8;background:var(--pan);display:flex;flex-direction:column}
+#ed[hidden]{display:none}
+#ed header,#ed footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px}
+#ed header h2{margin:0}
+#ed .up{display:inline-flex;align-items:center;cursor:pointer;background:var(--y);color:#1b1d20;border-color:var(--y);font-weight:700}
+#etools{display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px}
+#etools button{flex:none;background:#33373d;border:2px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;font-weight:600}
+#etools button[aria-pressed=true]{border-color:var(--y);background:#3c3a2c}
+#ehelp{min-height:100px;align-content:flex-start;padding:0 14px 8px;font-size:15px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#ehelp b{font-weight:500;flex-basis:100%}
+#ehelp input{width:90px;font:inherit;font-size:16px;min-height:40px;border-radius:6px;border:1px solid var(--line);background:#1b1d20;color:var(--ink);padding:0 8px}
+#ehelp .pri{min-height:44px}
+#ecv{flex:1;width:100%;min-height:0;touch-action:none;display:block;cursor:crosshair}
+#estat{font-size:14px;color:var(--mute)}
 #modal{position:fixed;inset:0;background:rgba(10,11,12,.6);display:grid;place-items:center;padding:16px;z-index:9}
 #modal[hidden]{display:none}
 #modal>div{background:var(--pan);border-top:8px solid var(--y);border-radius:12px;padding:22px;max-width:440px;width:100%}
@@ -149,6 +163,12 @@ details li{margin-bottom:6px}
 <footer><button id="reset">Reiniciar obra</button><span>Tu avance se guarda en este navegador.</span></footer>
 </aside>
 </div>
+<div id="ed" hidden role="dialog" aria-modal="true" aria-label="Editor de plano">
+<header><h2>Mi plano</h2><div class="row"><label class="sec up">Subir plano (imagen o PDF)<input id="efile" type="file" accept="image/*,application/pdf,.pdf" hidden></label><button class="sec" id="eundo">Deshacer</button><button class="sec" id="ezout" aria-label="Alejar">−</button><button class="sec" id="ezin" aria-label="Acercar">+</button></div></header>
+<nav id="etools"></nav><div id="ehelp"></div>
+<canvas id="ecv"></canvas>
+<footer><span id="estat"></span><div class="row"><button class="sec" id="ecancel">Cancelar</button><button class="pri" id="eok">Usar este plano</button></div></footer>
+</div>
 <div id="modal" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -161,7 +181,7 @@ const SIZES={s:{W:8.534,D:6.096,n:'Pequeña',ft:'28 × 20 ft',sf:560},m:{W:9.754
 const TH=.09,H=2.44,OH=.45,OG=.3,KEY='smartconstruct-us-v2';
 const PHASES=['Preparación','Excavación','Cimentación','Estructura','Techo','Puertas y ventanas','Acabado'];
 const COLORS=[['#c8b89a','Arena'],['#e9e4d8','Blanco hueso'],['#8fa3a8','Gris azulado'],['#6f8a6a','Verde salvia'],['#a8613f','Terracota'],['#3d4a5c','Azul pizarra']];
-let FY=.34,Y0=FY+H,WT=.3,FT=-.3,DEP=.6,STEPS=[],FORMS=[];
+let LX=9,LZ=7.5,STATIC=null,FY=.34,Y0=FY+H,WT=.3,FT=-.3,DEP=.6,STEPS=[],FORMS=[];
 const ROOFS={truss:{n:'Trusses',d:'Armaduras hechas en fábrica'},rafter:{n:'Rafters',d:'Techo armado a mano: ceiling joists, ridge y rafters'}};
 const FND={slab:{n:'Slab',d:'Losa de concreto sobre el terreno'},crawl:{n:'Crawl space',d:'Piso de madera elevado, con espacio abajo'},base:{n:'Basement',d:'Sótano completo de 8 ft'}};
 let W=10,D=8,S=null,INSTANT=false,running=false,view=-1,roofOn=true,seed=7;
@@ -175,17 +195,20 @@ function defSlots(sz){const z=SIZES[sz],o={},nf=slotU(z.W).length,ns=slotU(z.D).
  for(let i=0;i<ns;i++)if(i%2===1){o['l'+i]=1;o['r'+i]=1}
  return o}
 function fresh(){return{size:'m',slots:defSlots('m'),step:0,prog:0,quiz:{},wrong:{},day:0,cost:0,quality:100,errors:0,siding:'#c8b89a',fnd:'slab',roof:'truss',fin:false}}
-function setDims(){W=SIZES[S.size].W;D=SIZES[S.size].D;const f=S.fnd;FT=f==='base'?-2.1:-.3;WT=f==='crawl'?.7:.3;DEP=f==='base'?2.4:.6;FY=f==='slab'?WT+.04:WT+.294;Y0=FY+H}
+function setDims(){if(S.custom){W=S.custom.W;D=S.custom.D}else{W=SIZES[S.size].W;D=SIZES[S.size].D}LX=Math.max(9,Math.ceil(W/2+4));LZ=Math.max(7.5,Math.ceil(D/2+3.5));const f=S.fnd;FT=f==='base'?-2.1:-.3;WT=f==='crawl'?.7:.3;DEP=f==='base'?2.4:.6;FY=f==='slab'?WT+.04:WT+.294;Y0=FY+H}
 function refreshSteps(){STEPS=ALL.filter(s=>(!s.f||s.f.includes(S.fnd))&&(!s.r||s.r.includes(S.roof)))}
 function fac(){return W*D/80}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadS(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.slots&&SIZES[j.size])return Object.assign(fresh(),j)}catch(e){}return fresh()}
 
+function sizeLbl(){return S.custom?S.custom.ft[0]+' × '+S.custom.ft[1]+' ft':SIZES[S.size].ft}
+function sizeSf(){return S.custom?Math.round(S.custom.ft[0]*S.custom.ft[1]):SIZES[S.size].sf}
 function wallList(){
  const L2=D-2*TH;
  return[{k:'f',n:'del frente',L:W,ry:0,x:0,z:D/2-TH,su:W},{k:'r',n:'derecho',L:L2,ry:Math.PI/2,x:W/2-TH,z:0,su:D},
  {k:'b',n:'trasero',L:W,ry:Math.PI,x:0,z:-(D/2-TH),su:W},{k:'l',n:'izquierdo',L:L2,ry:-Math.PI/2,x:-(W/2-TH),z:0,su:D}].map(w=>{
   w.side=w.k==='r'||w.k==='l';
+  if(S.custom){w.ops=S.custom.ops.filter(o=>o.wk===w.k).map(o=>({u:o.u,type:o.type,a:o.u-o.w/2,b:o.u+o.w/2,bot:o.type==='door'?0:.9,top:2.1,wk:w.k}));return w}
   w.ops=slotU(w.su).map((u,i)=>({u,i,v:S.slots[w.k+i]||0})).filter(o=>o.v).map(o=>{const d=o.v===2,hw=d?.475:.6;return{u:o.u,type:d?'door':'win',a:o.u-hw,b:o.u+hw,bot:d?0:.9,top:2.1,wk:w.k}});
   return w})}
 function allOps(t){return wallList().flatMap(w=>w.ops.map(o=>({w,o}))).filter(x=>x.o.type===t)}
@@ -253,35 +276,36 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();camTw=null;O.r=Math.min(70,Math.max(5,O.r*(1+e.deltaY*.001)))},{passive:false});
 
 /* ---------- sitio fijo ---------- */
-(function staticSite(){
- const s=new T.Group();scene.add(s);
+function buildStatic(){
+ if(STATIC)scene.remove(STATIC);const s=STATIC=new T.Group();scene.add(s);
  const G=(w,d,x,z)=>bx(w,.6,d,M.grass,x,-.6,z,s);
- G(120,52.5,0,-7.5-26.25);G(120,52.5,0,7.5+26.25);G(51,15,9+25.5,0);G(51,15,-9-25.5,0);
- bx(120,.03,6,M.road,0,0,14,s);bx(120,.05,1.4,M.walk,0,0,10.2,s);
- for(let x=-57;x<60;x+=6)bx(2.4,.035,.15,M.trim,x,0,14,s);
+ G(240,100,0,-LZ-50);G(240,100,0,LZ+50);G(100,2*LZ,LX+50,0);G(100,2*LZ,-LX-50,0);
+ const rz=LZ+6.5;bx(240,.03,6,M.road,0,0,rz,s);bx(240,.05,1.4,M.walk,0,0,LZ+2.7,s);
+ for(let x=-117;x<120;x+=6)bx(2.4,.035,.15,M.trim,x,0,rz,s);
  seed=99;
- for(let i=0;i<26;i++){let x=(rnd()-.5)*80,z=-8-rnd()*34;if(i>17){x=(rnd()<.5?-1:1)*(12+rnd()*20);z=-6+rnd()*14}
+ for(let i=0;i<26;i++){let x=(rnd()-.5)*(2*LX+60),z=-LZ-1-rnd()*34;if(i>17){x=(rnd()<.5?-1:1)*(LX+3+rnd()*20);z=-LZ+1+rnd()*(2*LZ)}
   const t=grp(s,x,0,z),sc=.8+rnd()*.7;bx(.35*sc,1.6*sc,.35*sc,M.trunk,0,0,0,t);
   const l=new T.Mesh(new T.IcosahedronGeometry(1.5*sc,0),rnd()<.5?M.leaf:M.leaf2);l.position.y=2.3*sc;l.castShadow=true;t.add(l);
   const l2=new T.Mesh(new T.IcosahedronGeometry(1.1*sc,0),M.leaf2);l2.position.set(.5*sc,3.1*sc,.2);l2.castShadow=true;t.add(l2)}
-})();
+ const sh=Math.max(17,LX+4,LZ+4);Object.assign(sun.shadow.camera,{left:-sh,right:sh,top:sh,bottom:-sh,far:90});sun.shadow.camera.updateProjectionMatrix();
+ scene.fog.near=50+sh;scene.fog.far=120+sh*2}
 
 function signTex(){return canvasTex(256,160,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#f5b51b';g.fillRect(0,0,w,34);g.fillStyle='#1b1d20';g.font='bold 22px sans-serif';g.fillText('BUILDING',14,24);g.font='bold 34px sans-serif';g.fillText('PERMIT',14,74);g.font='18px sans-serif';g.fillText('Residential · IRC',14,104);g.fillText('Inspection record',14,132)})}
 
 function buildSite(){
- if(world)scene.remove(world);
+ buildStatic();if(world)scene.remove(world);
  world=new T.Group();scene.add(world);SL=null;WALLS={};BUSH=[];STAKES=[];STRINGS=[];BATTER=[];DOWELS=[];BRACES=[];PILES=[];CELLS=[];
  roofG=grp(world);roofG.visible=roofOn;RIDGEP=[];
- base=bx(18,.1,15,mat('#5e4631'),0,-DEP-.1,0);FORMS=[];
- const n=36*30,g=new T.BoxGeometry(.5,.6,.5);g.translate(0,.3,0);
+ base=bx(2*LX,.1,2*LZ,mat('#5e4631'),0,-DEP-.1,0);FORMS=[];
+ const NX=Math.round(2*LX/.5),NZ=Math.round(2*LZ/.5),n=NX*NZ,g=new T.BoxGeometry(.5,.6,.5);g.translate(0,.3,0);
  lot=new T.InstancedMesh(g,mat('#ffffff',{roughness:1}),n);lot.receiveShadow=true;world.add(lot);
  seed=11;let i=0;
- for(let ix=0;ix<36;ix++)for(let iz=0;iz<30;iz++){const c={cx:-9+.25+ix*.5,cz:-7.5+.25+iz*.5,i:i,v:.04*(rnd()-.5)};CELLS.push(c);cell(c,true,'grass');i++}
+ for(let ix=0;ix<NX;ix++)for(let iz=0;iz<NZ;iz++){const c={cx:-LX+.25+ix*.5,cz:-LZ+.25+iz*.5,i:i,v:.04*(rnd()-.5)};CELLS.push(c);cell(c,true,'grass');i++}
  lot.instanceMatrix.needsUpdate=true;lot.instanceColor.needsUpdate=true;
  seed=5;
- for(let k=0;k<14;k++){const b=new T.Mesh(new T.IcosahedronGeometry(.35+rnd()*.4,0),rnd()<.5?M.leaf:M.leaf2);b.position.set((rnd()-.5)*12,.15,(rnd()-.5)*9);b.castShadow=true;world.add(b);BUSH.push(b)}
- for(let k=0;k<7;k++){const b=new T.Mesh(new T.DodecahedronGeometry(.18+rnd()*.25,0),M.rock);b.position.set((rnd()-.5)*13,.08,(rnd()-.5)*10);b.rotation.set(rnd()*3,rnd()*3,0);b.castShadow=true;world.add(b);BUSH.push(b)}
- EX=excavator();EX.position.set(13,0,-2);EX.rotation.y=-Math.PI/2;
+ for(let k=0;k<14;k++){const b=new T.Mesh(new T.IcosahedronGeometry(.35+rnd()*.4,0),rnd()<.5?M.leaf:M.leaf2);b.position.set((rnd()-.5)*(2*LX-6),.15,(rnd()-.5)*(2*LZ-6));b.castShadow=true;world.add(b);BUSH.push(b)}
+ for(let k=0;k<7;k++){const b=new T.Mesh(new T.DodecahedronGeometry(.18+rnd()*.25,0),M.rock);b.position.set((rnd()-.5)*(2*LX-5),.08,(rnd()-.5)*(2*LZ-5));b.rotation.set(rnd()*3,rnd()*3,0);b.castShadow=true;world.add(b);BUSH.push(b)}
+ EX=excavator();EX.position.set(LX+4,0,-2);EX.rotation.y=-Math.PI/2;
 }
 const DUM=new T.Object3D(),COL=new T.Color();
 function cell(c,show,kind){DUM.position.set(c.cx,-DEP,c.cz);DUM.scale.set(show?1:.0001,show?DEP/.6:.0001,show?1:.0001);DUM.updateMatrix();lot.setMatrixAt(c.i,DUM.matrix);
@@ -340,9 +364,9 @@ function digWork(k,cs,sc){const sd=SIDES[k];
   cs.forEach((c,i)=>later(()=>{cell(c,false);lotUpd()},1+i*1.4/cs.length));
   const along=sd.nz?W/2-1:D/2-1,pl=new T.Mesh(new T.ConeGeometry(1.3*sc,1.1*sc,9),mat('#7d5d3e',{flatShading:true}));
   pl.position.set(sd.nx*(W/2+2.2)+(sd.nz?along:0),.55*sc,sd.nz*(D/2+2.2)+(sd.nx?-along:0));pl.castShadow=true;world.add(pl);PILES.push(pl);pop(pl,1.4);
-  if(k===3)later(()=>tween(1.2,e=>{EX.position.x+=(18-EX.position.x)*e*.3;if(e>=1)EX.visible=false}),2.6)}
+  if(k===3)later(()=>tween(1.2,e=>{EX.position.x+=(LX+9-EX.position.x)*e*.3;if(e>=1)EX.visible=false}),2.6)}
 function stairBox(){return{x0:-W/2+.3,x1:-W/2+3.6,zh:D/2-1.15}}
-function innerWalls(){const t=TH,zA=-D/2+D*.45,xB=-W/6,xC=W/6,L=W-2*t,ws=[];
+function innerWalls(){if(S.custom)return S.custom.inner.map((w,i)=>({n:(i+1)+' de '+S.custom.inner.length,L:w.L,ry:w.ry,x:w.x,z:w.z,ops:w.ops.map(o=>({u:o.u,type:'door',a:o.u-o.w/2,b:o.u+o.w/2,bot:0,top:2.1}))}));const t=TH,zA=-D/2+D*.45,xB=-W/6,xC=W/6,L=W-2*t,ws=[];
  const rooms=[[-W/2+t,xB],[xB,xC],[xC,W/2-t]];
  ws.push({n:'pasillo',L,ry:0,x:0,z:zA,ops:rooms.map(([a,b])=>{const u=(a+b)/2;return{u,type:'door',a:u-.45,b:u+.45,bot:0,top:2.1}})});
  const zb0=-D/2+t,zb1=zA-t/2,lb=zb1-zb0;
@@ -355,8 +379,8 @@ const ALL=[
 {id:'plan',ph:0,t:'Planos y permiso de construcción',d:'Elige el tamaño, el tipo de techo (trusses o rafters), la cimentación (slab, crawl space o basement) y toca los huecos de cada muro para poner ventana (V) o puerta (P). El frente da a la calle. Con los planos listos sacas el building permit en tu ciudad o condado.',
  how:['Define tamaño, distribución y orientación de la casa en el lote (site plan).','Respeta los setbacks y la zonificación (zoning) de tu ciudad o condado, y las reglas del HOA si hay.','Entrega los planos al Building Department. Casi todo EE. UU. usa el IRC (International Residential Code) con cambios locales.','Paga el permiso y pégalo visible en la obra junto a la tarjeta de inspecciones.'],
  tools:['Planos','Cinta métrica (tape measure)'],mat:['Building permit'],safe:'Llama al 811 por lo menos 2 a 3 días hábiles antes de excavar: es gratis y obligatorio, y marcan gas, luz, agua y cables enterrados.',days:10,cost:1500,
- n:()=>1,v:()=>'Aprobar planos y colocar el permiso',check:()=>Object.values(S.slots).includes(2)?'':'La casa necesita al menos una puerta.',
- u(){const s=grp(world,-7.6,0,6.6);bx(.08,1.4,.08,M.wood,-.5,0,0,s);bx(.08,1.4,.08,M.wood,.5,0,0,s);const b=new T.Mesh(new T.PlaneGeometry(1.2,.75),new T.MeshStandardMaterial({map:signTex()}));b.position.set(0,1.1,.05);s.add(b);pop(s)}},
+ n:()=>1,v:()=>'Aprobar planos y colocar el permiso',check:()=>wallList().some(w=>w.ops.some(o=>o.type==='door'))?'':'La casa necesita al menos una puerta exterior.',
+ u(){const s=grp(world,-LX+1.4,0,LZ-.9);bx(.08,1.4,.08,M.wood,-.5,0,0,s);bx(.08,1.4,.08,M.wood,.5,0,0,s);const b=new T.Mesh(new T.PlaneGeometry(1.2,.75),new T.MeshStandardMaterial({map:signTex()}));b.position.set(0,1.1,.05);s.add(b);pop(s)}},
 {id:'clear',ph:0,t:'Limpiar el terreno',d:'Quita arbustos, piedras y la capa de tierra vegetal donde va la casa. Esa tierra con raíces se pudre y no sirve para cimentar.',
  how:['Corta y saca arbustos y raíces.','Pon cerca de limo (silt fence) para que el lodo no salga del lote: el condado lo revisa.','Retira piedras grandes y basura.','Raspa 4 a 6 in de tierra vegetal (topsoil) y apártala para el jardín.','Deja el terreno con pendiente para que el agua escurra lejos de la casa.'],
  tools:['Minicargador (skid steer)','Pala','Rastrillo','Carretilla'],mat:['Silt fence'],safe:'Botas de casquillo (steel toe), guantes y lentes, como pide OSHA. Nadie cerca de la máquina cuando trabaja.',days:2,cost:800,
@@ -675,21 +699,24 @@ function card(i){const st=STEPS[i],live=i===S.step&&!S.fin,n=st.n(),k=live?S.pro
  h+=chips('Herramientas',st.tools)+chips('Materiales',st.mat);
  h+=`<p class="safe"><b>Seguridad:</b> ${esc(st.safe)}</p><p class="meta">Tiempo estimado: ${st.days} ${st.days===1?'día':'días'} · Costo estimado: $${fmt(stepCost(st)*fac())}</p>`;
  return h}
-function planUI(ed){return `<div class="sizes" role="group" aria-label="Tamaño">${Object.entries(SIZES).map(([k,z])=>`<button data-size="${k}" aria-pressed="${S.size===k}" ${ed?'':'disabled'}><b>${z.n}</b>${z.ft} · ${z.sf} sq ft</button>`).join('')}</div>
+function planUI(ed){return `<div class="box" style="margin-bottom:10px"><h3>${S.custom?'Usando tu plano: '+esc(sizeLbl()):'¿Tienes un plano real?'}</h3><p style="margin:0 0 8px">${S.custom?'La obra se construye con lo que calcaste.':'Súbelo (foto, imagen o PDF), marca la escala y cálcalo. La app construye esa casa.'}</p><div class="row"><button class="pri" data-ed="1" ${ed?'':'disabled'}>${S.custom?'Editar mi plano':'Subir mi plano'}</button>${S.custom?`<button class="sec" data-ed="0" ${ed?'':'disabled'}>Usar casas de ejemplo</button>`:''}</div></div>
+ <div class="sizes" role="group" aria-label="Tamaño">${Object.entries(SIZES).map(([k,z])=>`<button data-size="${k}" aria-pressed="${!S.custom&&S.size===k}" ${ed&&!S.custom?'':'disabled'}><b>${z.n}</b>${z.ft} · ${z.sf} sq ft</button>`).join('')}</div>
  <div class="sizes" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Techo">${Object.entries(ROOFS).map(([k,f])=>`<button data-roof="${k}" aria-pressed="${S.roof===k}" ${ed?'':'disabled'}><b>${f.n}</b>${f.d}</button>`).join('')}</div>
  <div class="sizes" role="group" aria-label="Cimentación">${Object.entries(FND).map(([k,f])=>`<button data-fnd="${k}" aria-pressed="${S.fnd===k}" ${ed?'':'disabled'}><b>${f.n}</b>${f.d}</button>`).join('')}</div>
- <svg id="plan" role="img" aria-label="Plano de planta"></svg><div class="legend">${ed?'Toca un hueco para cambiar: vacío, ventana (V), puerta (P). ':''}${allOps('win').length} ventanas · ${allOps('door').length} puertas</div>`}
+ <svg id="plan" role="img" aria-label="Plano de planta"></svg><div class="legend">${ed&&!S.custom?'Toca un hueco para cambiar: vacío, ventana (V), puerta (P). ':''}${allOps('win').length} ventanas · ${allOps('door').length} puertas</div>`}
 function drawPlan(){const sv=$('#plan');if(!sv)return;const m=1.4,ed=S.step===0&&S.prog===0;
  sv.setAttribute('viewBox',`${-W/2-m} ${-D/2-m} ${W+2*m} ${D+2*m+.6}`);
  let h=`<rect x="${-W/2}" y="${-D/2}" width="${W}" height="${D}" fill="#fff" stroke="#1b1d20" stroke-width=".2"/>`;
- h+=`<text x="0" y="${D/2+m+.3}" font-size=".55" text-anchor="middle" fill="#555">Frente · calle</text><text x="0" y=".2" font-size=".6" text-anchor="middle" fill="#999">${SIZES[S.size].ft}</text>`;
+ h+=`<text x="0" y="${D/2+m+.3}" font-size=".55" text-anchor="middle" fill="#555">Frente · calle</text><text x="0" y=".2" font-size=".6" text-anchor="middle" fill="#999">${sizeLbl()}</text>`;
+ if(S.custom){innerWalls().forEach(w=>{const c=Math.cos(w.ry),sn=Math.sin(w.ry);h+=`<line x1="${w.x-c*w.L/2}" y1="${w.z+sn*w.L/2}" x2="${w.x+c*w.L/2}" y2="${w.z-sn*w.L/2}" stroke="#3d6fa8" stroke-width=".12"/>`;w.ops.forEach(o=>h+=`<circle cx="${w.x+c*o.u}" cy="${w.z-sn*o.u}" r=".3" fill="#7a2e22"/>`)});
+  wallList().forEach(w=>{const c=Math.cos(w.ry),sn=Math.sin(w.ry);w.ops.forEach(o=>{const px=w.x+o.u*c+TH*sn,pz=w.z-o.u*sn+TH*c,hz=Math.abs(c)>.5,l=o.b-o.a;h+=`<rect x="${px-(hz?l/2:.22)}" y="${pz-(hz?.22:l/2)}" width="${hz?l:.45}" height="${hz?.45:l}" fill="${o.type==='door'?'#7a2e22':'#8ec5ea'}" stroke="#1b1d20" stroke-width=".06"/>`})});sv.innerHTML=h;return}
  wallList().forEach(w=>{slotU(w.su).forEach((u,i)=>{const v=S.slots[w.k+i]||0,c=Math.cos(w.ry),s=Math.sin(w.ry),dx=c,dz=-s,nx=s,nz=c;
   const px=w.x+u*dx+TH*nx,pz=w.z+u*dz+TH*nz,len=v===2?.95:1.2,horiz=Math.abs(dx)>.5,wd=horiz?len:.45,ht=horiz?.45:len;
   const fill=v===2?'#7a2e22':v===1?'#8ec5ea':'transparent',str=v?'#1b1d20':'#a0a0a0';
   h+=`<g class="sl" data-slot="${w.k+i}" ${ed?'tabindex="0" role="button"':''} aria-label="Hueco ${i+1} muro ${w.n}"><rect x="${px-wd/2}" y="${pz-ht/2}" width="${wd}" height="${ht}" fill="${fill}" stroke="${str}" stroke-width=".06" ${v?'':'stroke-dasharray=".15 .1"'}/>${v?`<text x="${px+(horiz?0:nx*.75)}" y="${pz+(horiz?nz*.8:0)+.2}" font-size=".55" font-weight="700" text-anchor="middle" fill="#1b1d20">${v===2?'P':'V'}</text>`:''}</g>`})});
  sv.innerHTML=h}
 function showFinal(){const b=budget(),q=S.quality;const m=$('#modal');
- m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Inspección final aprobada</h2><p>Terminaste la obra exterior de tu casa ${esc(SIZES[S.size].n.toLowerCase())} de ${SIZES[S.size].ft} (${SIZES[S.size].sf} sq ft).</p>
+ m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Inspección final aprobada</h2><p>Terminaste la obra exterior de tu casa de ${sizeLbl()} (${sizeSf()} sq ft).</p>
  <div class="sum"><div><span>Días de obra</span><b>${Math.ceil(S.day)}</b></div><div><span>Costo total</span><b>$${fmt(S.cost)}</b></div><div><span>Calidad</span><b>${q}%</b></div><div><span>Errores de obra</span><b>${S.errors}</b></div></div>
  <p class="meta">Cimentación: ${FND[S.fnd].n}. Techo: ${ROOFS[S.roof].n}. Presupuesto sin errores: $${fmt(b)}. ${S.errors?'Cada decisión equivocada costó retrabajo.':'Obra perfecta: ninguna decisión equivocada.'}</p>
  <div class="row"><button class="pri" id="mClose">Ver mi casa</button><button class="sec" id="mNew">Construir otra</button></div></div>`;m.hidden=false;$('#mClose').focus()}
@@ -700,11 +727,12 @@ $('#card').addEventListener('click',e=>{const b=e.target.closest('button,[data-s
  if(b.id==='go'){if(!running)doUnit();return}if(b.id==='all')return doAll();if(b.id==='sum')return showFinal();
  if(b.dataset.ans!=null)return answer(+b.dataset.ans);
  if(b.dataset.view!=null){view=+b.dataset.view;return render()}
+ if(b.dataset.ed&&S.step===0&&S.prog===0){if(b.dataset.ed==='1')return openEditor();S.custom=null;setDims();buildSite();camPhase(0);save();return render()}
  if(b.dataset.roof&&S.step===0&&S.prog===0){S.roof=b.dataset.roof;refreshSteps();save();return render()}
  if(b.dataset.fnd&&S.step===0&&S.prog===0){S.fnd=b.dataset.fnd;setDims();refreshSteps();buildSite();camPhase(0);save();return render()}
- if(b.dataset.size&&S.step===0&&S.prog===0){S.size=b.dataset.size;S.slots=defSlots(S.size);setDims();camPhase(0);save();return render()}
+ if(b.dataset.size&&S.step===0&&S.prog===0&&!S.custom){S.size=b.dataset.size;S.slots=defSlots(S.size);setDims();buildSite();camPhase(0);save();return render()}
  if(b.dataset.color&&!S.prog){S.siding=b.dataset.color;save();return render()}
- if(b.dataset.slot&&S.step===0&&S.prog===0){const k=b.dataset.slot;S.slots[k]=((S.slots[k]||0)+1)%3;save();render()}});
+ if(b.dataset.slot&&S.step===0&&S.prog===0&&!S.custom){const k=b.dataset.slot;S.slots[k]=((S.slots[k]||0)+1)%3;save();render()}});
 $('#card').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.slot){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;const v=+b.dataset.view;view=v===S.step?-1:v;render()});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='mClose'||e.target.id==='modal')$('#modal').hidden=true;if(e.target.id==='mNew')newGame()});
@@ -728,6 +756,110 @@ ib.addEventListener('click',async()=>{
  const steps=ios?['Abre esta página en <b>Safari</b>.','Toca el botón <b>Compartir</b> (el cuadro con la flecha hacia arriba).','Elige <b>Agregar a pantalla de inicio</b> y toca <b>Agregar</b>.']
   :['Abre esta página en <b>Chrome</b> o <b>Edge</b>, desde su link de GitHub Pages.','Toca el menú <b>⋮</b> del navegador.','Elige <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b>.'];
  const m=$('#modal');m.innerHTML=`<div role="dialog" aria-modal="true"><h2>Instalar SmartConstruct</h2><p>Así la tienes como app en tu teléfono o computadora, y funciona sin internet:</p><ol class="ol">${steps.map(x=>`<li>${x}</li>`).join('')}</ol><div class="row"><button class="pri" id="mClose">Entendido</button></div></div>`;m.hidden=false;$('#mClose').focus()});
+
+/* ---------- editor de plano ---------- */
+const IMGKEY='smartconstruct-plan-img',FTM=.3048;
+let E=null;const ed=$('#ed'),ecv=$('#ecv'),eg=ecv.getContext('2d');
+const TOOLS=[['scale','1. Escala'],['rect','2. Contorno'],['wall','3. Muro interior'],['door','Puerta'],['win','Ventana'],['del','Borrar'],['pan','Mover']];
+const HELP={scale:'Toca dos puntos del plano que tengan una medida conocida (por ejemplo, una cota de 32 ft) y escribe esa medida.',rect:'Toca una esquina de la casa y luego la esquina opuesta. El lado de abajo del plano es el frente (la calle).',
+ wall:'Toca el inicio y el final de cada muro interior. Se acomodan rectos (horizontal o vertical).',door:'Toca sobre un muro (exterior o interior) donde va la puerta.',win:'Toca sobre un muro exterior donde va la ventana.',del:'Toca un muro interior, una puerta o una ventana para borrarlo.',pan:'Arrastra para mover el plano. Usa + y − para acercar.'};
+function blankDraft(){return{img:false,iw:1000,ih:800,scale:.1,sp:null,rect:null,inner:[],ops:[],dw:3,ww:4}}
+function openEditor(){E={d:S.draft?JSON.parse(JSON.stringify(S.draft)):blankDraft(),img:null,tool:'scale',pts:[],undo:[],v:{s:1,ox:0,oy:0},mouse:null};
+ if(E.d.img){try{const u=localStorage.getItem(IMGKEY);if(u){const im=new Image();im.onload=()=>{if(E){E.img=im;fit();draw()}};im.src=u}else E.d.img=false}catch(e){E.d.img=false}}
+ if(!E.d.img){E.d.iw=1000;E.d.ih=800}
+ E.tool=E.d.sp||!E.d.img?(E.d.rect?'wall':'rect'):'scale';
+ ed.hidden=false;edUI();fit();draw();requestAnimationFrame(()=>{if(E){fit();draw()}})}
+function edUI(){const d=E.d;
+ $('#etools').innerHTML=TOOLS.map(([k,n])=>`<button data-t="${k}" aria-pressed="${E.tool===k}">${n}</button>`).join('');
+ const dims=d.rect?Math.round(Math.abs(d.rect[2]-d.rect[0])*d.scale)+' × '+Math.round(Math.abs(d.rect[3]-d.rect[1])*d.scale)+' ft':'sin contorno';
+ let x='';
+ if(E.tool==='scale'&&E.pts.length===2)x=`<label>Medida real <input id="eft" type="number" min="1" step="0.5" inputmode="decimal" value="${d.spft||''}" placeholder="ft"> ft</label><button id="eap" class="pri">Aplicar escala</button>`;
+ if(E.tool==='door')x=`<label>Ancho <input id="edw" type="number" min="2" max="8" step="0.5" value="${d.dw}"> ft</label>`;
+ if(E.tool==='win')x=`<label>Ancho <input id="eww" type="number" min="1" max="10" step="0.5" value="${d.ww}"> ft</label>`;
+ $('#ehelp').innerHTML=`<b>${esc(HELP[E.tool])}</b> ${x}`;
+ $('#estat').textContent=`${d.img?'Plano cargado':'Sin plano: dibuja sobre la cuadrícula (cada cuadro = 1 ft)'} · Escala ${d.sp||!d.img?'lista':'pendiente'} · Casa ${dims} · ${d.inner.length} muros interiores · ${d.ops.filter(o=>o.type==='door').length} puertas · ${d.ops.filter(o=>o.type==='win').length} ventanas`;
+ const f=$('#eft');if(f)f.focus()}
+function fit(){const r=ecv.getBoundingClientRect(),dp=devicePixelRatio||1;ecv.width=r.width*dp;ecv.height=r.height*dp;const s=Math.min(r.width/E.d.iw,r.height/E.d.ih)*.95;E.v={s,ox:(r.width-E.d.iw*s)/2,oy:(r.height-E.d.ih*s)/2}}
+const toS=(x,y)=>[x*E.v.s+E.v.ox,y*E.v.s+E.v.oy],toI=(x,y)=>[(x-E.v.ox)/E.v.s,(y-E.v.oy)/E.v.s];
+function snapEnd(p0,p){return Math.abs(p[0]-p0[0])>Math.abs(p[1]-p0[1])?[p[0],p0[1]]:[p0[0],p[1]]}
+function edges(){const r=E.d.rect;if(!r)return[];const x0=Math.min(r[0],r[2]),x1=Math.max(r[0],r[2]),y0=Math.min(r[1],r[3]),y1=Math.max(r[1],r[3]);
+ return[{k:'f',a:[x0,y1],b:[x1,y1]},{k:'r',a:[x1,y0],b:[x1,y1]},{k:'b',a:[x0,y0],b:[x1,y0]},{k:'l',a:[x0,y0],b:[x0,y1]}]}
+function proj(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L;t=Math.max(0,Math.min(1,t));const q=[a[0]+t*dx,a[1]+t*dy];return{q,d:Math.hypot(p[0]-q[0],p[1]-q[1])}}
+function nearWall(p,ext){const th=16/E.v.s;let best=null;
+ edges().forEach(e=>{const r=proj(p,e.a,e.b);if(r.d<th&&(!best||r.d<best.d))best={d:r.d,q:r.q,ext:e.k}});
+ if(!ext)E.d.inner.forEach((w,i)=>{const r=proj(p,[w[0],w[1]],[w[2],w[3]]);if(r.d<th&&(!best||r.d<best.d))best={d:r.d,q:r.q,inner:i}});return best}
+function push(){E.undo.push(JSON.stringify(E.d));if(E.undo.length>60)E.undo.shift()}
+function edClick(sx,sy){const p=toI(sx,sy),d=E.d,t=E.tool;
+ if(t==='scale'){if(!d.img)return toast('Sin plano no hace falta escala: cada cuadro es 1 ft.');if(E.pts.length>=2)E.pts=[];E.pts.push(p);edUI();return draw()}
+ if(t==='rect'){E.pts.push(p);if(E.pts.length===2){push();d.rect=[...E.pts[0],...E.pts[1]];E.pts=[];E.tool='wall';edUI()}return draw()}
+ if(t==='wall'){if(!d.rect)return toast('Primero marca el contorno de la casa.','bad');if(!E.pts.length){E.pts=[p];return draw()}const q=snapEnd(E.pts[0],p);
+  if(Math.hypot(q[0]-E.pts[0][0],q[1]-E.pts[0][1])*d.scale<2){E.pts=[];toast('Ese muro es muy corto.','bad');return draw()}push();d.inner.push([...E.pts[0],...q]);E.pts=[];edUI();return draw()}
+ if(t==='door'||t==='win'){if(!d.rect)return toast('Primero marca el contorno de la casa.','bad');const n=nearWall(p,t==='win');if(!n)return toast('Toca justo encima de un muro.','bad');
+  push();d.ops.push({type:t,x:n.q[0],y:n.q[1],ext:n.ext||null,inner:n.inner==null?null:n.inner,w:t==='door'?d.dw:d.ww});edUI();return draw()}
+ if(t==='del'){const th=16/E.v.s;let oi=d.ops.findIndex(o=>Math.hypot(o.x-p[0],o.y-p[1])<th);if(oi>=0){push();d.ops.splice(oi,1);edUI();return draw()}
+  const n=nearWall(p,false);if(n&&n.inner!=null){push();d.ops=d.ops.filter(o=>o.inner!==n.inner).map(o=>o.inner!=null&&o.inner>n.inner?Object.assign(o,{inner:o.inner-1}):o);d.inner.splice(n.inner,1);edUI();return draw()}}}
+function draw(){if(!E)return;const dp=devicePixelRatio||1,r=ecv.getBoundingClientRect(),d=E.d;eg.setTransform(dp,0,0,dp,0,0);eg.fillStyle='#e9e6dc';eg.fillRect(0,0,r.width,r.height);
+ eg.save();eg.translate(E.v.ox,E.v.oy);eg.scale(E.v.s,E.v.s);
+ if(E.img)eg.drawImage(E.img,0,0,d.iw,d.ih);else{eg.fillStyle='#fff';eg.fillRect(0,0,d.iw,d.ih);eg.strokeStyle='#e3e3e3';eg.lineWidth=1/E.v.s;for(let x=0;x<=d.iw;x+=10){eg.beginPath();eg.moveTo(x,0);eg.lineTo(x,d.ih);eg.stroke()}for(let y=0;y<=d.ih;y+=10){eg.beginPath();eg.moveTo(0,y);eg.lineTo(d.iw,y);eg.stroke()}
+  eg.strokeStyle='#c9c9c9';for(let x=0;x<=d.iw;x+=100){eg.beginPath();eg.moveTo(x,0);eg.lineTo(x,d.ih);eg.stroke()}for(let y=0;y<=d.ih;y+=100){eg.beginPath();eg.moveTo(0,y);eg.lineTo(d.iw,y);eg.stroke()}}
+ const L=(a,b,c,w)=>{eg.strokeStyle=c;eg.lineWidth=w/E.v.s;eg.beginPath();eg.moveTo(a[0],a[1]);eg.lineTo(b[0],b[1]);eg.stroke()};
+ if(d.rect){eg.fillStyle='rgba(245,181,27,.12)';const x0=Math.min(d.rect[0],d.rect[2]),y0=Math.min(d.rect[1],d.rect[3]);eg.fillRect(x0,y0,Math.abs(d.rect[2]-d.rect[0]),Math.abs(d.rect[3]-d.rect[1]));edges().forEach(e=>L(e.a,e.b,'#d48a00',5));
+  const e=edges()[0];eg.fillStyle='#1b1d20';eg.font=`bold ${14/E.v.s}px sans-serif`;eg.textAlign='center';eg.fillText('FRENTE (calle)',(e.a[0]+e.b[0])/2,e.a[1]+22/E.v.s)}
+ d.inner.forEach(w=>L([w[0],w[1]],[w[2],w[3]],'#2f6bb0',4));
+ d.ops.forEach(o=>{const len=o.w/d.scale,e=o.ext?edges().find(x=>x.k===o.ext):null,w=o.inner!=null?d.inner[o.inner]:null;let hz=true;if(e)hz=e.a[1]===e.b[1];else if(w)hz=w[1]===w[3];
+  const a=hz?[o.x-len/2,o.y]:[o.x,o.y-len/2],b=hz?[o.x+len/2,o.y]:[o.x,o.y+len/2];L(a,b,o.type==='door'?'#7a2e22':'#3aa0e0',9)});
+ if(E.tool==='scale'){const P=E.pts.length?E.pts:(d.sp?[[d.sp[0],d.sp[1]],[d.sp[2],d.sp[3]]]:[]);P.forEach(p=>{eg.fillStyle='#ff3fa4';eg.beginPath();eg.arc(p[0],p[1],6/E.v.s,0,7);eg.fill()});if(P.length===2)L(P[0],P[1],'#ff3fa4',3)}
+ if(E.pts.length&&E.mouse&&(E.tool==='rect'||E.tool==='wall')){const m=toI(...E.mouse),a=E.pts[0];
+  if(E.tool==='rect'){eg.strokeStyle='#d48a00';eg.lineWidth=3/E.v.s;eg.strokeRect(a[0],a[1],m[0]-a[0],m[1]-a[1]);eg.fillStyle='#1b1d20';eg.font=`bold ${14/E.v.s}px sans-serif`;eg.fillText(Math.round(Math.abs(m[0]-a[0])*d.scale)+' × '+Math.round(Math.abs(m[1]-a[1])*d.scale)+' ft',m[0],m[1]-10/E.v.s)}
+  else{const q=snapEnd(a,m);L(a,q,'#2f6bb0',4);eg.fillStyle='#1b1d20';eg.font=`bold ${14/E.v.s}px sans-serif`;eg.fillText((Math.hypot(q[0]-a[0],q[1]-a[1])*d.scale).toFixed(1)+' ft',q[0],q[1]-10/E.v.s)}}
+ eg.restore()}
+function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function loadFile(f){try{let url;
+ if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){toast('Leyendo el PDF…');const V='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  if(!window.pdfjsLib){await loadScript(V+'pdf.worker.min.js');await loadScript(V+'pdf.min.js')}
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),sc=Math.min(4,2400/Math.max(v0.width,v0.height)),vp=pg.getViewport({scale:sc});
+  const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;url=c.toDataURL('image/jpeg',.85)}
+ else url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+ const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
+ const mx=2000,k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ const small=c.toDataURL('image/jpeg',.82),im2=new Image();await new Promise(ok=>{im2.onload=ok;im2.src=small});
+ try{localStorage.setItem(IMGKEY,small)}catch(e){toast('El plano es muy grande para guardarlo en el navegador; funciona, pero tendrás que subirlo otra vez si cierras.','bad')}
+ push();E.img=im2;Object.assign(E.d,{img:true,iw:c.width,ih:c.height,scale:.1,sp:null,rect:null,inner:[],ops:[]});E.pts=[];E.tool='scale';fit();edUI();draw();toast('Plano cargado. Ahora marca la escala.','ok')}
+ catch(e){toast('No pude leer ese archivo. Prueba con una foto o imagen (JPG o PNG) del plano.','bad')}}
+function applyScale(){const v=parseFloat($('#eft').value);if(!(v>0)||E.pts.length<2)return toast('Escribe la medida en pies.','bad');const[a,b]=E.pts,px=Math.hypot(b[0]-a[0],b[1]-a[1]);if(px<5)return toast('Los puntos están muy juntos.','bad');
+ push();E.d.scale=v/px;E.d.sp=[...a,...b];E.d.spft=v;E.pts=[];E.tool=E.d.rect?'wall':'rect';edUI();draw();toast('Escala lista: '+v+' ft.','ok')}
+function finishPlan(){const d=E.d;if(!d.rect)return toast('Falta marcar el contorno de la casa.','bad');if(d.img&&!d.sp)return toast('Falta marcar la escala.','bad');
+ const x0=Math.min(d.rect[0],d.rect[2]),x1=Math.max(d.rect[0],d.rect[2]),y0=Math.min(d.rect[1],d.rect[3]),y1=Math.max(d.rect[1],d.rect[3]),wf=(x1-x0)*d.scale,df=(y1-y0)*d.scale;
+ if(wf<16||df<16||wf>80||df>60)return toast(`La casa mide ${Math.round(wf)} × ${Math.round(df)} ft. Por ahora el simulador acepta de 16 a 80 ft de frente y de 16 a 60 ft de fondo.`,'bad');
+ const Wm=wf*FTM,Dm=df*FTM,cx=(x0+x1)/2,cy=(y0+y1)/2,toW=(x,y)=>[(x-cx)*d.scale*FTM,(y-cy)*d.scale*FTM],t=TH;
+ const inner=[];d.inner.forEach((w,i)=>{let[a,b]=[toW(w[0],w[1]),toW(w[2],w[3])];const hz=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1]);
+  const cl=(v,lim)=>{v=Math.max(-lim,Math.min(lim,v));return Math.abs(Math.abs(v)-lim)<.45?Math.sign(v)*lim:v};
+  if(hz){const z=Math.max(-Dm/2+t*1.5,Math.min(Dm/2-t*1.5,a[1])),xs=[cl(a[0],Wm/2-t),cl(b[0],Wm/2-t)].sort((p,q)=>p-q);if(xs[1]-xs[0]<.6)return;inner.push({src:i,L:xs[1]-xs[0],ry:0,x:(xs[0]+xs[1])/2,z,ops:[]})}
+  else{const x=Math.max(-Wm/2+t*1.5,Math.min(Wm/2-t*1.5,a[0])),zs=[cl(a[1],Dm/2-t),cl(b[1],Dm/2-t)].sort((p,q)=>p-q);if(zs[1]-zs[0]<.6)return;inner.push({src:i,L:zs[1]-zs[0],ry:Math.PI/2,x,z:(zs[0]+zs[1])/2,ops:[]})}});
+ const ops=[];let bad=0;const fits=(list,u,w,L)=>Math.abs(u)+w/2<=L/2-.15&&!list.some(o=>Math.abs(o.u-u)<(o.w+w)/2+.15);
+ d.ops.forEach(o=>{const[X,Z]=toW(o.x,o.y),w=o.w*FTM;
+  if(o.ext){const u={f:X,r:-Z,b:-X,l:Z}[o.ext],L=o.ext==='f'||o.ext==='b'?Wm:Dm-2*t,mine=ops.filter(q=>q.wk===o.ext);if(fits(mine,u,w,L))ops.push({wk:o.ext,u,w,type:o.type==='win'?'win':'door'});else bad++}
+  else{const iw=inner.find(q=>q.src===o.inner);if(!iw){bad++;return}const u=iw.ry?-(Z-iw.z):X-iw.x;if(fits(iw.ops,u,w,iw.L))iw.ops.push({u,w});else bad++}});
+ if(!ops.some(o=>o.type==='door'))return toast('Pon al menos una puerta en un muro exterior.','bad');
+ S.draft=d;S.custom={W:Wm,D:Dm,ft:[Math.round(wf*10)/10,Math.round(df*10)/10],ops,inner:inner.map(({src,...r})=>r)};
+ setDims();buildSite();camPhase(0);save();ed.hidden=true;E=null;render();
+ toast(bad?`Plano listo. ${bad} puerta(s) o ventana(s) no cabían y se quitaron.`:'Plano listo. Ya puedes aprobarlo y empezar la obra.',bad?'bad':'ok')}
+$('#etools').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;E.tool=b.dataset.t;E.pts=[];edUI();draw()});
+$('#ehelp').addEventListener('click',e=>{if(e.target.id==='eap')applyScale()});
+$('#ehelp').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(e.target.id==='edw'&&v>0)E.d.dw=v;if(e.target.id==='eww'&&v>0)E.d.ww=v});
+$('#ehelp').addEventListener('keydown',e=>{if(e.target.id==='eft'&&e.key==='Enter')applyScale()});
+$('#efile').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadFile(f);e.target.value=''});
+$('#eundo').addEventListener('click',()=>{if(!E.undo.length)return;E.d=JSON.parse(E.undo.pop());E.pts=[];if(!E.d.img){E.img=null}fit();edUI();draw()});
+$('#ezin').addEventListener('click',()=>zoomAt(1.3));$('#ezout').addEventListener('click',()=>zoomAt(1/1.3));
+function zoomAt(f,sx,sy){const r=ecv.getBoundingClientRect();sx=sx==null?r.width/2:sx;sy=sy==null?r.height/2:sy;const p=toI(sx,sy);E.v.s*=f;E.v.ox=sx-p[0]*E.v.s;E.v.oy=sy-p[1]*E.v.s;draw()}
+$('#ecancel').addEventListener('click',()=>{ed.hidden=true;E=null});$('#eok').addEventListener('click',finishPlan);
+let eDown=null;
+ecv.addEventListener('pointerdown',e=>{const r=ecv.getBoundingClientRect();eDown={x:e.clientX,y:e.clientY,ox:E.v.ox,oy:E.v.oy,moved:false};try{ecv.setPointerCapture(e.pointerId)}catch(_){}});
+ecv.addEventListener('pointermove',e=>{const r=ecv.getBoundingClientRect();E.mouse=[e.clientX-r.left,e.clientY-r.top];
+ if(eDown&&E.tool==='pan'){E.v.ox=eDown.ox+e.clientX-eDown.x;E.v.oy=eDown.oy+e.clientY-eDown.y;eDown.moved=true}draw()});
+ecv.addEventListener('pointerup',e=>{const r=ecv.getBoundingClientRect();if(eDown&&!eDown.moved&&E.tool!=='pan'&&Math.hypot(e.clientX-eDown.x,e.clientY-eDown.y)<8)edClick(e.clientX-r.left,e.clientY-r.top);eDown=null});
+ecv.addEventListener('wheel',e=>{e.preventDefault();const r=ecv.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+new ResizeObserver(()=>{if(E){const r=ecv.getBoundingClientRect(),dp=devicePixelRatio||1;ecv.width=r.width*dp;ecv.height=r.height*dp;draw()}}).observe(ecv);
 
 /* ---------- ciclo ---------- */
 function resize(){const r=$('#stage').getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix()}

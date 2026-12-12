@@ -8,6 +8,14 @@ En el paso de planos eliges:
 - **Crawl space**: stem wall más alto con ventilas, barrera de vapor, viga central sobre pilares, joists y subfloor (33 pasos).
 - **Basement**: excavación completa de 8 ft, muros de concreto colados en cimbra, waterproofing y drain tile, losa del sótano, viga de acero con lally columns, joists, subfloor y relleno al final (33 pasos).
 
+## Usar un plano real
+En el paso de Planos toca **Subir mi plano**:
+1. Sube una foto, imagen o PDF del plano (o dibuja sobre la cuadrícula, donde cada cuadro es 1 ft).
+2. **Escala**: toca dos puntos con una medida conocida y escribe cuántos pies mide.
+3. **Contorno**: toca dos esquinas opuestas de la casa (el lado de abajo es el frente).
+4. **Muros interiores**, **puertas** y **ventanas**: tócalos sobre el plano.
+5. **Usar este plano**: la obra se construye con esas medidas (de 16 a 80 ft de frente y de 16 a 60 ft de fondo, contorno rectangular).
+
 ## Techo
 - **Trusses**: armaduras de fábrica.
 - **Rafters**: techo armado a mano con ceiling joists, ridge board, rafters en pares y collar ties.
