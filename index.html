@@ -231,6 +231,7 @@ const TX={
  shingle:canvasTex(256,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let r=0;r<4;r++){const y=r*32,off=r%2?32:0;for(let i=0;i<600;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;g.fillRect(Math.random()*w,y+Math.random()*32,2,2)}g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,y+29,w,3);for(let x=off;x<w+64;x+=64)g.fillRect(x%w,y+8,3,24)}}),
  osb:canvasTex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){g.fillStyle=`rgba(${120+Math.random()*60},${80+Math.random()*40},20,${.15+Math.random()*.2})`;g.save();g.translate(Math.random()*w,Math.random()*h);g.rotate(Math.random()*3);g.fillRect(-9,-2,18,4);g.restore()}}),
  soffit:canvasTex(16,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#c9c9c4';g.fillRect(0,0,2,h);g.fillStyle='#9a9a95';for(let y=8;y<h;y+=8)g.fillRect(6,y,5,2)}),
+ tab:canvasTex(128,48,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}g.fillStyle='rgba(0,0,0,.6)';g.fillRect(w/3,h*.55,2,h*.45);g.fillRect(2*w/3,h*.55,2,h*.45);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,h-3,w,3)}),
  gravel:canvasTex(64,64,(g,w,h)=>{g.fillStyle='#9a958c';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){const v=110+Math.random()*90|0;g.fillStyle=`rgb(${v},${v-4},${v-10})`;g.beginPath();g.arc(Math.random()*w,Math.random()*h,1+Math.random()*1.6,0,7);g.fill()}})
 };
 const M={grass:mat('#6f9a48'),base:mat('#5e4631'),dirt:mat('#8b6a47'),wood:mat('#dcb47c'),wood2:mat('#c39258'),pt:mat('#9aa06d'),conc:mat('#a9a6a0'),slab:mat('#bdbab3',{roughness:.95}),
@@ -240,7 +241,7 @@ const M={grass:mat('#6f9a48'),base:mat('#5e4631'),dirt:mat('#8b6a47'),wood:mat('
  trim:mat('#f3f1ea'),brass:mat('#c9a248',{metalness:.8,roughness:.3}),caulk:mat('#d9d9d4'),yellow:mat('#f2b417'),dark:mat('#2b2d30'),cab:mat('#333a40',{metalness:.3,roughness:.2}),
  leaf:mat('#4f7f36',{flatShading:true}),leaf2:mat('#6a9a3e',{flatShading:true}),trunk:mat('#6a4a2f'),rock:mat('#8c8a85',{flatShading:true}),road:mat('#3c3e41'),walk:mat('#c9c6bd'),
  shg:mat('#4a4f57',{roughness:.9}),sign:mat('#fff'),
- form:mat('#c98f4a',{map:TX.osb}),pipe:mat('#1d1d1d',{roughness:.5}),osb1:mat('#d9b36d',{map:TX.osb}),osb2:mat('#cfa862',{map:TX.osb})};
+ form:mat('#c98f4a',{map:TX.osb}),pipe:mat('#1d1d1d',{roughness:.5}),shgI:mat('#ffffff',{map:TX.tab,roughness:.95}),shgI1:mat('#4f545c',{roughness:.95}),osb1:mat('#d9b36d',{map:TX.osb}),osb2:mat('#cfa862',{map:TX.osb})};
 
 function bx(w,h,d,m,x,y,z,p){const g=new T.BoxGeometry(w,h,d);g.translate(0,h/2,0);const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(p||world).add(o);return o}
 const ZV=new T.Vector3(0,0,1);
@@ -296,7 +297,7 @@ function signTex(){return canvasTex(256,160,(g,w,h)=>{g.fillStyle='#fff';g.fillR
 function buildSite(){
  buildStatic();if(world)scene.remove(world);
  world=new T.Group();scene.add(world);SL=null;WALLS={};BUSH=[];STAKES=[];STRINGS=[];BATTER=[];DOWELS=[];BRACES=[];PILES=[];CELLS=[];
- roofG=grp(world);roofG.visible=roofOn;RIDGEP=[];
+ roofG=grp(world);roofG.visible=roofOn;RIDGEP=[];SHG=null;SHG=null;
  base=bx(2*LX,.1,2*LZ,mat('#5e4631'),0,-DEP-.1,0);FORMS=[];
  const NX=Math.round(2*LX/.5),NZ=Math.round(2*LZ/.5),n=NX*NZ,g=new T.BoxGeometry(.5,.6,.5);g.translate(0,.3,0);
  lot=new T.InstancedMesh(g,mat('#ffffff',{roughness:1}),n);lot.receiveShadow=true;world.add(lot);
@@ -381,7 +382,14 @@ function innerWalls(){if(S.custom)return S.custom.inner.map((w,i)=>({n:(i+1)+' d
  ws.push({n:'recámara 1',L:lb,ry:Math.PI/2,x:xB,z:(zb0+zb1)/2,ops:[]},{n:'recámara 2',L:lb,ry:Math.PI/2,x:xC,z:(zb0+zb1)/2,ops:[]});
  const ze0=zA+t/2,ze1=Math.min(D/2-t-1.2,ze0+2.4);if(ze1-ze0>1)ws.push({n:'cocina',L:ze1-ze0,ry:Math.PI/2,x:W/2-W*.3,z:(ze0+ze1)/2,ops:[]});
  return ws}
-let RIDGEP=[];
+let RIDGEP=[],SHG=null;
+const EXP=.143,SHW=.914,SHL=.33,SHA=-Math.atan(.012/SHL),DUM2=new T.Object3D(),SCOL=new T.Color();
+function nCourses(){return Math.ceil((Ls()-.02)/EXP)}
+function shg(){if(SHG)return SHG;const per=Math.ceil(RL()/SHW)+2,cnt=nCourses()*per,g=new T.BoxGeometry(1,.008,SHL);g.translate(0,.004,0);
+ SHG=slopes().map(sl=>{const im=new T.InstancedMesh(g,M.shgI,cnt);im.castShadow=im.receiveShadow=true;DUM2.scale.setScalar(0);DUM2.updateMatrix();for(let i=0;i<cnt;i++){im.setMatrixAt(i,DUM2.matrix);im.setColorAt(i,SCOL.set('#5a5f68'))}im.instanceMatrix.needsUpdate=true;sl.add(im);return{im,i:0}});return SHG}
+function course(c){const R=RL(),zb=Ls()+.01-c*EXP,l=Math.min(SHL,zb),zc=zb-l/2,y=.016+c*.0004,off=(c%6)*.152;let j=0;
+ shg().forEach((sh,si)=>{for(let x=-R/2-off;x<R/2;x+=SHW){const a=Math.max(x,-R/2),b=Math.min(x+SHW,R/2);if(b-a<.03)continue;const idx=sh.i++,v=(Math.sin(idx*12.9898+c*78.233)*43758.5453)%1;
+  later(()=>{DUM2.position.set((a+b)/2,y,zc);DUM2.rotation.set(SHA,0,0);DUM2.scale.set(b-a-.003,1,l/SHL);DUM2.updateMatrix();sh.im.setMatrixAt(idx,DUM2.matrix);SCOL.set('#5a5f68').offsetHSL(0,0,v*.06);sh.im.setColorAt(idx,SCOL);sh.im.instanceMatrix.needsUpdate=true;sh.im.instanceColor.needsUpdate=true},(j++)*.035+si*.02)}})}
 function slabU(k,y){const w=W-.4,d=D-.4;if(k===0)grow(bx(w,.15,d,texMat(TX.gravel,'#fff',w/1.5,d/1.5),0,y,0));if(k===1)pop(bx(w,.004,d,M.poly,0,y+.15,0));if(k===2)grow(bx(w,.146,d,M.slab,0,y+.154,0),0,1.5)}
 const ALL=[
 {id:'plan',ph:0,t:'Planos y permiso de construcción',d:'Elige el tamaño, el tipo de techo (trusses o rafters), la cimentación (slab, crawl space o basement) y toca los huecos de cada muro para poner ventana (V) o puerta (P). El frente da a la calle. Con los planos listos sacas el building permit en tu ciudad o condado.',
@@ -600,16 +608,16 @@ const ALL=[
  tools:['Engrapadora','Navaja','Línea de gis'],mat:['Underlayment sintético','Clavos de botón (cap nails)'],safe:'La membrana es resbalosa: zapatos con buen agarre.',days:.5,cost:500,
  n:()=>Math.ceil(Ls()/.9),v:k=>'Colocar fila '+(k+1)+' de membrana',
  u(k){const z2=Ls()-k*.85,z1=Math.max(0,z2-.9);slopes().forEach((s,i)=>pop(bx(RL(),.003,z2-z1,M.under,0,.012+k*.0004,(z1+z2)/2,s),i*.1))}},
-{id:'shingle',ph:4,t:'Tejas asfálticas (shingles)',d:'Pones las tejas fila por fila. Cada fila tapa los clavos de la de abajo.',
- how:['Primero una hilera de arranque (starter) en el alero.','Alinea cada fila con una línea de gis.','4 clavos por teja (6 en zonas de viento fuerte), justo en la línea de clavado.','Exposición de 5 5/8 in (architectural shingles) y juntas desfasadas entre filas.'],
+{id:'shingle',ph:4,t:'Tejas asfálticas (shingles)',d:'Pones las tejas una por una, hilera por hilera, empezando en el alero. Cada hilera se corre 6 in (escalonado) y tapa los clavos de la de abajo.',
+ how:['Primero el starter strip en el alero, volando 1/4 a 3/4 in sobre el gotero.','Tejas de 3 tabs de 12 × 36 in: cada una queda con 5 in expuestas (exposure).','Escalonado: cada hilera empieza 6 in corrida respecto a la de abajo, para que las ranuras y juntas nunca queden en línea.','4 clavos por teja (6 en zonas de viento fuerte), justo en la línea de clavado, y alinea cada hilera con una línea de gis.'],
  tools:['Pistola de clavos para techo','Navaja','Línea de gis','Arnés'],mat:['Tejas asfálticas','Hilera de arranque','Clavos para techo'],safe:'Arnés obligatorio. No subas al techo con lluvia o rocío.',days:2,cost:4200,
  q:{p:'¿Desde dónde empiezas a poner tejas?',o:['Desde la cumbrera (ridge) hacia abajo','Desde el alero hacia arriba, con starter strip','De un lado del techo en franjas verticales'],c:1,why:'Cada fila tapa los clavos de la anterior y el agua escurre por encima. Empezando arriba, el agua se metería debajo.'},
- n:()=>Math.ceil(Ls()/1),v:k=>'Colocar fila '+(k+1)+' de tejas',
- u(k){const z2=Ls()-k*.97,z1=Math.max(0,z2-1);slopes().forEach((s,i)=>drop(bx(RL(),.016,z2-z1,texMat(TX.shingle,'#5a5f68',RL(),(z2-z1)/.5),0,.016+k*.002,(z1+z2)/2,s),i*.15,.6))}},
+ n:()=>nCourses()+1,v:k=>k?'Colocar hilera '+k+' de '+nCourses()+' (corrida '+((k-1)%6)*6+' in)':'Colocar starter strip en el alero',
+ u(k){if(!k){shg();slopes().forEach((sl,i)=>pop(bx(RL(),.006,.2,M.shg,0,.013,Ls()-.09,sl),i*.1));return}course(k-1)}},
 {id:'ridge',ph:4,t:'Caballete y ventilación',d:'Cierras la parte más alta del techo con el caballete, que también deja salir el aire caliente del ático.',
- how:['Corta una ranura de 1 in a cada lado de la cumbrera para ventilar.','Coloca la ventila de cumbrera.','Cubre con tejas de caballete, traslapando 5 in.','Clava fuera del viento dominante.'],
+ how:['Corta una ranura de 1 in a cada lado de la cumbrera para ventilar.','Coloca la ventila de cumbrera.','Cubre con tejas de caballete una por una, cada una tapando 5 in de la anterior, empezando del lado contrario al viento dominante.','Clava fuera del viento dominante.'],
  tools:['Pistola de clavos','Sierra circular','Navaja'],mat:['Ventila de cumbrera','Tejas de caballete'],safe:'El punto más alto: asegura tu arnés al anclaje.',days:.5,cost:400,
- n:()=>1,v:()=>'Colocar el caballete',u(){drop(bx(RL(),.06,.38,M.shg,0,RY()-.01,0,roofG),0,1)}},
+ n:()=>1,v:()=>'Colocar ventila y caballete',u(){const y=RY()+.012;drop(bx(RL()-.3,.04,.28,M.dark,0,y-.02,0,roofG),0,1);let i=0;for(let x=-RL()/2+.17;x<RL()/2-.1;x+=EXP){const o=bx(.33,.022,.34,M.shgI1,x,y+.02,0,roofG);o.rotation.z=.05;drop(o,.3+(i++)*.02,.6)}}},
 {id:'wrap',ph:5,t:'Barrera de humedad (house wrap)',d:'Envuelves los muros con una membrana que deja salir el vapor pero no deja entrar el agua.',
  how:['Empieza abajo y sube, para que cada capa traslape a la de abajo.','Traslapa 6 in en horizontal y 12 in en vertical.','Fija con grapas o clavos de botón.','En ventanas corta en forma de I y dobla las solapas hacia adentro.'],
  tools:['Engrapadora','Navaja','Cinta para house wrap'],mat:['House wrap','Cinta'],safe:'Con viento la membrana jala fuerte: trabaja en parejas.',days:1,cost:700,
@@ -682,7 +690,7 @@ function finish(){const st=cur(),ph0=st.ph;S.step++;S.prog=0;view=-1;save();
  if(!nx){S.fin=true;save();setTimeout(showFinal,900);return}
  if(nx.ph!==ph0){camPhase(nx.ph);toast('Fase terminada: '+PHASES[ph0]+'. Sigue: '+PHASES[nx.ph]+'.','ok')}else toast('Listo: '+st.t,'ok')}
 function doAll(){if(running)return;running=true;const s0=S.step;render();
- const go=()=>{if(S.step!==s0||!doUnit()){running=false;render();return}if(S.step===s0)setTimeout(go,480);else{running=false;render()}};go()}
+ const go=()=>{if(S.step!==s0||!doUnit()){running=false;render();return}if(S.step===s0)setTimeout(go,cur().n()>12?220:480);else{running=false;render()}};go()}
 function answer(i){const st=cur();if(i===st.q.c){S.quiz[st.id]=1;toast('Buena decisión.','ok')}
  else{S.errors++;S.quality=Math.max(40,S.quality-5);const pen=Math.round(250*fac());S.cost+=pen;S.day+=.5;(S.wrong[st.id]=S.wrong[st.id]||[]).push(i);toast('Error de obra: retrabajo de $'+fmt(pen)+' y medio día perdido.','bad')}
  save();render()}
