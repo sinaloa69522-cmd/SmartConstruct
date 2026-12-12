@@ -386,7 +386,8 @@ function innerWalls(){if(S.custom)return S.custom.inner.map((w,i)=>({n:(i+1)+' d
  return ws}
 let RIDGEP=[],SHG=null;
 function ugY(){return S.fnd==='base'?FT-.3:0}
-function mepFix(){return{bath:[0,-D/2+TH+.4],wc:[.95,-D/2+TH+.45],sink:[W/2-TH-.35,0],vent:.6}}
+function mepFix(){const zb=-D/2+TH,zc=-D/2+TH/2,vz=zb+1.45,cu=!!S.custom;return{bath:[0,zb+.4],wc:[.95,zb+.45],sink:[W/2-TH-.35,0],vent:.6,stackZ:zc,sw:[W/2-TH/2,0],tubv:[-.55,zc],
+ van:cu?[-1.3,zb+.28]:[-W/6+TH/2+.3,vz],vanB:cu,lw:cu?[-1.3,zc]:[-W/6,vz]}}
 function mepGrid(){const a=[];[-W/3,0,W/3].forEach(x=>[-D/4,D/4].forEach(z=>a.push([x,z])));return a}
 const EXP=.143,SHW=.914,SHL=.33,SHA=-Math.atan(.012/SHL),DUM2=new T.Object3D(),SCOL=new T.Color();
 function nCourses(){return Math.ceil((Ls()-.02)/EXP)}
@@ -409,8 +410,8 @@ function band(L,ops,p,z0,dz,m,y0,y1){const cut=new Set([-L/2,L/2]);ops.forEach(o
   const add=(ya,yb)=>{if(yb-ya>.01)out.push(bx(b-a,yb-ya,dz,m,mid,ya,z0+dz/2,p))};if(o){if(o.bot>0)add(y0,Math.min(o.bot,y1));add(Math.max(o.top,y0),y1)}else add(y0,y1)}return out}
 function extFaces(){return Object.values(WALLS).map(({w,p})=>({w,p,L:w.side?w.L:w.L-2*TH}))}
 function rooms(){const t=TH,zA=-D/2+D*.45,xB=-W/6,xC=W/6,fx=mepFix();
- if(S.custom)return{bath:[fx.bath[0]-1,fx.bath[0]+1,-D/2+t,-D/2+t+1.8],beds:[],van:[fx.bath[0]-1.1,fx.bath[1]+1.05],zk:[-.9,1.6]};
- return{bath:[xB+t/2,xC-t/2,-D/2+t,zA-t/2],beds:[[-W/2+t,xB-t/2,-D/2+t,zA-t/2],[xC+t/2,W/2-t,-D/2+t,zA-t/2]],van:[xB+t/2+.3,fx.bath[1]+1.05],zk:[zA+t/2+.05,Math.min(D/2-t-.1,zA+2.6)]}}
+ if(S.custom)return{bath:[fx.bath[0]-1,fx.bath[0]+1,-D/2+t,-D/2+t+1.8],beds:[],van:fx.van,zk:[-.9,1.6]};
+ return{bath:[xB+t/2,xC-t/2,-D/2+t,zA-t/2],beds:[[-W/2+t,xB-t/2,-D/2+t,zA-t/2],[xC+t/2,W/2-t,-D/2+t,zA-t/2]],van:fx.van,zk:[zA+t/2+.05,Math.min(D/2-t-.1,zA+2.6)]}}
 function outletU(w){const a=[];for(let u=-w.L/2+.9;u<w.L/2-.5;u+=3){if(w.ops.some(o=>u>o.a-.2&&u<o.b+.2))continue;a.push(u)}return a}
 function floorRect(r,m,y,h,g){const st=S.fnd==='base'?stairBox():null,hole=st?[st.x0,st.x1,st.zh+.08,D/2+.1]:null;rsub(r,hole).forEach(q=>bx(q[1]-q[0],h,q[3]-q[2],m,(q[0]+q[1])/2,y,(q[2]+q[3])/2,g))}
 const ALL=[
@@ -496,8 +497,8 @@ const ALL=[
  n:()=>3,v:k=>['Tender el drenaje y los stub-ups','Meter la línea de agua y los sleeves','Prueba de agua e inspección underground'][k],
  u(k){const g=grp(world),y0=ugY(),fx=mepFix(),y=y0+.03;
   if(k===0){path([[fx.bath[0],y,fx.bath[1]],[fx.wc[0],y,fx.bath[1]],[fx.wc[0],y,D/2-.3],[fx.wc[0],y-.25,D/2-.3],[fx.wc[0],y-.25,D/2+2.5]],.05,M.pvc,g);
-   path([[fx.sink[0],y,fx.sink[1]],[fx.wc[0],y,fx.sink[1]]],.035,M.pvc,g);
-   [fx.bath,fx.wc,fx.sink].forEach(([x,z],i)=>tube([x,y,z],[x,y0+.58,z],i===1?.05:.035,M.pvc,g));bx(.5,.25,.5,M.dark,fx.bath[0],y0,fx.bath[1],g);drop(g,0,1)}
+   path([[fx.sw[0],y,fx.sw[1]],[fx.wc[0],y,fx.sw[1]]],.035,M.pvc,g);path([[fx.lw[0],y,fx.lw[1]],[fx.lw[0],y,fx.bath[1]],[fx.bath[0],y,fx.bath[1]]],.035,M.pvc,g);path([[fx.vent,y,fx.stackZ],[fx.vent,y,fx.bath[1]]],.05,M.pvc,g);
+   [fx.bath,fx.wc,fx.sw,fx.lw,[fx.vent,fx.stackZ]].forEach(([x,z],i)=>tube([x,y,z],[x,y0+.58,z],i===1||i===4?.05:.035,M.pvc,g));bx(.5,.25,.5,M.dark,fx.bath[0],y0,fx.bath[1],g);drop(g,0,1)}
   if(k===1){const wh=[-W/2+.45,-D/2+.55];path([[-1,y-.3,D/2+2.5],[-1,y,D/2-.4],[-1,y,wh[1]],[wh[0],y,wh[1]],[wh[0],y0+.58,wh[1]]],.016,M.pexb,g);
    [[-W/2+.3,-D/2+1.2],[-W/2+.3,-D/2+1.4]].forEach(([x,z])=>tube([x,y,z],[x,y0+.5,z],.025,M.metal,g));pop(g)}
   if(k===2)toast('Inspector: plomería bajo la losa aprobada. Ya puedes colar.','ok')}},
@@ -685,18 +686,23 @@ const ALL=[
  n:()=>1,v:()=>'Sellar todos los marcos',
  u(){Object.values(WALLS).forEach(({w,p})=>w.ops.forEach((o,i)=>{const z=TH+.055,g=grp(p);bx(.014,o.top-o.bot,.01,M.caulk,o.a-.002,o.bot,z,g);bx(.014,o.top-o.bot,.01,M.caulk,o.b+.002,o.bot,z,g);bx(o.b-o.a+.02,.014,.01,M.caulk,o.u,o.top,z,g);pop(g,i*.08)}))}},
 {id:'plumb',ph:6,t:'Plomería rough-in',d:'Con la casa ya techada, el plomero instala dentro de los muros y el piso los drenajes con su ventilación (DWV), las líneas de agua PEX y el boiler (water heater), antes de tapar con drywall.',
- how:['Se hace con la casa ya techada (dry-in) y antes de aislamiento y drywall. En slab el drenaje ya quedó bajo la losa: aquí subes de los stub-ups por los muros. En crawl space el drenaje corre colgado bajo el piso, y en basement baja a los stub-ups de la losa del sótano.','Drenajes de PVC: 3 in para el inodoro y 2 in para regadera y fregadero, con pendiente de 1/4 in por pie hacia la salida.','Cada mueble lleva su trampa (P-trap) y ventilación; el vent stack sale por el techo con su bota (boot) de hule.','Agua con PEX: rojo caliente y azul fría, del water heater y la entrada principal a cada mueble.','Deja salidas (stub-outs) con tapón a la altura de cada mueble y coloca la tina o base de regadera.'],
+ how:['Se hace con la casa ya techada (dry-in) y antes de aislamiento y drywall. Todo lo que sube (drenajes de lavabos y fregadero, ventilaciones y el vent stack) va dentro del muro, entre los studs; solo salen los stub-outs. En slab el drenaje ya quedó bajo la losa: aquí subes de los stub-ups por los muros. En crawl space el drenaje corre colgado bajo el piso, y en basement baja a los stub-ups de la losa del sótano.','Drenajes de PVC: 3 in para el inodoro y 2 in para regadera y fregadero, con pendiente de 1/4 in por pie hacia la salida.','Cada mueble lleva su trampa (P-trap) y ventilación; el vent stack sale por el techo con su bota (boot) de hule.','Agua con PEX: rojo caliente y azul fría, del water heater y la entrada principal a cada mueble.','Deja salidas (stub-outs) con tapón a la altura de cada mueble y coloca la tina o base de regadera.'],
  tools:['Sierra para PVC','Pegamento y primer','Herramienta de crimpar PEX','Taladro de ángulo'],mat:['Tubo PVC 2 y 3 in','PEX 1/2 y 3/4 in','Water heater','Tina o base de regadera'],safe:'El primer y el pegamento de PVC dan vapores: ventila y usa guantes.',days:3,cost:6500,
  q:{p:'¿Qué pendiente lleva un drenaje horizontal?',o:['Totalmente plano','1/4 in por cada pie hacia la salida','Lo más inclinado posible'],c:1,why:'Con 1/4 in por pie el agua arrastra los sólidos. Plano se tapa; muy inclinado, el agua se va y deja los sólidos atrás.'},
  n:()=>3,v:k=>['Instalar drenajes y vent stack (DWV)','Tender líneas PEX y water heater','Colocar tina y stub-outs'][k],
  u(k){const g=grp(world),fx=mepFix(),fl=FY;
-  if(k===0){if(S.fnd==='slab')[fx.bath,fx.sink].forEach(([x,z])=>tube([x,.58,z],[x,fl+.6,z],.035,M.pvc,g));else [fx.bath,fx.wc,fx.sink].forEach(([x,z],i)=>tube([x,S.fnd==='base'?ugY()+.58:fl-.25,z],[x,fl+.35,z],i===1?.05:.035,M.pvc,g));
-   const sz=-D/2+TH+.07,ry=RY()-(D/2-TH-.07)*.5;path([[fx.vent,fl-.2,sz],[fx.vent,ry+.45,sz]],.045,M.pvc,g);bx(.3,.03,.3,M.dark,fx.vent,ry+.03,sz,g);
-   if(S.fnd!=='slab'){const hy=WT-.02,zc=-.55;path([[fx.sink[0],hy+.04,fx.sink[1]],[fx.sink[0],hy+.03,zc],[fx.bath[0],hy,zc],[fx.bath[0],hy,fx.bath[1]]],.04,M.pvc,g);path([[fx.wc[0],hy,fx.wc[1]],[fx.wc[0],hy,zc]],.05,M.pvc,g);
-   const oy=S.fnd==='crawl'?.25:hy-.1;path([[fx.bath[0]-.3,hy-.02,zc],[fx.bath[0]-.3,oy+.1,D/2-TH-.2],[fx.bath[0]-.3,oy,D/2+.3],[fx.bath[0]-.3,-.35,D/2+2.5]],.05,M.pvc,g)}drop(g,0,1)}
+  if(k===0){const sl=S.fnd==='slab',cr=S.fnd==='crawl',b0=sl?.58:cr?WT-.02:ugY()+.58,st=[fx.vent,fx.stackZ],ya=Y0+.12;
+   [[fx.bath,.035],[fx.wc,.05]].forEach(([[x,z],r])=>tube([x,b0,z],[x,fl+.02,z],r,M.pvc,g));
+   [[fx.sw,[-1,0]],[fx.lw,fx.vanB?[0,1]:[1,0]]].forEach(([[x,z],[dx,dz]])=>{tube([x,b0,z],[x,fl+.45,z],.035,M.pvc,g);tube([x,fl+.45,z],[x+dx*(TH/2+.08),fl+.45,z+dz*(TH/2+.08)],.025,M.pvc,g);tube([x,fl+.45,z],[x,ya,z],.02,M.pvc,g)});
+   tube([fx.tubv[0],sl?fl+.02:b0,fx.tubv[1]],[fx.tubv[0],ya,fx.tubv[1]],.02,M.pvc,g);
+   path([[fx.sw[0],ya,fx.sw[1]],[st[0],ya,fx.sw[1]],[st[0],ya,st[1]]],.02,M.pvc,g);path([[fx.lw[0],ya,fx.lw[1]],[fx.lw[0],ya,st[1]],[st[0],ya,st[1]]],.02,M.pvc,g);
+   const ry=RY()-(D/2-TH/2)*.5;tube([st[0],b0,st[1]],[st[0],ry+.45,st[1]],.045,M.pvc,g);bx(.3,.03,.3,M.dark,st[0],ry+.03,st[1],g);
+   if(cr){const hy=WT-.02,zc=-.55,pts=[fx.bath,fx.wc,fx.sw,fx.lw,fx.tubv,st];pts.forEach(([x,z])=>tube([x,hy,z],[x,hy,zc],.04,M.pvc,g));
+    const xs=pts.map(q=>q[0]);tube([Math.min(...xs)-.04,hy,zc],[Math.max(...xs)+.04,hy,zc],.05,M.pvc,g);
+    path([[fx.wc[0],hy,zc],[fx.wc[0],.35,D/2-TH-.2],[fx.wc[0],.25,D/2+.3],[fx.wc[0],-.35,D/2+2.5]],.05,M.pvc,g)}drop(g,0,1)}
   if(k===1){const wh=[-W/2+.45,-D/2+.55],wb=S.fnd==='base'?FT:fl;const t2=new T.Mesh(new T.CylinderGeometry(.28,.28,1.5,16),M.appl);t2.position.set(wh[0],wb+.75,wh[1]);t2.castShadow=true;g.add(t2);
-   const uf=S.fnd!=='slab',yc=uf?WT-.1:Y0+.06;[[M.pexr,0],[M.pexb,.06]].forEach(([m,o])=>{path([[wh[0],wb+1.5,wh[1]+o],[wh[0],yc-o,wh[1]+o],[fx.bath[0],yc-o,wh[1]+o],[fx.bath[0],yc-o,fx.bath[1]+o],[fx.bath[0],fl+.5,fx.bath[1]+o]],.013,m,g);
-    path([[fx.bath[0],yc-o,wh[1]+o],[fx.sink[0]-o,yc-o,wh[1]+o],[fx.sink[0]-o,yc-o,fx.sink[1]],[fx.sink[0]-o,fl+.5,fx.sink[1]]],.013,m,g)});drop(g,0,1)}
+   const uf=S.fnd!=='slab',yc=uf?WT-.1:Y0+.06,tg=[[...fx.tubv,.9],[...fx.sw,.5],[...fx.lw,.5]];[[M.pexr,0],[M.pexb,.05]].forEach(([m,o])=>{tube([wh[0]+o,wb+1.5,wh[1]],[wh[0]+o,yc,wh[1]],.013,m,g);
+    tg.forEach(([x,z,h])=>path([[wh[0]+o,yc,wh[1]],[x+o,yc,wh[1]],[x+o,yc,z],[x+o,fl+h,z]],.013,m,g))});drop(g,0,1)}
   if(k===2){bx(1.52,.5,.76,M.appl,fx.bath[0],fl,-D/2+TH+.4,g);bx(.4,.04,.4,M.pvc,fx.wc[0],fl,fx.wc[1],g);pop(g)}}},
 {id:'hvac',ph:6,t:'HVAC: calefacción y aire acondicionado',d:'Instalas el furnace, la unidad condensadora afuera y los ductos. En slab los ductos van por el ático y los registros en el techo; en crawl space y basement van bajo el piso y los registros quedan en el piso.',
  how:['El tamaño del equipo sale de un cálculo Manual J, no a ojo.','Coloca el furnace o air handler en su closet con su plenum, y la condensadora afuera sobre una base nivelada.','Slab: el equipo va en un closet y el trunk de lámina corre por el ático; los registros quedan en el techo. Crawl space: el furnace horizontal va en el crawl space sobre una base, el trunk cuelga bajo los joists y los registros se cortan en el subfloor, junto a los muros exteriores. Basement: el furnace va en el sótano y el trunk corre entre o bajo los joists del techo del sótano, con registros en el piso de arriba.','Sella todas las uniones con mastic y deja un retorno de aire.'],
@@ -767,7 +773,7 @@ const ALL=[
  tools:['Router para drywall','Elevador de techo (drywall lift)','Atornillador','Espátulas de 6, 10 y 12 in','Lija'],mat:['Hojas de drywall 1/2 in','Tornillos para drywall','Cinta de papel','Mud (joint compound)','Esquineros'],safe:'Usa el lift para el techo: una hoja pesa más de 50 lb. Mascarilla al lijar.',days:7,cost:9500,
  q:{p:'¿Qué se cubre primero con drywall?',o:['Los muros, para que el techo apoye encima','El techo, y luego los muros empujando la hoja contra él','No importa'],c:1,why:'Las hojas del muro sostienen la orilla del techo y tapan esa unión.'},
  n:()=>4,v:k=>['Colgar drywall del techo','Colgar drywall de muros exteriores','Colgar drywall de muros interiores','Cinta y mud (3 manos) y lijar'][k],
- u(k){if(k===0){M.gyp.color.set('#c3c7c6');M.gypC.color.set('#c3c7c6');drop(bx(W-2*TH,.012,D-2*TH,M.gypC,0,Y0-.012,0,roofG),0,.8);world.updateMatrixWorld(true);const AM=[M.duct,M.flex,M.romex,M.pexr,M.pexb],mv=[],bb=new T.Box3();
+ u(k){if(k===0){M.gyp.color.set('#c3c7c6');M.gypC.color.set('#c3c7c6');drop(bx(W-2*TH,.012,D-2*TH,M.gypC,0,Y0-.012,0,roofG),0,.8);world.updateMatrixWorld(true);const AM=[M.duct,M.flex,M.romex,M.pexr,M.pexb,M.pvc],mv=[],bb=new T.Box3();
    world.traverse(o=>{if(!o.isMesh||!AM.includes(o.material))return;let a=o;while(a&&a!==roofG)a=a.parent;if(a)return;if(bb.setFromObject(o).min.y>=Y0-.09)mv.push(o)});mv.forEach(o=>roofG.attach(o))}
   if(k===1)extFaces().forEach((f,i)=>{const g=grp(f.p);band(f.L,f.w.ops,g,-.013,.013,M.gyp,0,H);pop(g,i*.15)});
   if(k===2)INNER.forEach((x,i)=>{if(!x)return;const g=grp(x.p);band(x.w.L,x.w.ops,g,-.013,.013,M.gyp,0,H);band(x.w.L,x.w.ops,g,TH,.013,M.gyp,0,H);pop(g,i*.1)});
@@ -812,7 +818,7 @@ const ALL=[
   if(k===0){const win=wr.ops.map(o=>[-o.b-.05,-o.a+.05]);let zs=z0;const seg=[];for(let z=z0;z<z1;z+=.05){const hit=win.some(([a,b])=>z>a&&z<b);if(hit){if(z-zs>.3)seg.push([zs,z]);zs=z+.05}}if(z1-zs>.3)seg.push([zs,z1]);
    seg.forEach(([a,b])=>{for(let z=a;z<b-.1;z+=.6){const e=Math.min(b,z+.6);bx(.33,.76,e-z-.006,M.cabw,x1-.165,FY+1.37,(z+e)/2,g)}});drop(g,0,.6)}
   if(k===1){for(let z=z0;z<z1-.1;z+=.6){const e=Math.min(z1,z+.6);bx(.6,.87,e-z-.006,M.cabw,x1-.3,FY+.01,(z+e)/2,g);bx(.012,.1,.02,M.chrome,x1-.61,FY+.7,(z+e)/2,g)}bx(.64,.03,z1-z0,M.ctop,x1-.32,FY+.88,(z0+z1)/2,g);drop(g,0,.6)}
-  if(k===2){const[vx,vz]=r.van;bx(.55,.8,.9,M.cabw,vx,FY+.01,vz,g);bx(.57,.03,.92,M.ctop,vx,FY+.81,vz,g);drop(g,0,.6)}}},
+  if(k===2){const[vx,vz]=r.van,bb=mepFix().vanB,a=bb?.9:.55,c=bb?.55:.9;bx(a,.8,c,M.cabw,vx,FY+.01,vz,g);bx(a+.02,.03,c+.02,M.ctop,vx,FY+.81,vz,g);drop(g,0,.6)}}},
 {id:'trimout',ph:8,t:'Trim-out MEP (acabados de instalaciones)',d:'Plomero, electricista y técnico de HVAC regresan a instalar lo que se ve: contactos y tapas, lámparas, inodoro, llaves, rejillas y termostato.',
  how:['Eléctrico: contactos, apagadores y tapas; GFCI en baño, cocina y exteriores; AFCI en recámaras y sala; lámparas y detectores de humo.','Plomería: inodoro con su sello de cera, lavabos, tarjas, llaves (faucets) y la conexión del water heater.','HVAC: rejillas (registers), termostato, y arranque del equipo.','Energiza el panel y prueba cada circuito.'],
  tools:['Probador de GFCI','Desarmadores','Llave para lavabo','Multímetro'],mat:['Contactos y apagadores','Tapas','Lámparas','Inodoro','Faucets','Termostato'],safe:'Trabaja con el breaker apagado y comprueba con probador antes de tocar.',days:3,cost:3500,
@@ -822,7 +828,7 @@ const ALL=[
   if(k===0){extFaces().forEach(f=>{const gp=grp(f.p);outletU(f.w).forEach(u=>bx(.075,.12,.006,M.porc,u,.345,-.016,gp));f.w.ops.filter(o=>o.type==='door').forEach(o=>bx(.075,.12,.006,M.porc,o.a-.2,1.145,-.016,gp));pop(gp)});
    mepGrid().forEach(([x,z])=>{const l=new T.Mesh(new T.CylinderGeometry(.16,.12,.07,16),M.porc);l.position.set(x,Y0-.05,z);g.add(l)});pop(g)}
   if(k===1){const[wx,wz]=fx.wc;bx(.4,.4,.5,M.porc,wx,FY+.01,wz+.12,g);bx(.45,.38,.2,M.porc,wx,FY+.4,wz-.12,g);
-   const[vx,vz]=r.van;bx(.36,.06,.4,M.porc,vx,FY+.84,vz,g);tube([vx-.22,FY+.84,vz],[vx-.22,FY+1.0,vz],.015,M.chrome,g);tube([vx-.22,FY+1.0,vz],[vx-.12,FY+1.0,vz],.012,M.chrome,g);
+   const[vx,vz]=r.van,dx=fx.vanB?0:1,dz=fx.vanB?1:0;bx(.36,.06,.4,M.porc,vx,FY+.84,vz,g);tube([vx-dx*.22,FY+.84,vz-dz*.2],[vx-dx*.22,FY+1.0,vz-dz*.2],.015,M.chrome,g);tube([vx-dx*.22,FY+1.0,vz-dz*.2],[vx-dx*.12,FY+1.0,vz-dz*.1],.012,M.chrome,g);
    const sx=W/2-TH-.32,sz=fx.sink[1];bx(.45,.012,.7,M.chrome,sx,FY+.905,sz,g);tube([sx+.2,FY+.9,sz],[sx+.2,FY+1.2,sz],.016,M.chrome,g);tube([sx+.2,FY+1.2,sz],[sx+.05,FY+1.15,sz],.014,M.chrome,g);
    bx(.6,.04,.04,M.chrome,fx.bath[0],FY+.95,-D/2+TH+.03,g);pop(g)}
   if(k===2){const zA=-D/2+D*.45;bx(.09,.12,.02,M.porc,-W/2+1.2,FY+1.4,S.custom?-D/2+TH+.03:zA-TH/2-.025,g);pop(g);later(()=>toast('Equipo de HVAC encendido: el aire sale por todas las rejillas.','ok'),.5)}}},
