@@ -179,7 +179,7 @@ else{
 const T=THREE;
 const SIZES={s:{W:8.534,D:6.096,n:'Pequeña',ft:'28 × 20 ft',sf:560},m:{W:9.754,D:7.925,n:'Mediana',ft:'32 × 26 ft',sf:832},l:{W:12.192,D:9.144,n:'Grande',ft:'40 × 30 ft',sf:1200}};
 const TH=.09,H=2.44,OH=.45,OG=.3,KEY='smartconstruct-us-v2';
-const PHASES=['Preparación','Excavación','Cimentación','Estructura','Techo','Puertas y ventanas','Instalaciones MEP','Acabado'];
+const PHASES=['Preparación','Excavación','Cimentación','Estructura','Techo','Puertas y ventanas','Instalaciones MEP','Exterior','Interiores'];
 const COLORS=[['#c8b89a','Arena'],['#e9e4d8','Blanco hueso'],['#8fa3a8','Gris azulado'],['#6f8a6a','Verde salvia'],['#a8613f','Terracota'],['#3d4a5c','Azul pizarra']];
 let LX=9,LZ=7.5,STATIC=null,FY=.34,Y0=FY+H,WT=.3,FT=-.3,DEP=.6,STEPS=[],FORMS=[];
 const ROOFS={truss:{n:'Trusses',d:'Armaduras hechas en fábrica'},rafter:{n:'Rafters',d:'Techo armado a mano: ceiling joists, ridge y rafters'}};
@@ -265,10 +265,10 @@ function later(fn,d){tween(.01,()=>{},d,null,fn)}
 
 /* ---------- cámara ---------- */
 const O={th:.75,ph:.95,r:28,tg:new T.Vector3(0,0,0)};
-const CAMS=[[0,0,24,.9],[0,-.2,22,.8],[0,0,18,.75],[0,1.4,20,1],[0,2.4,23,.95],[0,1.4,15,1.2],[0,1.6,16,1.05],[0,1.4,21,1.15]];
+const CAMS=[[0,0,24,.9],[0,-.2,22,.8],[0,0,18,.75],[0,1.4,20,1],[0,2.4,23,.95],[0,1.4,15,1.2],[0,1.6,16,1.05],[0,1.4,21,1.15],[0,1.2,13,.8]];
 let camTw=null;
 function camTo(y,r,ph,th){camTw={t:0,from:{y:O.tg.y,r:O.r,ph:O.ph,th:O.th},to:{y,r,ph,th:th==null?O.th:th}}}
-function camPhase(p,now){const c=CAMS[p]||CAMS[0];const sc=Math.max(W,D)/10,y=c[1]+(p>=3?FY-.34:S&&S.fnd==='base'&&p>=1?-1.2:0);if(now){O.tg.y=y;O.r=c[2]*sc;O.ph=c[3]}else camTo(y,c[2]*sc,c[3])}
+function camPhase(p,now){const c=CAMS[p]||CAMS[0];if(p>=8&&!now&&roofOn)$('#vRoof').click();const sc=Math.max(W,D)/10,y=c[1]+(p>=3?FY-.34:S&&S.fnd==='base'&&p>=1?-1.2:0);if(now){O.tg.y=y;O.r=c[2]*sc;O.ph=c[3]}else camTo(y,c[2]*sc,c[3])}
 const ptrs=new Map();let pinch=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});camTw=null});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
@@ -299,7 +299,7 @@ function signTex(){return canvasTex(256,160,(g,w,h)=>{g.fillStyle='#fff';g.fillR
 function buildSite(){
  buildStatic();if(world)scene.remove(world);
  world=new T.Group();scene.add(world);SL=null;WALLS={};BUSH=[];STAKES=[];STRINGS=[];BATTER=[];DOWELS=[];BRACES=[];PILES=[];CELLS=[];
- roofG=grp(world);roofG.visible=roofOn;RIDGEP=[];SHG=null;SHG=null;
+ roofG=grp(world);roofG.visible=roofOn;INNER=[];RIDGEP=[];SHG=null;SHG=null;
  base=bx(2*LX,.1,2*LZ,mat('#5e4631'),0,-DEP-.1,0);FORMS=[];
  const NX=Math.round(2*LX/.5),NZ=Math.round(2*LZ/.5),n=NX*NZ,g=new T.BoxGeometry(.5,.6,.5);g.translate(0,.3,0);
  lot=new T.InstancedMesh(g,mat('#ffffff',{roughness:1}),n);lot.receiveShadow=true;world.add(lot);
@@ -396,6 +396,23 @@ function course(c){const R=RL(),zb=Ls()+.01-c*EXP,l=Math.min(SHL,zb),zc=zb-l/2,y
  shg().forEach((sh,si)=>{for(let x=-R/2-off;x<R/2;x+=SHW){const a=Math.max(x,-R/2),b=Math.min(x+SHW,R/2);if(b-a<.03)continue;const idx=sh.i++,v=(Math.sin(idx*12.9898+c*78.233)*43758.5453)%1;
   later(()=>{DUM2.position.set((a+b)/2,y,zc);DUM2.rotation.set(SHA,0,0);DUM2.scale.set(b-a-.003,1,l/SHL);DUM2.updateMatrix();sh.im.setMatrixAt(idx,DUM2.matrix);SCOL.set('#5a5f68').offsetHSL(0,0,v*.06);sh.im.setColorAt(idx,SCOL);sh.im.instanceMatrix.needsUpdate=true;sh.im.instanceColor.needsUpdate=true},(j++)*.035+si*.02)}})}
 function slabU(k,y){const w=W-.4,d=D-.4;if(k===0)grow(bx(w,.15,d,texMat(TX.gravel,'#fff',w/1.5,d/1.5),0,y,0));if(k===1)pop(bx(w,.004,d,M.poly,0,y+.15,0));if(k===2)grow(bx(w,.146,d,M.slab,0,y+.154,0),0,1.5)}
+
+/* ---------- interiores ---------- */
+let INNER=[];
+Object.assign(TX,{plank:canvasTex(256,256,(g,w,h)=>{for(let r=0;r<8;r++){const off=(r*97)%256;for(let x=-256;x<256;x+=128){const v=150+Math.random()*50|0;g.fillStyle=`rgb(${v},${v*.78|0},${v*.55|0})`;g.fillRect(x+off,r*32,128,32)}for(let i=0;i<60;i++){g.fillStyle='rgba(80,50,20,.18)';g.fillRect(Math.random()*w,r*32+Math.random()*30,30+Math.random()*40,1)}g.fillStyle='rgba(40,25,10,.5)';g.fillRect(0,r*32+31,w,1);g.fillRect((off+128)%256,r*32,1,32);g.fillRect(off%256,r*32,1,32)}}),
+ tile:canvasTex(128,128,(g,w,h)=>{g.fillStyle='#e9e6df';g.fillRect(0,0,w,h);for(let i=0;i<300;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.05})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}g.fillStyle='#b9b5ab';g.fillRect(0,0,w,3);g.fillRect(0,0,3,h);g.fillRect(0,64,w,2);g.fillRect(64,0,2,h)}),
+ batt:canvasTex(32,64,(g,w,h)=>{g.fillStyle='#f3a7b5';g.fillRect(0,0,w,h);for(let i=0;i<220;i++){g.fillStyle=`rgba(${200+Math.random()*55},${120+Math.random()*50},${140+Math.random()*40},.6)`;g.fillRect(Math.random()*w,Math.random()*h,3,1)}g.fillStyle='rgba(120,60,70,.35)';g.fillRect(w-2,0,2,h)})});
+Object.assign(M,{gyp:mat('#c3c7c6',{roughness:.95}),gypC:mat('#c3c7c6',{roughness:.95}),carpet:mat('#a59c8c',{roughness:1}),blown:mat('#e9e2cf',{roughness:1,flatShading:true}),
+ idoor:mat('#f4f2ea',{roughness:.6}),cabw:mat('#f1efe9',{roughness:.55}),ctop:mat('#3f4247',{roughness:.25,metalness:.1}),chrome:mat('#c9cdd2',{metalness:.85,roughness:.2}),porc:mat('#fbfbf8',{roughness:.2})});
+function band(L,ops,p,z0,dz,m,y0,y1){const cut=new Set([-L/2,L/2]);ops.forEach(o=>[o.a,o.b].forEach(v=>{if(v>-L/2&&v<L/2)cut.add(v)}));
+ const xs=[...cut].sort((a,b)=>a-b),out=[];for(let i=0;i<xs.length-1;i++){const a=xs[i],b=xs[i+1];if(b-a<.01)continue;const mid=(a+b)/2,o=ops.find(o=>mid>o.a&&mid<o.b);
+  const add=(ya,yb)=>{if(yb-ya>.01)out.push(bx(b-a,yb-ya,dz,m,mid,ya,z0+dz/2,p))};if(o){if(o.bot>0)add(y0,Math.min(o.bot,y1));add(Math.max(o.top,y0),y1)}else add(y0,y1)}return out}
+function extFaces(){return Object.values(WALLS).map(({w,p})=>({w,p,L:w.side?w.L:w.L-2*TH}))}
+function rooms(){const t=TH,zA=-D/2+D*.45,xB=-W/6,xC=W/6,fx=mepFix();
+ if(S.custom)return{bath:[fx.bath[0]-1,fx.bath[0]+1,-D/2+t,-D/2+t+1.8],beds:[],van:[fx.bath[0]-1.1,fx.bath[1]+1.05],zk:[-.9,1.6]};
+ return{bath:[xB+t/2,xC-t/2,-D/2+t,zA-t/2],beds:[[-W/2+t,xB-t/2,-D/2+t,zA-t/2],[xC+t/2,W/2-t,-D/2+t,zA-t/2]],van:[xB+t/2+.3,fx.bath[1]+1.05],zk:[zA+t/2+.05,Math.min(D/2-t-.1,zA+2.6)]}}
+function outletU(w){const a=[];for(let u=-w.L/2+.9;u<w.L/2-.5;u+=3){if(w.ops.some(o=>u>o.a-.2&&u<o.b+.2))continue;a.push(u)}return a}
+function floorRect(r,m,y,h,g){const st=S.fnd==='base'?stairBox():null,hole=st?[st.x0,st.x1,st.zh+.08,D/2+.1]:null;rsub(r,hole).forEach(q=>bx(q[1]-q[0],h,q[3]-q[2],m,(q[0]+q[1])/2,y,(q[2]+q[3])/2,g))}
 const ALL=[
 {id:'plan',ph:0,t:'Planos y permiso de construcción',d:'Elige el tamaño, el tipo de techo (trusses o rafters), la cimentación (slab, crawl space o basement) y toca los huecos de cada muro para poner ventana (V) o puerta (P). El frente da a la calle. Con los planos listos sacas el building permit en tu ciudad o condado.',
  how:['Define tamaño, distribución y orientación de la casa en el lote (site plan).','Respeta los setbacks y la zonificación (zoning) de tu ciudad o condado, y las reglas del HOA si hay.','Entrega los planos al Building Department. Casi todo EE. UU. usa el IRC (International Residential Code) con cambios locales.','Paga el permiso y pégalo visible en la obra junto a la tarjeta de inspecciones.'],
@@ -559,7 +576,7 @@ const ALL=[
  tools:['Chalk line','Pistola de clavos','Sierra circular','Nivel de 4 ft'],mat:['2x4 studs','2x6 o 2x8 para headers'],safe:'Mantén el piso limpio de recortes: es donde más se tropieza la gente.',days:2,cost:2600,
  q:{p:'¿Cuál es un muro de carga (bearing wall)?',o:['Cualquier muro que tenga puerta','El que recibe peso de arriba, como los ceiling joists o rafters, y lo baja hasta la cimentación','Solo los muros exteriores'],c:1,why:'Un bearing wall carga peso de arriba. Con trusses casi todos los muros interiores son divisorios, pero con ceiling joists el muro del pasillo suele cargar.'},
  n:()=>innerWalls().length,v:k=>'Levantar muro interior: '+innerWalls()[k].n,
- u(k){const w=innerWalls()[k],o=grp(world,w.x,FY,w.z);o.rotation.y=w.ry;const p=grp(o,0,0,-TH/2);frameWall(w,p);tween(1.3,e=>p.rotation.x=-Math.PI/2*(1-e))}},
+ u(k){const w=innerWalls()[k],o=grp(world,w.x,FY,w.z);o.rotation.y=w.ry;const p=grp(o,0,0,-TH/2);INNER[k]={w,p};frameWall(w,p);tween(1.3,e=>p.rotation.x=-Math.PI/2*(1-e))}},
 {id:'stairs',ph:3,f:['base'],t:'Escalera del basement',d:'Por el hueco que dejaste en el piso armas la escalera que baja al basement.',
  how:['Calcula: altura total ÷ 7 3/4 in = número de peraltes (risers). El IRC pide máximo 7 3/4 in de peralte y mínimo 10 in de huella.','Traza los zancos (stringers) de 2x12 con la escuadra y córtalos.','Fija los zancos arriba al header y abajo a la losa sobre madera tratada.','Pon huellas (treads) y pasamanos a 34 a 38 in de alto.'],
  tools:['Escuadra de carpintero','Sierra circular','Serrucho','Nivel'],mat:['2x12 para stringers','Huellas','Pasamanos'],safe:'Pon un barandal temporal alrededor del hueco hasta que la escalera esté lista.',days:1.5,cost:1600,
@@ -678,7 +695,7 @@ const ALL=[
    if(S.fnd!=='slab'){const hy=WT-.02,zc=-.55;path([[fx.sink[0],hy+.04,fx.sink[1]],[fx.sink[0],hy+.03,zc],[fx.bath[0],hy,zc],[fx.bath[0],hy,fx.bath[1]]],.04,M.pvc,g);path([[fx.wc[0],hy,fx.wc[1]],[fx.wc[0],hy,zc]],.05,M.pvc,g);
    const oy=S.fnd==='crawl'?.25:hy-.1;path([[fx.bath[0]-.3,hy-.02,zc],[fx.bath[0]-.3,oy+.1,D/2-TH-.2],[fx.bath[0]-.3,oy,D/2+.3],[fx.bath[0]-.3,-.35,D/2+2.5]],.05,M.pvc,g)}drop(g,0,1)}
   if(k===1){const wh=[-W/2+.45,-D/2+.55],wb=S.fnd==='base'?FT:fl;const t2=new T.Mesh(new T.CylinderGeometry(.28,.28,1.5,16),M.appl);t2.position.set(wh[0],wb+.75,wh[1]);t2.castShadow=true;g.add(t2);
-   const uf=S.fnd!=='slab',yc=uf?WT-.1:Y0-.12;[[M.pexr,0],[M.pexb,.06]].forEach(([m,o])=>{path([[wh[0],wb+1.5,wh[1]+o],[wh[0],yc-o,wh[1]+o],[fx.bath[0],yc-o,wh[1]+o],[fx.bath[0],yc-o,fx.bath[1]+o],[fx.bath[0],fl+.5,fx.bath[1]+o]],.013,m,g);
+   const uf=S.fnd!=='slab',yc=uf?WT-.1:Y0+.06;[[M.pexr,0],[M.pexb,.06]].forEach(([m,o])=>{path([[wh[0],wb+1.5,wh[1]+o],[wh[0],yc-o,wh[1]+o],[fx.bath[0],yc-o,wh[1]+o],[fx.bath[0],yc-o,fx.bath[1]+o],[fx.bath[0],fl+.5,fx.bath[1]+o]],.013,m,g);
     path([[fx.bath[0],yc-o,wh[1]+o],[fx.sink[0]-o,yc-o,wh[1]+o],[fx.sink[0]-o,yc-o,fx.sink[1]],[fx.sink[0]-o,fl+.5,fx.sink[1]]],.013,m,g)});drop(g,0,1)}
   if(k===2){bx(1.52,.5,.76,M.appl,fx.bath[0],fl,-D/2+TH+.4,g);bx(.4,.04,.4,M.pvc,fx.wc[0],fl,fx.wc[1],g);pop(g)}}},
 {id:'hvac',ph:6,t:'HVAC: calefacción y aire acondicionado',d:'Instalas el furnace, la unidad condensadora afuera y los ductos. En slab los ductos van por el ático y los registros en el techo; en crawl space y basement van bajo el piso y los registros quedan en el piso.',
@@ -735,10 +752,85 @@ const ALL=[
   const z=TH+.05,ext=(w.side?TH:0)+.06;[-1,1].forEach(sg=>pop(bx(.1,H+.1,.02,M.trim,sg*(w.L/2+ext-.05),-.1,z,p),.3));
   w.ops.forEach((o,i)=>{const g=grp(p);bx(.1,o.top-o.bot+.1,.02,M.trim,o.a-.05,o.bot-(o.bot?.05:0),z,g);bx(.1,o.top-o.bot+.1,.02,M.trim,o.b+.05,o.bot-(o.bot?.05:0),z,g);bx(o.b-o.a+.2,.08,.02,M.trim,o.u,o.top,z,g);if(o.bot)bx(o.b-o.a+.2,.08,.03,M.trim,o.u,o.bot-.08,z,g);pop(g,.4+i*.1)});
   if(k===3)gable(texMat(TX.lap,S.siding,1,1/.18),.012,.02)}},
-{id:'final',ph:7,t:'Inspección final del exterior',d:'El inspector revisa toda la obra exterior. Con eso la casa queda lista por fuera; faltarían aislamiento, drywall, acabados y la inspección final para el Certificate of Occupancy (CO).',
- how:['Revisa que todo coincida con los planos aprobados.','Verifica tapajuntas, sellos, techo y anclajes.','Revisa la pendiente del terreno alejando el agua.','Firma la tarjeta de inspección.'],
- tools:['Tarjeta de inspección'],mat:[],safe:'Retira escombro, clavos y material suelto antes de la visita.',days:1,cost:300,
- n:()=>1,v:()=>'Pedir inspección final',u(){PILES.forEach(p=>gone(p))}}
+{id:'insul',ph:8,t:'Aislamiento (insulation)',d:'Con el rough-in ya aprobado, rellenas los muros exteriores con aislamiento entre los studs. Va después del MEP para que los tubos y cables queden detrás, y antes del drywall.',
+ how:['Usa batts de fibra de vidrio R-13 o R-15 en muros 2x4 (R-20 en 2x6, según tu zona climática del IECC).','Corta el batt para que quede justo, sin aplastarlo: aplastado pierde valor R.','Ábrelo por la mitad detrás del cable y recórtalo alrededor de cajas y tubos.','Sella con espuma los huecos alrededor de ventanas, puertas, tubos y cables que cruzan plates.'],
+ tools:['Cuchillo para aislamiento','Regla','Engrapadora','Espuma en lata'],mat:['Batts R-13/R-15','Espuma de poliuretano','Barrera de vapor si tu clima la pide'],safe:'La fibra de vidrio pica: manga larga, guantes, lentes y mascarilla N95.',days:2,cost:3200,
+ q:{p:'¿Cuándo se instala el aislamiento de los muros?',o:['Antes del rough-in, para que quede parejo','Después del rough-in MEP aprobado y antes del drywall','Después del drywall, inyectado'],c:1,why:'Si aíslas antes, el plomero y el electricista lo tienen que arrancar. Y el inspector necesita ver el rough-in descubierto.'},
+ n:()=>4,v:k=>'Aislar el muro '+wallList()[k].n,
+ u(k){const wk=wallList()[k].k,f=extFaces().find(x=>x.w.k===wk);if(!f)return;const g=grp(f.p);band(f.L,f.w.ops,g,.02,TH-.025,texMat(TX.batt,'#fff',f.L/.4,1),.04,H-.08);pop(g)}},
+{id:'insinsp',ph:8,t:'Inspección de aislamiento',d:'El inspector revisa que el aislamiento tenga el valor R correcto y que no haya huecos antes de que lo tapes.',
+ how:['Deja visibles las etiquetas de los batts con su valor R.','Revisa sellos de espuma en ventanas, puertas y perforaciones.','Muchos condados piden aquí también la prueba de hermeticidad (blower door) al final.'],
+ tools:['Tarjeta de inspección'],mat:[],safe:'Barre los recortes de fibra antes de la visita.',days:1,cost:150,
+ n:()=>1,v:()=>'Pedir inspección de aislamiento',u(){toast('Inspección de aislamiento aprobada. Ya puedes poner drywall.','ok')}},
+{id:'drywall',ph:8,t:'Drywall',d:'Cubres techos y muros con tablaroca (drywall) de 4×8 ft o 4×12 ft, y luego tapas las uniones con cinta y mud.',
+ how:['Primero el techo, luego los muros, con la hoja acostada (horizontal) y las uniones cuatropeadas.','1/2 in en muros; 5/8 in tipo X en el muro y techo del garage pegado a la casa. En baños usa hoja resistente a la humedad.','Atornilla cada 12 in en el techo y 16 in en muros, sin romper el papel. Corta los huecos de cajas con router.','Cinta y tres manos de mud (tape, fill y finish), lijando entre manos.'],
+ tools:['Router para drywall','Elevador de techo (drywall lift)','Atornillador','Espátulas de 6, 10 y 12 in','Lija'],mat:['Hojas de drywall 1/2 in','Tornillos para drywall','Cinta de papel','Mud (joint compound)','Esquineros'],safe:'Usa el lift para el techo: una hoja pesa más de 50 lb. Mascarilla al lijar.',days:7,cost:9500,
+ q:{p:'¿Qué se cubre primero con drywall?',o:['Los muros, para que el techo apoye encima','El techo, y luego los muros empujando la hoja contra él','No importa'],c:1,why:'Las hojas del muro sostienen la orilla del techo y tapan esa unión.'},
+ n:()=>4,v:k=>['Colgar drywall del techo','Colgar drywall de muros exteriores','Colgar drywall de muros interiores','Cinta y mud (3 manos) y lijar'][k],
+ u(k){if(k===0){M.gyp.color.set('#c3c7c6');M.gypC.color.set('#c3c7c6');drop(bx(W-2*TH,.012,D-2*TH,M.gypC,0,Y0-.012,0,roofG),0,.8);world.updateMatrixWorld(true);const AM=[M.duct,M.flex,M.romex,M.pexr,M.pexb],mv=[],bb=new T.Box3();
+   world.traverse(o=>{if(!o.isMesh||!AM.includes(o.material))return;let a=o;while(a&&a!==roofG)a=a.parent;if(a)return;if(bb.setFromObject(o).min.y>=Y0-.09)mv.push(o)});mv.forEach(o=>roofG.attach(o))}
+  if(k===1)extFaces().forEach((f,i)=>{const g=grp(f.p);band(f.L,f.w.ops,g,-.013,.013,M.gyp,0,H);pop(g,i*.15)});
+  if(k===2)INNER.forEach((x,i)=>{if(!x)return;const g=grp(x.p);band(x.w.L,x.w.ops,g,-.013,.013,M.gyp,0,H);band(x.w.L,x.w.ops,g,TH,.013,M.gyp,0,H);pop(g,i*.1)});
+  if(k===3){const c0=new T.Color('#c3c7c6'),c1=new T.Color('#dddbd4');tween(1.2,e=>{M.gyp.color.copy(c0).lerp(c1,e);M.gypC.color.copy(c0).lerp(c1,e)})}}},
+{id:'attic',ph:8,t:'Aislamiento del ático (blown-in)',d:'Con el techo de drywall puesto, soplas aislamiento suelto sobre el techo, dentro del ático. (Con «Ocultar techo» ves el interior.)',
+ how:['Coloca baffles en cada espacio junto al soffit para que el aislamiento no tape la ventilación.','Sopla fibra de vidrio o celulosa hasta R-38 a R-60 según tu zona (unas 13 a 20 in).','Pon reglas de profundidad (depth markers) para que el inspector vea el espesor.','Aísla y sella la tapa de acceso al ático.'],
+ tools:['Máquina sopladora','Reglas de profundidad'],mat:['Fibra suelta o celulosa','Baffles de ventilación'],safe:'Pisa solo sobre las vigas: el drywall del techo no aguanta a una persona.',days:1,cost:1400,
+ n:()=>1,v:()=>'Soplar aislamiento en el ático',u(){grow(bx(W-2*TH,.3,D-2*TH,M.blown,0,Y0,0,roofG),0,1.4)}},
+{id:'paint',ph:8,t:'Pintura interior',d:'Das una mano de primer a todo el drywall y luego pintas: techo blanco y muros del color que elijas.',
+ how:['Limpia el polvo del lijado y tapa pisos y ventanas.','Una mano de primer (PVA) sobre el drywall nuevo para sellar el mud.','Techo primero, con rodillo y extensión; luego los muros.','Dos manos de pintura látex: eggshell en recámaras y sala, semi-gloss en baño y cocina.'],
+ tools:['Rodillos y extensiones','Brochas','Charola','Rociador (airless sprayer)','Cinta de pintor'],mat:['Primer PVA','Pintura látex','Cinta y plástico'],safe:'Ventila bien y usa lentes cuando pintes el techo.',days:4,cost:4200,
+ q:{p:'¿Por qué se le da primer al drywall nuevo?',o:['No hace falta, la pintura cubre','Porque el papel y el mud absorben distinto: sin primer la pintura queda manchada (flashing)','Solo para que seque más rápido'],c:1,why:'El primer sella el papel y el mud por igual, y así la pintura queda pareja.'},
+ n:()=>2,v:k=>k?'Pintar techo y muros (2 manos)':'Aplicar primer',
+ u(k){const a=M.gyp.color.clone(),ac=M.gypC.color.clone(),b=new T.Color(k?'#efe4d0':'#f1f0eb'),bc=new T.Color(k?'#fbfbf8':'#f1f0eb');tween(1.2,e=>{M.gyp.color.copy(a).lerp(b,e);M.gypC.color.copy(ac).lerp(bc,e)})}},
+{id:'idoor',ph:8,t:'Puertas interiores',d:'Instalas las puertas prehung (ya con su marco y bisagras) en cada hueco de los muros interiores.',
+ how:['Revisa que el hueco (rough opening) mida 2 in más que la puerta de ancho y 2 1/2 in de alto.','Mete la puerta prehung, nivela y aploma el lado de las bisagras con calzas (shims).','Clava por las calzas y deja 1/8 in parejo entre puerta y marco.','Pon la manija: privacidad (con seguro) en baño y recámaras, de paso (passage) en closets.'],
+ tools:['Nivel de 6 ft','Calzas','Pistola de clavos','Taladro'],mat:['Puertas prehung','Shims','Manijas'],safe:'Las puertas son pesadas y se voltean: cárgalas entre dos.',days:2,cost:2400,
+ n:()=>1,v:()=>'Instalar puertas prehung',
+ u(){INNER.forEach((x,i)=>{if(!x)return;x.w.ops.filter(o=>o.type==='door').forEach(o=>{const g=grp(x.p);bx(o.b-o.a-.02,o.top-.02,.035,M.idoor,o.u,.01,TH/2,g);const kb=new T.Mesh(new T.SphereGeometry(.03,10,8),M.chrome);kb.position.set(o.b-.1,.95,TH/2+.04);g.add(kb);
+  [-.016,TH+.016].forEach(z=>{bx(.06,o.top+.06,.012,M.trim,o.a-.03,0,z,g);bx(.06,o.top+.06,.012,M.trim,o.b+.03,0,z,g);bx(o.b-o.a+.12,.06,.012,M.trim,o.u,o.top,z,g)});pop(g,i*.1)})})}},
+{id:'trim',ph:8,t:'Trim: zoclos y molduras',d:'Pones el baseboard en la parte baja de todos los muros y las molduras (casing) alrededor de ventanas y puertas.',
+ how:['Corta los zoclos a 45° en esquinas de afuera y con coping en las de adentro.','Clava al stud con clavo de acabado 15 o 16 ga.','Alrededor de ventanas: repisa (stool), casing y abajo el apron.','Rellena los clavos, calafatea uniones y da la mano final de pintura al trim.'],
+ tools:['Sierra ingletadora','Coping saw','Pistola de clavos de acabado','Calafateadora'],mat:['Baseboard','Casing','Clavos de acabado','Caulk pintable'],safe:'Lentes siempre con la ingletadora y la pistola de clavos.',days:3,cost:2600,
+ n:()=>2,v:k=>k?'Casing de ventanas y puertas exteriores':'Colocar baseboard',
+ u(k){if(!k){const bb=(L,ops,p,z)=>{const g=grp(p);let x0=-L/2;ops.filter(o=>o.type==='door').map(o=>[o.a-.06,o.b+.06]).sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{if(a>x0)bx(a-x0,.1,.012,M.trim,(x0+a)/2,0,z,g);x0=b});if(L/2>x0)bx(L/2-x0,.1,.012,M.trim,(x0+L/2)/2,0,z,g);pop(g)};
+   extFaces().forEach(f=>bb(f.L,f.w.ops,f.p,-.019));INNER.forEach(x=>{if(x){bb(x.w.L,x.w.ops,x.p,-.019);bb(x.w.L,x.w.ops,x.p,TH+.019)}})}
+  else extFaces().forEach((f,i)=>{const g=grp(f.p);f.w.ops.forEach(o=>{const z=-.019;bx(.07,o.top-o.bot+.07,.012,M.trim,o.a-.035,o.bot-(o.bot?.07:0),z,g);bx(.07,o.top-o.bot+.07,.012,M.trim,o.b+.035,o.bot-(o.bot?.07:0),z,g);bx(o.b-o.a+.14,.07,.012,M.trim,o.u,o.top,z,g);if(o.bot){bx(o.b-o.a+.1,.02,.08,M.trim,o.u,o.bot-.02,-.04,g);bx(o.b-o.a,.06,.012,M.trim,o.u,o.bot-.08,z,g)}});pop(g,i*.15)})}},
+{id:'floor',ph:8,t:'Pisos',d:'Pones el piso terminado: vinyl de tablón (LVP) en sala, cocina y pasillo, loseta en el baño y alfombra en las recámaras.',
+ how:['El subfloor o la losa debe estar limpio, seco y plano (máximo 3/16 in en 10 ft).','LVP flotante: deja 1/4 in de junta de dilatación en todo el perímetro, que tapa el zoclo, y cuatropea las uniones al menos 6 in.','Loseta en el baño sobre backer board o membrana, con thinset y llana dentada; después boquilla (grout).','Alfombra con su bajo-alfombra (pad) estirada sobre tack strip.'],
+ tools:['Cortador de LVP o sierra','Bloque y mazo de golpeo','Llana dentada','Cortadora de loseta','Estirador de alfombra'],mat:['LVP','Loseta','Thinset y grout','Alfombra y pad'],safe:'Rodilleras: pasas horas hincado.',days:4,cost:6500,
+ q:{p:'¿Por qué el piso flotante (LVP) lleva una junta de 1/4 in en la orilla?',o:['Para ahorrar material','Porque el piso se expande y contrae con la temperatura; sin junta se levanta','Para que entre el aire'],c:1,why:'Sin esa junta el piso se abomba. El zoclo la tapa.'},
+ n:()=>S.custom?2:3,v:k=>['Instalar LVP en sala, cocina y pasillo','Loseta en el baño','Alfombra en recámaras'][k],
+ u(k){const g=grp(world),r=rooms();
+  if(k===0)floorRect([-W/2+TH,W/2-TH,-D/2+TH,D/2-TH],texMat(TX.plank,'#fff',(W-2*TH)/1.6,(D-2*TH)/1.6),FY,.008,g);
+  if(k===1)floorRect(r.bath,texMat(TX.tile,'#fff',(r.bath[1]-r.bath[0])/.6,(r.bath[3]-r.bath[2])/.6),FY,.012,g);
+  if(k===2)r.beds.forEach(b=>floorRect(b,M.carpet,FY,.014,g));pop(g)}},
+{id:'cab',ph:8,t:'Gabinetes y countertops',d:'Instalas los gabinetes de cocina (bajos y altos), la cubierta (countertop) y el mueble del baño (vanity).',
+ how:['Marca una línea a nivel desde el punto más alto del piso: todos los gabinetes bajos van a esa línea (34 1/2 in + cubierta = 36 in).','Primero los altos, a 54 in del piso, atornillados a los studs; luego los bajos, nivelados con calzas.','La cubierta se mide ya con los bajos instalados (templating) y se corta el hueco del fregadero.','El vanity del baño va a 32 a 36 in de alto con su lavabo.'],
+ tools:['Nivel láser','Calzas','Taladro','Clamps','Detector de studs'],mat:['Gabinetes','Countertop (cuarzo o granito)','Vanity','Tornillos de gabinete'],safe:'Los gabinetes altos se sostienen con un soporte (ledger) mientras atornillas, nunca con la cabeza.',days:3,cost:9000,
+ n:()=>3,v:k=>['Gabinetes altos de la cocina','Gabinetes bajos y countertop','Vanity del baño'][k],
+ u(k){const g=grp(world),r=rooms(),x1=W/2-TH-.013,[z0,z1]=r.zk,wr=WALLS.r?WALLS.r.w:{ops:[]};
+  if(k===0){const win=wr.ops.map(o=>[-o.b-.05,-o.a+.05]);let zs=z0;const seg=[];for(let z=z0;z<z1;z+=.05){const hit=win.some(([a,b])=>z>a&&z<b);if(hit){if(z-zs>.3)seg.push([zs,z]);zs=z+.05}}if(z1-zs>.3)seg.push([zs,z1]);
+   seg.forEach(([a,b])=>{for(let z=a;z<b-.1;z+=.6){const e=Math.min(b,z+.6);bx(.33,.76,e-z-.006,M.cabw,x1-.165,FY+1.37,(z+e)/2,g)}});drop(g,0,.6)}
+  if(k===1){for(let z=z0;z<z1-.1;z+=.6){const e=Math.min(z1,z+.6);bx(.6,.87,e-z-.006,M.cabw,x1-.3,FY+.01,(z+e)/2,g);bx(.012,.1,.02,M.chrome,x1-.61,FY+.7,(z+e)/2,g)}bx(.64,.03,z1-z0,M.ctop,x1-.32,FY+.88,(z0+z1)/2,g);drop(g,0,.6)}
+  if(k===2){const[vx,vz]=r.van;bx(.55,.8,.9,M.cabw,vx,FY+.01,vz,g);bx(.57,.03,.92,M.ctop,vx,FY+.81,vz,g);drop(g,0,.6)}}},
+{id:'trimout',ph:8,t:'Trim-out MEP (acabados de instalaciones)',d:'Plomero, electricista y técnico de HVAC regresan a instalar lo que se ve: contactos y tapas, lámparas, inodoro, llaves, rejillas y termostato.',
+ how:['Eléctrico: contactos, apagadores y tapas; GFCI en baño, cocina y exteriores; AFCI en recámaras y sala; lámparas y detectores de humo.','Plomería: inodoro con su sello de cera, lavabos, tarjas, llaves (faucets) y la conexión del water heater.','HVAC: rejillas (registers), termostato, y arranque del equipo.','Energiza el panel y prueba cada circuito.'],
+ tools:['Probador de GFCI','Desarmadores','Llave para lavabo','Multímetro'],mat:['Contactos y apagadores','Tapas','Lámparas','Inodoro','Faucets','Termostato'],safe:'Trabaja con el breaker apagado y comprueba con probador antes de tocar.',days:3,cost:3500,
+ q:{p:'¿Dónde pide el código contactos GFCI?',o:['Solo en la cocina','En baños, cocina (countertop), exteriores, garage, lavandería y cerca de cualquier lavabo','En ningún lado, es opcional'],c:1,why:'El GFCI corta la corriente en milisegundos si detecta fuga a tierra. Salva vidas donde hay agua.'},
+ n:()=>3,v:k=>['Eléctrico: contactos, tapas y lámparas','Plomería: inodoro, lavabos y llaves','HVAC: termostato y arranque'][k],
+ u(k){const g=grp(world),fx=mepFix(),r=rooms();
+  if(k===0){extFaces().forEach(f=>{const gp=grp(f.p);outletU(f.w).forEach(u=>bx(.075,.12,.006,M.porc,u,.345,-.016,gp));f.w.ops.filter(o=>o.type==='door').forEach(o=>bx(.075,.12,.006,M.porc,o.a-.2,1.145,-.016,gp));pop(gp)});
+   mepGrid().forEach(([x,z])=>{const l=new T.Mesh(new T.CylinderGeometry(.16,.12,.07,16),M.porc);l.position.set(x,Y0-.05,z);g.add(l)});pop(g)}
+  if(k===1){const[wx,wz]=fx.wc;bx(.4,.4,.5,M.porc,wx,FY+.01,wz+.12,g);bx(.45,.38,.2,M.porc,wx,FY+.4,wz-.12,g);
+   const[vx,vz]=r.van;bx(.36,.06,.4,M.porc,vx,FY+.84,vz,g);tube([vx-.22,FY+.84,vz],[vx-.22,FY+1.0,vz],.015,M.chrome,g);tube([vx-.22,FY+1.0,vz],[vx-.12,FY+1.0,vz],.012,M.chrome,g);
+   const sx=W/2-TH-.32,sz=fx.sink[1];bx(.45,.012,.7,M.chrome,sx,FY+.905,sz,g);tube([sx+.2,FY+.9,sz],[sx+.2,FY+1.2,sz],.016,M.chrome,g);tube([sx+.2,FY+1.2,sz],[sx+.05,FY+1.15,sz],.014,M.chrome,g);
+   bx(.6,.04,.04,M.chrome,fx.bath[0],FY+.95,-D/2+TH+.03,g);pop(g)}
+  if(k===2){const zA=-D/2+D*.45;bx(.09,.12,.02,M.porc,-W/2+1.2,FY+1.4,S.custom?-D/2+TH+.03:zA-TH/2-.025,g);pop(g);later(()=>toast('Equipo de HVAC encendido: el aire sale por todas las rejillas.','ok'),.5)}}},
+{id:'final',ph:8,t:'Inspección final y Certificate of Occupancy',d:'Con todo terminado, los inspectores revisan la casa completa. Si aprueba, el condado entrega el Certificate of Occupancy (CO) y la casa se puede habitar.',
+ how:['Finales de building, plomería, mecánica y eléctrico (muchos condados también energía y blower door).','Barandales, detectores de humo y CO, GFCI/AFCI, salida de emergencia en recámaras (egress).','Pendiente del terreno y drenaje alejando el agua de la casa.','Con todas las firmas el condado emite el CO.'],
+ tools:['Tarjeta de inspección'],mat:[],safe:'Retira escombro, clavos y material suelto antes de la visita.',days:2,cost:400,
+ n:()=>1,v:()=>'Pedir inspección final y el CO',u(){PILES.forEach(p=>gone(p));toast('¡Certificate of Occupancy aprobado! La casa está lista para habitarse.','ok')}}
+
 ];
 
 ALL.find(s=>s.id==='win').cost=0;
