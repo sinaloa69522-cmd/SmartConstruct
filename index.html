@@ -485,7 +485,7 @@ const ALL=[
    [[-W/2+.3,-D/2+1.2],[-W/2+.3,-D/2+1.4]].forEach(([x,z])=>tube([x,y,z],[x,y0+.5,z],.025,M.metal,g));pop(g)}
   if(k===2)toast('Inspector: plomería bajo la losa aprobada. Ya puedes colar.','ok')}},
 {id:'slab',ph:2,f:['slab'],t:'Losa de piso: grava, plástico y concreto',d:'Dentro del muro haces el piso: una cama de grava, una barrera de plástico contra la humedad y la losa de concreto.',
- how:['Antes de la losa van la plomería bajo el piso (underground plumbing) y su inspección (aquí no se simulan).','Extiende y compacta 4 in de grava.','Cubre con barrera de vapor de 6 mil, traslapada 6 in y con cinta en las uniones.','Cuela 4 in de concreto con malla o fibra, nivela con regla (screed) y da acabado con llana (power trowel).'],
+ how:['La plomería bajo el piso (underground plumbing) ya quedó instalada e inspeccionada en el paso anterior.','Extiende y compacta 4 in de grava.','Cubre con barrera de vapor de 6 mil, traslapada 6 in y con cinta en las uniones.','Cuela 4 in de concreto con malla o fibra, nivela con regla (screed) y da acabado con llana (power trowel).'],
  tools:['Rastrillo','Apisonador','Regla vibratoria','Llana mecánica'],mat:['Grava','Plástico 6 mil','Malla electrosoldada','Concreto'],safe:'Rodilleras y botas de hule para trabajar en concreto.',days:3,cost:4800,
  q:{p:'¿Cuánto esperas antes de cargar la losa con muros y material pesado?',o:['Unas horas, cuando ya no se ve mojado','Mínimo 7 días (alcanza unos 70% de su resistencia; 100% a los 28)','No hay que esperar'],c:1,why:'El concreto gana resistencia con el curado. Cargar antes puede agrietarlo.'},
  n:()=>3,v:k=>['Extender grava','Colocar barrera de vapor 6 mil','Colar la losa (slab)'][k],
@@ -512,7 +512,7 @@ const ALL=[
  q:{p:'¿Qué va en el suelo del crawl space?',o:['Nada, la tierra respira','Plástico de 6 mil cubriendo todo el suelo, traslapado 6 in','Solo un poco de grava'],c:1,why:'Sin barrera, la humedad sube y pudre los joists, y aparece moho. El IRC pide un vapor retarder en el suelo del crawl space.'},
  n:()=>1,v:()=>'Tender el plástico',u(){pop(bx(W-.4,.004,D-.4,M.poly,0,.006,0))}},
 {id:'bslab',ph:2,f:['base'],t:'Losa del basement',d:'Haces el piso del sótano: grava, barrera de vapor y concreto dentro de los muros.',
- how:['Antes van la plomería bajo el piso y el sump pit (aquí no se simulan).','Extiende y compacta 4 in de grava.','Tiende barrera de vapor de 6 mil traslapada 6 in.','Cuela 4 in de concreto y dale acabado con llana.'],
+ how:['La plomería bajo el piso ya quedó instalada e inspeccionada; el sump pit también va antes de colar.','Extiende y compacta 4 in de grava.','Tiende barrera de vapor de 6 mil traslapada 6 in.','Cuela 4 in de concreto y dale acabado con llana.'],
  tools:['Bomba o canaleta','Regla','Llana mecánica'],mat:['Grava','Plástico 6 mil','Concreto'],safe:'Bajar material al basement: usa la rampa o la bomba, nunca lo avientes.',days:2,cost:4200,
  n:()=>3,v:k=>['Extender grava','Colocar barrera de vapor 6 mil','Colar la losa del basement'][k],u(k){slabU(k,FT-.3)}},
 {id:'sill',ph:3,t:'Solera de desplante (sill plate)',d:'La primera madera de la casa: una tabla tratada que se atornilla a los pernos de anclaje sobre el muro.',
@@ -675,20 +675,30 @@ const ALL=[
  u(k){const g=grp(world),fx=mepFix(),fl=FY;
   if(k===0){if(S.fnd==='slab')[fx.bath,fx.sink].forEach(([x,z])=>tube([x,.58,z],[x,fl+.6,z],.035,M.pvc,g));else [fx.bath,fx.wc,fx.sink].forEach(([x,z],i)=>tube([x,S.fnd==='base'?ugY()+.58:fl-.25,z],[x,fl+.35,z],i===1?.05:.035,M.pvc,g));
    const sz=-D/2+TH+.07,ry=RY()-(D/2-TH-.07)*.5;path([[fx.vent,fl-.2,sz],[fx.vent,ry+.45,sz]],.045,M.pvc,g);bx(.3,.03,.3,M.dark,fx.vent,ry+.03,sz,g);
-   if(S.fnd!=='slab')path([[fx.sink[0],fl-.3,fx.sink[1]],[fx.sink[0],fl-.3,0],[fx.bath[0],fl-.35,0],[fx.bath[0],fl-.35,fx.bath[1]]],.04,M.pvc,g);drop(g,0,1)}
-  if(k===1){const wh=[-W/2+.45,-D/2+.55];const t2=new T.Mesh(new T.CylinderGeometry(.28,.28,1.5,16),M.appl);t2.position.set(wh[0],fl+.75,wh[1]);t2.castShadow=true;g.add(t2);
-   const yc=Y0-.12;[[M.pexr,0],[M.pexb,.06]].forEach(([m,o])=>{path([[wh[0],fl+1.5,wh[1]+o],[wh[0],yc-o,wh[1]+o],[fx.bath[0],yc-o,wh[1]+o],[fx.bath[0],yc-o,fx.bath[1]+o],[fx.bath[0],fl+.5,fx.bath[1]+o]],.013,m,g);
+   if(S.fnd!=='slab'){const hy=WT-.02,zc=-.55;path([[fx.sink[0],hy+.04,fx.sink[1]],[fx.sink[0],hy+.03,zc],[fx.bath[0],hy,zc],[fx.bath[0],hy,fx.bath[1]]],.04,M.pvc,g);path([[fx.wc[0],hy,fx.wc[1]],[fx.wc[0],hy,zc]],.05,M.pvc,g);
+   const oy=S.fnd==='crawl'?.25:hy-.1;path([[fx.bath[0]-.3,hy-.02,zc],[fx.bath[0]-.3,oy+.1,D/2-TH-.2],[fx.bath[0]-.3,oy,D/2+.3],[fx.bath[0]-.3,-.35,D/2+2.5]],.05,M.pvc,g)}drop(g,0,1)}
+  if(k===1){const wh=[-W/2+.45,-D/2+.55],wb=S.fnd==='base'?FT:fl;const t2=new T.Mesh(new T.CylinderGeometry(.28,.28,1.5,16),M.appl);t2.position.set(wh[0],wb+.75,wh[1]);t2.castShadow=true;g.add(t2);
+   const uf=S.fnd!=='slab',yc=uf?WT-.1:Y0-.12;[[M.pexr,0],[M.pexb,.06]].forEach(([m,o])=>{path([[wh[0],wb+1.5,wh[1]+o],[wh[0],yc-o,wh[1]+o],[fx.bath[0],yc-o,wh[1]+o],[fx.bath[0],yc-o,fx.bath[1]+o],[fx.bath[0],fl+.5,fx.bath[1]+o]],.013,m,g);
     path([[fx.bath[0],yc-o,wh[1]+o],[fx.sink[0]-o,yc-o,wh[1]+o],[fx.sink[0]-o,yc-o,fx.sink[1]],[fx.sink[0]-o,fl+.5,fx.sink[1]]],.013,m,g)});drop(g,0,1)}
   if(k===2){bx(1.52,.5,.76,M.appl,fx.bath[0],fl,-D/2+TH+.4,g);bx(.4,.04,.4,M.pvc,fx.wc[0],fl,fx.wc[1],g);pop(g)}}},
-{id:'hvac',ph:6,t:'HVAC: calefacción y aire acondicionado',d:'Instalas el furnace, la unidad condensadora afuera y los ductos que llevan el aire a cada cuarto.',
- how:['El tamaño del equipo sale de un cálculo Manual J, no a ojo.','Coloca el furnace o air handler en su closet con su plenum, y la condensadora afuera sobre una base nivelada.','Corre el ducto principal (trunk) de lámina por el ático y ramales de flex hasta cada registro.','Sella todas las uniones con mastic y deja un retorno de aire.'],
+{id:'hvac',ph:6,t:'HVAC: calefacción y aire acondicionado',d:'Instalas el furnace, la unidad condensadora afuera y los ductos. En slab los ductos van por el ático y los registros en el techo; en crawl space y basement van bajo el piso y los registros quedan en el piso.',
+ how:['El tamaño del equipo sale de un cálculo Manual J, no a ojo.','Coloca el furnace o air handler en su closet con su plenum, y la condensadora afuera sobre una base nivelada.','Slab: el equipo va en un closet y el trunk de lámina corre por el ático; los registros quedan en el techo. Crawl space: el furnace horizontal va en el crawl space sobre una base, el trunk cuelga bajo los joists y los registros se cortan en el subfloor, junto a los muros exteriores. Basement: el furnace va en el sótano y el trunk corre entre o bajo los joists del techo del sótano, con registros en el piso de arriba.','Sella todas las uniones con mastic y deja un retorno de aire.'],
  tools:['Tijeras para lámina','Engrapadora de ducto','Nivel','Taladro'],mat:['Furnace o air handler','Condensadora','Ducto de lámina y flex','Registros','Mastic'],safe:'Cuidado con las orillas de la lámina: cortan como navaja. Usa guantes.',days:3,cost:9500,
  q:{p:'¿Cómo escoges el tamaño del equipo de aire?',o:['Una tonelada por cada cuarto','Con un cálculo de carga Manual J de la casa','El más grande que quepa, para que enfríe rápido'],c:1,why:'Un equipo grande de más prende y apaga seguido, no quita la humedad y gasta más. El código pide dimensionarlo con Manual J.'},
  n:()=>3,v:k=>['Colocar furnace y condensadora','Correr el ducto principal','Conectar flex y registros'][k],
- u(k){const g=grp(world),fx=[-W/2+1.15,-D/2+.55],yt=Y0+.22,regs=mepGrid();
+ u(k){const g=grp(world),uf=S.fnd!=='slab';
+  if(!uf){const fx=[-W/2+1.15,-D/2+.55],yt=Y0+.22,regs=mepGrid();
   if(k===0){bx(.55,1.25,.7,M.appl,fx[0],FY,fx[1],g);bx(.5,yt-FY-1.25,.4,M.duct,fx[0],FY+1.25,fx[1],g);bx(.85,.15,.85,M.conc,-W/2-.9,0,-D/2+1.5,g);bx(.75,.75,.75,M.appl,-W/2-.9,.15,-D/2+1.5,g);path([[-W/2-.5,.6,-D/2+1.5],[-W/2+.05,.6,-D/2+1.5]],.012,M.metal,g);drop(g,0,1)}
   if(k===1){bx(W-2.2,.25,.4,M.duct,.3,yt,0,g);bx(.4,.25,Math.abs(fx[1]),M.duct,fx[0],yt,fx[1]/2,g);drop(g,0,1.2)}
-  if(k===2){regs.forEach(([x,z],i)=>{tube([x,yt+.12,0],[x+.3,Y0+.02,z],.08,M.flex,g);bx(.3,.02,.25,M.trim,x+.3,Y0-.02,z,g)});bx(.6,.02,.4,M.trim,fx[0]+.6,Y0-.02,fx[1]+.4,g);pop(g)}}},
+  if(k===2){regs.forEach(([x,z],i)=>{tube([x,yt+.12,0],[x+.3,Y0+.02,z],.08,M.flex,g);bx(.3,.02,.25,M.trim,x+.3,Y0-.02,z,g)});bx(.6,.02,.4,M.trim,fx[0]+.6,Y0-.02,fx[1]+.4,g);pop(g)}return}
+  const cr=S.fnd==='crawl',jb=WT+.04,ty=jb-.24,tz=.6,fx=[-W/2+1.4,-D/2+1.1],cx=-W/2-.9,cz=-D/2+1.5;
+  const regs=[];[-W/3,0,W/3].forEach(x=>[-1,1].forEach(sg=>regs.push([x+.3,sg*(D/2-TH-.35)])));
+  if(k===0){if(cr){bx(.9,.06,.7,M.conc,fx[0],.02,fx[1],g);bx(1.1,.45,.55,M.appl,fx[0],.08,fx[1],g);bx(.35,ty-.08-.2,.4,M.duct,fx[0]+.6,.33,fx[1],g)}
+   else{bx(.55,1.25,.7,M.appl,fx[0],FT,fx[1],g);bx(.5,ty-FT-1.25,.4,M.duct,fx[0],FT+1.25,fx[1],g)}
+   bx(.85,.15,.85,M.conc,cx,0,cz,g);bx(.75,.75,.75,M.appl,cx,.15,cz,g);path([[cx+.4,.4,cz],[-W/2-.05,.4,cz],[-W/2+.3,cr?.3:ty+.1,cz],[fx[0],cr?.3:ty+.1,fx[1]]],.012,M.metal,g);drop(g,0,1)}
+  if(k===1){bx(W-2.2,.2,.45,M.duct,.3,ty,tz,g);bx(.4,.2,Math.abs(tz-fx[1]),M.duct,fx[0]+(cr?.6:0),ty,(tz+fx[1])/2,g);drop(g,0,1.2)}
+  if(k===2){regs.forEach(([x,z])=>{tube([x-.3,ty+.1,tz],[x,FY-.12,z],.08,M.flex,g);bx(.14,.1,.32,M.duct,x,FY-.12,z,g);bx(.18,.012,.36,M.trim,x,FY,z,g)});
+   bx(.5,.012,.36,M.trim,fx[0]+.9,FY,fx[1]+.2,g);tube([fx[0]+.9,FY-.05,fx[1]+.2],[fx[0]-.2,cr?.4:ty,fx[1]],.12,M.flex,g);pop(g)}}},
 {id:'elec',ph:6,t:'Eléctrico rough-in',d:'El electricista pone el medidor y el panel, las cajas de contactos, apagadores y luces, y corre el cable Romex por los studs.',
  how:['Base del medidor afuera y panel de 200 A adentro, con su tierra física (ground rod).','Contactos a no más de 6 ft de cualquier punto de un muro (regla de 12 ft del NEC), a unas 16 in del piso.','Apagadores a 48 in junto a la puerta, del lado de la manija; cajas de luz en el techo de cada cuarto.','Barrena los studs al centro (mínimo 1 1/4 in de la orilla) y engrapa el Romex a menos de 12 in de cada caja.'],
  tools:['Taladro de ángulo con broca auger','Pelacables','Probador de voltaje','Engrapadora para cable'],mat:['Panel 200 A','Cajas eléctricas','Cable Romex 14/2 y 12/2','Grapas'],safe:'Nunca trabajes con el servicio energizado. El medidor lo conecta solo la compañía de luz.',days:3,cost:7800,
