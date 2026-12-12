@@ -385,6 +385,7 @@ function innerWalls(){if(S.custom)return S.custom.inner.map((w,i)=>({n:(i+1)+' d
  const ze0=zA+t/2,ze1=Math.min(D/2-t-1.2,ze0+2.4);if(ze1-ze0>1)ws.push({n:'cocina',L:ze1-ze0,ry:Math.PI/2,x:W/2-W*.3,z:(ze0+ze1)/2,ops:[]});
  return ws}
 let RIDGEP=[],SHG=null;
+function ugY(){return S.fnd==='base'?FT-.3:0}
 function mepFix(){return{bath:[0,-D/2+TH+.4],wc:[.95,-D/2+TH+.45],sink:[W/2-TH-.35,0],vent:.6}}
 function mepGrid(){const a=[];[-W/3,0,W/3].forEach(x=>[-D/4,D/4].forEach(z=>a.push([x,z])));return a}
 const EXP=.143,SHW=.914,SHL=.33,SHA=-Math.atan(.012/SHL),DUM2=new T.Object3D(),SCOL=new T.Color();
@@ -471,6 +472,18 @@ const ALL=[
  n:()=>2,v:k=>k?'Rellenar y compactar':'Aplicar impermeabilizante',
  u(k){if(!k){SIDES.forEach((sd,i)=>{const o=sd.nz?bx(W+.012,.03-FT,.006,M.tar,0,FT,sd.nz*(D/2+.003)):bx(.006,.03-FT,D,M.tar,sd.nx*(W/2+.003),FT,0);pop(o,i*.1)})}
   else{CELLS.filter(c=>trenchSide(c)).forEach((c,i)=>later(()=>{cell(c,true,'fill');lotUpd()},i*.004));PILES.forEach(p=>tween(.8,e=>p.scale.setScalar(Math.max(.2,1-e*.8))));BATTER.forEach(b=>gone(b))}}},
+{id:'ugplumb',ph:2,f:['slab','base'],t:'Plomería bajo la losa (underground)',d:'Antes de colar la losa, el plomero mete todo lo que va abajo del piso: el drenaje con su pendiente, los stub-ups donde irán el baño y la cocina, la línea de agua y los sleeves. Después de colar ya no se puede.',
+ how:['Marca en el suelo dónde va cada mueble según el plano (inodoro, regadera, fregadero).','Zanjea y tiende el drenaje de PVC de 3 a 4 in con pendiente de 1/4 in por pie hacia la salida al drenaje municipal o séptico.','Deja stub-ups con tapón que salgan del nivel del piso terminado en cada mueble, y la caja de la tina o regadera (tub box).','Mete la línea de agua y sleeves para tubos y conduit que crucen la losa o la cimentación. Prueba con agua y pide la inspección underground antes de colar.'],
+ tools:['Pala','Nivel','Sierra para PVC','Tapones de prueba'],mat:['PVC 3 y 4 in','Conexiones (wyes, codos de 1/8)','Línea de agua','Sleeves'],safe:'No dejes zanjas abiertas sin marcar dentro de la obra.',days:2,cost:3200,
+ q:{p:'En una casa de slab, ¿cuándo se instala el drenaje del piso?',o:['Después de colar, rompiendo el concreto','Antes de colar la losa, y se prueba e inspecciona antes del colado','Se cuelga del techo'],c:1,why:'En slab todo lo que va bajo el piso queda ahogado en concreto. Si falta algo o fuga, hay que romper la losa.'},
+ n:()=>3,v:k=>['Tender el drenaje y los stub-ups','Meter la línea de agua y los sleeves','Prueba de agua e inspección underground'][k],
+ u(k){const g=grp(world),y0=ugY(),fx=mepFix(),y=y0+.03;
+  if(k===0){path([[fx.bath[0],y,fx.bath[1]],[fx.wc[0],y,fx.bath[1]],[fx.wc[0],y,D/2-.3],[fx.wc[0],y-.25,D/2-.3],[fx.wc[0],y-.25,D/2+2.5]],.05,M.pvc,g);
+   path([[fx.sink[0],y,fx.sink[1]],[fx.wc[0],y,fx.sink[1]]],.035,M.pvc,g);
+   [fx.bath,fx.wc,fx.sink].forEach(([x,z],i)=>tube([x,y,z],[x,y0+.58,z],i===1?.05:.035,M.pvc,g));bx(.5,.25,.5,M.dark,fx.bath[0],y0,fx.bath[1],g);drop(g,0,1)}
+  if(k===1){const wh=[-W/2+.45,-D/2+.55];path([[-1,y-.3,D/2+2.5],[-1,y,D/2-.4],[-1,y,wh[1]],[wh[0],y,wh[1]],[wh[0],y0+.58,wh[1]]],.016,M.pexb,g);
+   [[-W/2+.3,-D/2+1.2],[-W/2+.3,-D/2+1.4]].forEach(([x,z])=>tube([x,y,z],[x,y0+.5,z],.025,M.metal,g));pop(g)}
+  if(k===2)toast('Inspector: plomería bajo la losa aprobada. Ya puedes colar.','ok')}},
 {id:'slab',ph:2,f:['slab'],t:'Losa de piso: grava, plástico y concreto',d:'Dentro del muro haces el piso: una cama de grava, una barrera de plástico contra la humedad y la losa de concreto.',
  how:['Antes de la losa van la plomería bajo el piso (underground plumbing) y su inspección (aquí no se simulan).','Extiende y compacta 4 in de grava.','Cubre con barrera de vapor de 6 mil, traslapada 6 in y con cinta en las uniones.','Cuela 4 in de concreto con malla o fibra, nivela con regla (screed) y da acabado con llana (power trowel).'],
  tools:['Rastrillo','Apisonador','Regla vibratoria','Llana mecánica'],mat:['Grava','Plástico 6 mil','Malla electrosoldada','Concreto'],safe:'Rodilleras y botas de hule para trabajar en concreto.',days:3,cost:4800,
@@ -654,13 +667,13 @@ const ALL=[
  tools:['Pistola de sellador','Espuma en aerosol'],mat:['Sellador exterior','Espuma de baja expansión'],safe:'Guantes: la espuma se pega a la piel.',days:.5,cost:200,
  n:()=>1,v:()=>'Sellar todos los marcos',
  u(){Object.values(WALLS).forEach(({w,p})=>w.ops.forEach((o,i)=>{const z=TH+.055,g=grp(p);bx(.014,o.top-o.bot,.01,M.caulk,o.a-.002,o.bot,z,g);bx(.014,o.top-o.bot,.01,M.caulk,o.b+.002,o.bot,z,g);bx(o.b-o.a+.02,.014,.01,M.caulk,o.u,o.top,z,g);pop(g,i*.08)}))}},
-{id:'plumb',ph:6,t:'Plomería rough-in',d:'El plomero instala dentro de los muros y el piso los drenajes con su ventilación (DWV), las líneas de agua PEX y el boiler (water heater), antes de tapar con drywall.',
- how:['Drenajes de PVC: 3 in para el inodoro y 2 in para regadera y fregadero, con pendiente de 1/4 in por pie hacia la salida.','Cada mueble lleva su trampa (P-trap) y ventilación; el vent stack sale por el techo con su bota (boot) de hule.','Agua con PEX: rojo caliente y azul fría, del water heater y la entrada principal a cada mueble.','Deja salidas (stub-outs) con tapón a la altura de cada mueble y coloca la tina o base de regadera.'],
+{id:'plumb',ph:6,t:'Plomería rough-in',d:'Con la casa ya techada, el plomero instala dentro de los muros y el piso los drenajes con su ventilación (DWV), las líneas de agua PEX y el boiler (water heater), antes de tapar con drywall.',
+ how:['Se hace con la casa ya techada (dry-in) y antes de aislamiento y drywall. En slab el drenaje ya quedó bajo la losa: aquí subes de los stub-ups por los muros. En crawl space el drenaje corre colgado bajo el piso, y en basement baja a los stub-ups de la losa del sótano.','Drenajes de PVC: 3 in para el inodoro y 2 in para regadera y fregadero, con pendiente de 1/4 in por pie hacia la salida.','Cada mueble lleva su trampa (P-trap) y ventilación; el vent stack sale por el techo con su bota (boot) de hule.','Agua con PEX: rojo caliente y azul fría, del water heater y la entrada principal a cada mueble.','Deja salidas (stub-outs) con tapón a la altura de cada mueble y coloca la tina o base de regadera.'],
  tools:['Sierra para PVC','Pegamento y primer','Herramienta de crimpar PEX','Taladro de ángulo'],mat:['Tubo PVC 2 y 3 in','PEX 1/2 y 3/4 in','Water heater','Tina o base de regadera'],safe:'El primer y el pegamento de PVC dan vapores: ventila y usa guantes.',days:3,cost:6500,
  q:{p:'¿Qué pendiente lleva un drenaje horizontal?',o:['Totalmente plano','1/4 in por cada pie hacia la salida','Lo más inclinado posible'],c:1,why:'Con 1/4 in por pie el agua arrastra los sólidos. Plano se tapa; muy inclinado, el agua se va y deja los sólidos atrás.'},
  n:()=>3,v:k=>['Instalar drenajes y vent stack (DWV)','Tender líneas PEX y water heater','Colocar tina y stub-outs'][k],
  u(k){const g=grp(world),fx=mepFix(),fl=FY;
-  if(k===0){[fx.bath,fx.wc,fx.sink].forEach(([x,z],i)=>tube([x,fl-.25,z],[x,fl+.35,z],i===1?.05:.035,M.pvc,g));
+  if(k===0){if(S.fnd==='slab')[fx.bath,fx.sink].forEach(([x,z])=>tube([x,.58,z],[x,fl+.6,z],.035,M.pvc,g));else [fx.bath,fx.wc,fx.sink].forEach(([x,z],i)=>tube([x,S.fnd==='base'?ugY()+.58:fl-.25,z],[x,fl+.35,z],i===1?.05:.035,M.pvc,g));
    const sz=-D/2+TH+.07,ry=RY()-(D/2-TH-.07)*.5;path([[fx.vent,fl-.2,sz],[fx.vent,ry+.45,sz]],.045,M.pvc,g);bx(.3,.03,.3,M.dark,fx.vent,ry+.03,sz,g);
    if(S.fnd!=='slab')path([[fx.sink[0],fl-.3,fx.sink[1]],[fx.sink[0],fl-.3,0],[fx.bath[0],fl-.35,0],[fx.bath[0],fl-.35,fx.bath[1]]],.04,M.pvc,g);drop(g,0,1)}
   if(k===1){const wh=[-W/2+.45,-D/2+.55];const t2=new T.Mesh(new T.CylinderGeometry(.28,.28,1.5,16),M.appl);t2.position.set(wh[0],fl+.75,wh[1]);t2.castShadow=true;g.add(t2);
