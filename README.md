@@ -14,7 +14,8 @@ En el paso de Planos toca **Subir mi plano**:
 2. **Escala**: toca dos puntos con una medida conocida y escribe cuántos pies mide.
 3. **Contorno**: toca dos esquinas opuestas de la casa (el lado de abajo es el frente).
 4. **Muros interiores**, **puertas** y **ventanas**: tócalos sobre el plano.
-5. **Usar este plano**: la obra se construye con esas medidas (de 16 a 80 ft de frente y de 16 a 60 ft de fondo, contorno rectangular).
+5. **Áreas**: elige el tipo (recámara, baño, cocina, sala, lavandería…), escribe el nombre como viene en el plano y toca dentro del cuarto. Las instalaciones se acomodan por cuarto: tina, inodoro y lavabo en cada baño, fregadero y gabinetes en la cocina, lámpara y rejilla en cada cuarto, loseta en baños y alfombra en recámaras.
+6. **Usar este plano**: la obra se construye con esas medidas (de 16 a 80 ft de frente y de 16 a 60 ft de fondo, contorno rectangular).
 
 ## Techo
 - **Trusses**: armaduras de fábrica.

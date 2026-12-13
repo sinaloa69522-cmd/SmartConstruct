@@ -387,9 +387,6 @@ function innerWalls(){if(S.custom)return S.custom.inner.map((w,i)=>({n:(i+1)+' d
  return ws}
 let RIDGEP=[],SHG=null;
 function ugY(){return S.fnd==='base'?FT-.3:0}
-function mepFix(){const zb=-D/2+TH,zc=-D/2+TH/2,vz=zb+1.45,cu=!!S.custom;return{bath:[0,zb+.4],wc:[.95,zb+.45],sink:[W/2-TH-.35,0],vent:.6,stackZ:zc,sw:[W/2-TH/2,0],tubv:[-.55,zc],
- van:cu?[-1.3,zb+.28]:[-W/6+TH/2+.3,vz],vanB:cu,lw:cu?[-1.3,zc]:[-W/6,vz]}}
-function mepGrid(){const a=[];[-W/3,0,W/3].forEach(x=>[-D/4,D/4].forEach(z=>a.push([x,z])));return a}
 const EXP=.143,SHW=.914,SHL=.33,SHA=-Math.atan(.012/SHL),DUM2=new T.Object3D(),SCOL=new T.Color();
 function nCourses(){return Math.ceil((Ls()-.02)/EXP)}
 function shg(){if(SHG)return SHG;const per=Math.ceil(RL()/SHW)+2,cnt=nCourses()*per,g=new T.BoxGeometry(1,.008,SHL);g.translate(0,.004,0);
@@ -410,9 +407,31 @@ function band(L,ops,p,z0,dz,m,y0,y1){const cut=new Set([-L/2,L/2]);ops.forEach(o
  const xs=[...cut].sort((a,b)=>a-b),out=[];for(let i=0;i<xs.length-1;i++){const a=xs[i],b=xs[i+1];if(b-a<.01)continue;const mid=(a+b)/2,o=ops.find(o=>mid>o.a&&mid<o.b);
   const add=(ya,yb)=>{if(yb-ya>.01)out.push(bx(b-a,yb-ya,dz,m,mid,ya,z0+dz/2,p))};if(o){if(o.bot>0)add(y0,Math.min(o.bot,y1));add(Math.max(o.top,y0),y1)}else add(y0,y1)}return out}
 function extFaces(){return Object.values(WALLS).map(({w,p})=>({w,p,L:w.side?w.L:w.L-2*TH}))}
-function rooms(){const t=TH,zA=-D/2+D*.45,xB=-W/6,xC=W/6,fx=mepFix();
- if(S.custom)return{bath:[fx.bath[0]-1,fx.bath[0]+1,-D/2+t,-D/2+t+1.8],beds:[],van:fx.van,zk:[-.9,1.6]};
- return{bath:[xB+t/2,xC-t/2,-D/2+t,zA-t/2],beds:[[-W/2+t,xB-t/2,-D/2+t,zA-t/2],[xC+t/2,W/2-t,-D/2+t,zA-t/2]],van:fx.van,zk:[zA+t/2+.05,Math.min(D/2-t-.1,zA+2.6)]}}
+const RT={rec:'Recámara',bano:'Baño',cocina:'Cocina',sala:'Sala',comedor:'Comedor',lav:'Lavandería',closet:'Closet',pasillo:'Pasillo',garage:'Garage',otro:'Otro'};
+function EXT(){return[-W/2+TH,W/2-TH,-D/2+TH,D/2-TH]}
+function wallSegs(){return innerWalls().map(w=>w.ry?{v:1,x:w.x,a:w.z-w.L/2,b:w.z+w.L/2}:{v:0,z:w.z,a:w.x-w.L/2,b:w.x+w.L/2})}
+function roomRect(x,z){const h=TH/2;let[x0,x1,z0,z1]=EXT();
+ wallSegs().forEach(q=>{if(q.v){if(z>=q.a-.05&&z<=q.b+.05){if(q.x>x&&q.x-h<x1)x1=q.x-h;if(q.x<x&&q.x+h>x0)x0=q.x+h}}else if(x>=q.a-.05&&x<=q.b+.05){if(q.z>z&&q.z-h<z1)z1=q.z-h;if(q.z<z&&q.z+h>z0)z0=q.z+h}});return[x0,x1,z0,z1]}
+let RCACHE=null;
+function roomList(){const key=JSON.stringify([W,D,S.size,S.custom&&S.custom.rooms,S.custom&&S.custom.inner]);if(RCACHE&&RCACHE.k===key)return RCACHE.v;let L;
+ if(S.custom)L=(S.custom.rooms||[]).map(r=>({type:r.type,name:r.name,x:r.x,z:r.z}));
+ else{const zA=-D/2+D*.45,xB=-W/6,xC=W/6,kx=W/2-W*.3,ze0=zA+TH/2,ze1=Math.min(D/2-TH-1.2,ze0+2.4),zb=(zA-D/2)/2,zf=(zA+D/2)/2;
+  L=[{type:'rec',name:'Recámara 1',x:(-W/2+xB)/2,z:zb},{type:'bano',name:'Baño',x:0,z:zb},{type:'rec',name:'Recámara 2',x:(xC+W/2)/2,z:zb},{type:'sala',name:'Sala',x:(-W/2+kx)/2,z:zf},{type:'cocina',name:'Cocina',x:(kx+W/2)/2,z:(ze0+ze1)/2}]}
+ L.forEach(r=>r.r=roomRect(r.x,r.z));RCACHE={k:key,v:L};return L}
+function bathFix(R){const[x0,x1,z0,z1]=R,w=x1-x0,tl=Math.max(1,Math.min(1.52,w-.9)),wcx=Math.min(x0+tl+.45,x1-.4),vz=Math.max(z0+.9,Math.min(z1-.5,z0+1.25));
+ return{tub:[x0+tl/2,z0+.38,tl],drain:[x0+.3,z0+.38],wc:[wcx,z0+.45],van:[x1-.28,vz],vd:[-1,0],lw:[x1+TH/2,vz],tubv:[x0+.25,z0-TH/2],st:[wcx-.38,z0-TH/2],z0}}
+function kitFix(R){const[x0,x1,z0,z1]=R,E=EXT(),c=[],n=(a,b)=>Math.abs(a-b)<.02;
+ if(n(x1,E[1]))c.push({ax:'x',pos:x1,dir:-1,a0:z0,a1:z1,wk:'r'});if(n(z0,E[2]))c.push({ax:'z',pos:z0,dir:1,a0:x0,a1:x1,wk:'b'});if(n(x0,E[0]))c.push({ax:'x',pos:x0,dir:1,a0:z0,a1:z1,wk:'l'});if(n(z1,E[3]))c.push({ax:'z',pos:z1,dir:-1,a0:x0,a1:x1,wk:'f'});
+ const k=c[0]||{ax:'x',pos:x1,dir:-1,a0:z0,a1:z1,wk:null};k.P=(al,off)=>k.ax==='x'?[k.pos+k.dir*off,al]:[al,k.pos+k.dir*off];k.m=(k.a0+k.a1)/2;k.sink=k.P(k.m,.32);k.sw=k.P(k.m,-TH/2);k.sd=k.ax==='x'?[k.dir,0]:[0,k.dir];return k}
+function mepFix(){const rl=roomList(),bs=rl.filter(r=>r.type==='bano'),kr=rl.find(r=>r.type==='cocina'),E=EXT(),lr=rl.find(r=>r.type==='lav');
+ const baths=(bs.length?bs.map(r=>r.r):[[-1.2,Math.min(1.6,E[1]),E[2],Math.min(E[2]+2.2,E[3])]]).map(bathFix),kit=kitFix(kr?kr.r:[E[1]-2.4,E[1],-1.2,1.2]);
+ return{baths,kit,sw:kit.sw,sink:kit.sink,wh:lr?[lr.r[0]+.35,lr.r[2]+.35]:[-W/2+.45,-D/2+.55]}}
+function mepGrid(){const rl=roomList();if(rl.length)return rl.map(r=>[(r.r[0]+r.r[1])/2,(r.r[2]+r.r[3])/2]);const a=[];[-W/3,0,W/3].forEach(x=>[-D/4,D/4].forEach(z=>a.push([x,z])));return a}
+function regPts(){const rl=roomList(),E=EXT(),n=(a,b)=>Math.abs(a-b)<.02;if(!rl.length){const a=[];[-W/3,0,W/3].forEach(x=>[-1,1].forEach(sg=>a.push([x+.3,sg*(D/2-TH-.35)])));return a}
+ return rl.filter(r=>r.type!=='garage'&&r.type!=='closet').map(({r:[x0,x1,z0,z1]})=>{const cx=(x0+x1)/2,cz=(z0+z1)/2;if(n(z1,E[3]))return[cx+.3,z1-.35];if(n(z0,E[2]))return[cx+.3,z0+.35];if(n(x1,E[1]))return[x1-.35,cz+.3];if(n(x0,E[0]))return[x0+.35,cz+.3];return[cx+.3,cz]})}
+function innerOutlets(w){const a=[];for(let u=-w.L/2+.6;u<w.L/2-.45;u+=3){if(w.ops.some(o=>u>o.a-.35&&u<o.b+.35))continue;a.push(u)}return a}
+function roomLabels(){const g=grp(world);roomList().forEach(r=>{const[x0,x1,z0,z1]=r.r,w=Math.min(2.2,(x1-x0)*.85),h=w*.28;const tx=canvasTex(512,140,(c,W2,H2)=>{c.clearRect(0,0,W2,H2);c.fillStyle='rgba(255,255,255,.85)';c.font='bold 64px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(r.name.toUpperCase(),W2/2,H2/2,W2-20)});
+ const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,FY+.004,(z0+z1)/2);g.add(m)});pop(g)}
 function outletU(w){const a=[];for(let u=-w.L/2+.9;u<w.L/2-.5;u+=3){if(w.ops.some(o=>u>o.a-.2&&u<o.b+.2))continue;a.push(u)}return a}
 function floorRect(r,m,y,h,g){const st=S.fnd==='base'?stairBox():null,hole=st?[st.x0,st.x1,st.zh+.08,D/2+.1]:null;rsub(r,hole).forEach(q=>bx(q[1]-q[0],h,q[3]-q[2],m,(q[0]+q[1])/2,y,(q[2]+q[3])/2,g))}
 function doorAt(k){const d=allOps('door').find(x=>x.w.k===k);return d?d.o.u:0}
@@ -500,11 +519,12 @@ const ALL=[
  tools:['Pala','Nivel','Sierra para PVC','Tapones de prueba'],mat:['PVC 3 y 4 in','Conexiones (wyes, codos de 1/8)','Línea de agua','Sleeves'],safe:'No dejes zanjas abiertas sin marcar dentro de la obra.',days:2,cost:3200,
  q:{p:'En una casa de slab, ¿cuándo se instala el drenaje del piso?',o:['Después de colar, rompiendo el concreto','Antes de colar la losa, y se prueba e inspecciona antes del colado','Se cuelga del techo'],c:1,why:'En slab todo lo que va bajo el piso queda ahogado en concreto. Si falta algo o fuga, hay que romper la losa.'},
  n:()=>3,v:k=>['Tender el drenaje y los stub-ups','Meter la línea de agua y los sleeves','Prueba de agua e inspección underground'][k],
- u(k){const g=grp(world),y0=ugY(),fx=mepFix(),y=y0+.03;
-  if(k===0){path([[fx.bath[0],y,fx.bath[1]],[fx.wc[0],y,fx.bath[1]],[fx.wc[0],y,D/2-.3],[fx.wc[0],y-.25,D/2-.3],[fx.wc[0],y-.25,D/2+2.5]],.05,M.pvc,g);
-   path([[fx.sw[0],y,fx.sw[1]],[fx.wc[0],y,fx.sw[1]]],.035,M.pvc,g);path([[fx.lw[0],y,fx.lw[1]],[fx.lw[0],y,fx.bath[1]],[fx.bath[0],y,fx.bath[1]]],.035,M.pvc,g);path([[fx.vent,y,fx.stackZ],[fx.vent,y,fx.bath[1]]],.05,M.pvc,g);
-   [fx.bath,fx.wc,fx.sw,fx.lw,[fx.vent,fx.stackZ]].forEach(([x,z],i)=>tube([x,y,z],[x,y0+.58,z],i===1||i===4?.05:.035,M.pvc,g));bx(.5,.25,.5,M.dark,fx.bath[0],y0,fx.bath[1],g);drop(g,0,1)}
-  if(k===1){const wh=[-W/2+.45,-D/2+.55];path([[-1,y-.3,D/2+2.5],[-1,y,D/2-.4],[-1,y,wh[1]],[wh[0],y,wh[1]],[wh[0],y0+.58,wh[1]]],.016,M.pexb,g);
+ u(k){const g=grp(world),y0=ugY(),fx=mepFix(),y=y0+.03,zH=D/2-.3,xs=[];
+  if(k===0){fx.baths.forEach(b=>{const[tx,tz]=b.drain,[wx,wz]=b.wc;path([[tx,y,tz],[wx,y,tz]],.05,M.pvc,g);tube([wx,y,wz],[wx,y,tz],.05,M.pvc,g);path([[b.lw[0],y,b.lw[1]],[b.lw[0],y,tz],[wx,y,tz]],.035,M.pvc,g);path([[b.st[0],y,b.st[1]],[b.st[0],y,tz]],.05,M.pvc,g);path([[wx,y,tz],[wx,y,zH]],.05,M.pvc,g);xs.push(wx);
+    [b.drain,b.wc,b.lw,b.st].forEach(([x,z],i)=>tube([x,y,z],[x,y0+.58,z],i%2?.05:.035,M.pvc,g));bx(.5,.25,.5,M.dark,tx,y0,tz,g)});
+   const sw=fx.sw;path([[sw[0],y,sw[1]],[sw[0],y,zH]],.035,M.pvc,g);tube([sw[0],y,sw[1]],[sw[0],y0+.58,sw[1]],.035,M.pvc,g);xs.push(sw[0]);
+   tube([Math.min(...xs)-.05,y,zH],[Math.max(...xs)+.05,y,zH],.05,M.pvc,g);const ox=fx.baths[0].wc[0];path([[ox,y,zH],[ox,y-.25,zH],[ox,y-.25,D/2+2.5]],.05,M.pvc,g);drop(g,0,1)}
+  if(k===1){const wh=fx.wh;path([[-1,y-.3,D/2+2.5],[-1,y,D/2-.4],[-1,y,wh[1]],[wh[0],y,wh[1]],[wh[0],y0+.58,wh[1]]],.016,M.pexb,g);
    [[-W/2+.3,-D/2+1.2],[-W/2+.3,-D/2+1.4]].forEach(([x,z])=>tube([x,y,z],[x,y0+.5,z],.025,M.metal,g));pop(g)}
   if(k===2)toast('Inspector: plomería bajo la losa aprobada. Ya puedes colar.','ok')}},
 {id:'slab',ph:2,f:['slab'],t:'Losa de piso: grava, plástico y concreto',d:'Dentro del muro haces el piso: una cama de grava, una barrera de plástico contra la humedad y la losa de concreto.',
@@ -580,7 +600,7 @@ const ALL=[
  tools:['Pistola de clavos','Martillo','Sierra circular','Escuadra','Nivel de 4 ft'],mat:['2x4 studs de 92 5/8 in','2x10 para headers','Clavos 16d'],safe:'Levanta muros con suficiente gente y nunca te pongas del lado hacia donde podría caer. Lentes con la pistola de clavos.',days:4,cost:6500,
  q:{p:'¿A qué separación van los studs?',o:['16 in o.c. (on center)','32 in o.c., para ahorrar madera','Donde caigan, sin medir'],c:0,why:'Las hojas de OSB y de drywall miden 4 × 8 ft: 48 in son justo 3 espacios de 16 in, así las orillas siempre caen sobre un stud.'},
  n:()=>4,v:k=>'Levantar el muro '+wallList()[k].n,
- u(k){const w=wallList()[k],o=grp(world,w.x,FY,w.z);o.rotation.y=w.ry;const p=grp(o);frameWall(w,p);WALLS[w.k]={w,o,p};tween(1.5,e=>p.rotation.x=-Math.PI/2*(1-e))}},
+ u(k){if(k===3)later(roomLabels,1.6);const w=wallList()[k],o=grp(world,w.x,FY,w.z);o.rotation.y=w.ry;const p=grp(o);frameWall(w,p);WALLS[w.k]={w,o,p};tween(1.5,e=>p.rotation.x=-Math.PI/2*(1-e))}},
 {id:'brace',ph:3,t:'Plomear, alinear y apuntalar',d:'Antes de seguir, cada muro debe quedar perfectamente vertical y recto. Lo sujetas con puntales temporales.',
  how:['Revisa plomo (plumb) en cada esquina con nivel de 4 ft o plomada.','Tensa un hilo en la parte superior para ver que el muro esté recto.','Clava puntales diagonales de 2x4 del muro a bloques en el piso.','No quites los puntales hasta que estén las armaduras y el forro.'],
  tools:['Nivel','Plomada','Hilo'],mat:['2x4 para puntales'],safe:'No te recargues en un muro sin apuntalar.',days:1,cost:400,
@@ -712,20 +732,21 @@ const ALL=[
  q:{p:'¿Qué pendiente lleva un drenaje horizontal?',o:['Totalmente plano','1/4 in por cada pie hacia la salida','Lo más inclinado posible'],c:1,why:'Con 1/4 in por pie el agua arrastra los sólidos. Plano se tapa; muy inclinado, el agua se va y deja los sólidos atrás.'},
  n:()=>3,v:k=>['Instalar drenajes y vent stack (DWV)','Tender líneas PEX y water heater','Colocar tina y stub-outs'][k],
  u(k){const g=grp(world),fx=mepFix(),fl=FY;
-  if(k===0){const sl=S.fnd==='slab',cr=S.fnd==='crawl',b0=sl?.58:cr?WT-.02:ugY()+.58,st=[fx.vent,fx.stackZ],ya=Y0+.12;
-   [[fx.bath,.035],[fx.wc,.05]].forEach(([[x,z],r])=>tube([x,b0,z],[x,fl+.02,z],r,M.pvc,g));
-   [[fx.sw,[-1,0]],[fx.lw,fx.vanB?[0,1]:[1,0]]].forEach(([[x,z],[dx,dz]])=>{tube([x,b0,z],[x,fl+.45,z],.035,M.pvc,g);tube([x,fl+.45,z],[x+dx*(TH/2+.08),fl+.45,z+dz*(TH/2+.08)],.025,M.pvc,g);tube([x,fl+.45,z],[x,ya-.13,z],.02,M.pvc,g)});
-   const yv=Y0-.3,ha=Y0+.5,zh=-Math.min(.9,D/2-1.2);tube([fx.tubv[0],sl?fl+.02:b0,fx.tubv[1]],[fx.tubv[0],yv,fx.tubv[1]],.02,M.pvc,g);tube([fx.tubv[0]-.02,yv,st[1]],[st[0],yv,st[1]],.02,M.pvc,g);
-   [fx.sw,fx.lw].forEach(([x,z])=>path([[x,ya-.13,z],[x,ha,z],[x,ha,zh],[st[0],ha,zh]],.02,M.pvc,g));tube([st[0],ha,zh],[st[0],Y0-.05,st[1]],.02,M.pvc,g);
-   const ry=RY()-(D/2-TH/2)*.5;tube([st[0],b0,st[1]],[st[0],ry+.45,st[1]],.045,M.pvc,g);const bt=new T.Mesh(new T.BoxGeometry(.34,.012,.42),M.dark);bt.position.set(st[0],ry+.042,st[1]);bt.rotation.x=-Math.atan(.5);bt.castShadow=true;roofG.add(bt);pop(bt,.5);
-   const cl=new T.Mesh(new T.CylinderGeometry(.055,.075,.12,14),M.dark);cl.position.set(st[0],ry+.1,st[1]);roofG.add(cl);pop(cl,.5);
-   if(cr){const hy=WT-.02,zc=-.55,pts=[fx.bath,fx.wc,fx.sw,fx.lw,fx.tubv,st];pts.forEach(([x,z])=>tube([x,hy,z],[x,hy,zc],.04,M.pvc,g));
-    const xs=pts.map(q=>q[0]);tube([Math.min(...xs)-.04,hy,zc],[Math.max(...xs)+.04,hy,zc],.05,M.pvc,g);
-    path([[fx.wc[0],hy,zc],[fx.wc[0],.35,D/2-TH-.2],[fx.wc[0],.25,D/2+.3],[fx.wc[0],-.35,D/2+2.5]],.05,M.pvc,g)}drop(g,0,1)}
-  if(k===1){const wh=[-W/2+.45,-D/2+.55],wb=S.fnd==='base'?FT:fl;const t2=new T.Mesh(new T.CylinderGeometry(.28,.28,1.5,16),M.appl);t2.position.set(wh[0],wb+.75,wh[1]);t2.castShadow=true;g.add(t2);
-   const uf=S.fnd!=='slab',yc=uf?WT-.1:Y0+.06,tg=[[...fx.tubv,.9],[...fx.sw,.5],[...fx.lw,.5]];[[M.pexr,-.02],[M.pexb,.02]].forEach(([m,o])=>{tube([wh[0]+o,wb+1.5,wh[1]],[wh[0]+o,yc,wh[1]],.013,m,g);
+  if(k===0){const sl=S.fnd==='slab',cr=S.fnd==='crawl',b0=sl?.58:cr?WT-.02:ugY()+.58,ya=Y0+.12,yv=Y0-.3,ha=Y0+.5,pts=[];
+   const riser=([x,z],[dx,dz])=>{tube([x,b0,z],[x,fl+.45,z],.035,M.pvc,g);tube([x,fl+.45,z],[x+dx*(TH/2+.08),fl+.45,z+dz*(TH/2+.08)],.025,M.pvc,g);tube([x,fl+.45,z],[x,ya-.13,z],.02,M.pvc,g)};
+   const toStack=([x,z],st)=>{const zh=(st[1]<0?-1:1)*Math.min(.9,Math.abs(st[1]));path([[x,ya-.13,z],[x,ha,z],[x,ha,zh],[st[0],ha,zh]],.02,M.pvc,g);tube([st[0],ha,zh],[st[0],Y0-.05,st[1]],.02,M.pvc,g)};
+   fx.baths.forEach(b=>{[[b.drain,.035],[b.wc,.05]].forEach(([[x,z],r])=>tube([x,b0,z],[x,fl+.02,z],r,M.pvc,g));riser(b.lw,b.vd);toStack(b.lw,b.st);
+    tube([b.tubv[0],sl?fl+.02:b0,b.tubv[1]],[b.tubv[0],yv,b.tubv[1]],.02,M.pvc,g);tube([b.tubv[0],yv,b.st[1]],[b.st[0],yv,b.st[1]],.02,M.pvc,g);
+    const st=b.st,ry=RY()-Math.abs(st[1])*.5;tube([st[0],b0,st[1]],[st[0],ry+.45,st[1]],.045,M.pvc,g);
+    const bt=new T.Mesh(new T.BoxGeometry(.34,.012,.42),M.dark);bt.position.set(st[0],ry+.042,st[1]);bt.rotation.x=(st[1]<0?-1:1)*Math.atan(.5);bt.castShadow=true;roofG.add(bt);pop(bt,.5);
+    const cl=new T.Mesh(new T.CylinderGeometry(.055,.075,.12,14),M.dark);cl.position.set(st[0],ry+.1,st[1]);roofG.add(cl);pop(cl,.5);pts.push(b.drain,b.wc,b.lw,b.tubv,b.st)});
+   riser(fx.sw,fx.kit.sd);toStack(fx.sw,fx.baths[0].st);pts.push(fx.sw);
+   if(cr){const hy=WT-.02,zc=-.55;pts.forEach(([x,z])=>tube([x,hy,z],[x,hy,zc],.04,M.pvc,g));const xs=pts.map(q=>q[0]);tube([Math.min(...xs)-.04,hy,zc],[Math.max(...xs)+.04,hy,zc],.05,M.pvc,g);
+    const ox=fx.baths[0].wc[0];path([[ox,hy,zc],[ox,.35,D/2-TH-.2],[ox,.25,D/2+.3],[ox,-.35,D/2+2.5]],.05,M.pvc,g)}drop(g,0,1)}
+  if(k===1){const wh=fx.wh,wb=S.fnd==='base'?FT:fl;const t2=new T.Mesh(new T.CylinderGeometry(.28,.28,1.5,16),M.appl);t2.position.set(wh[0],wb+.75,wh[1]);t2.castShadow=true;g.add(t2);
+   const uf=S.fnd!=='slab',yc=uf?WT-.1:Y0+.06,tg=[];fx.baths.forEach(b=>tg.push([...b.tubv,.9],[...b.lw,.5]));tg.push([...fx.sw,.5]);[[M.pexr,-.02],[M.pexb,.02]].forEach(([m,o])=>{tube([wh[0]+o,wb+1.5,wh[1]],[wh[0]+o,yc,wh[1]],.013,m,g);
     tg.forEach(([x,z,h])=>path([[wh[0]+o,yc,wh[1]],[x+o,yc,wh[1]],[x+o,yc,z],[x+o,fl+h,z]],.013,m,g))});drop(g,0,1)}
-  if(k===2){bx(1.52,.5,.76,M.appl,fx.bath[0],fl,-D/2+TH+.4,g);bx(.4,.04,.4,M.pvc,fx.wc[0],fl,fx.wc[1],g);pop(g)}}},
+  if(k===2){fx.baths.forEach(b=>{bx(b.tub[2],.5,.76,M.appl,b.tub[0],fl,b.tub[1],g);bx(.4,.04,.4,M.pvc,b.wc[0],fl,b.wc[1],g)});pop(g)}}},
 {id:'hvac',ph:6,t:'HVAC: calefacción y aire acondicionado',d:'Instalas el furnace, la unidad condensadora afuera y los ductos. En slab los ductos van por el ático y los registros en el techo; en crawl space y basement van bajo el piso y los registros quedan en el piso.',
  how:['El tamaño del equipo sale de un cálculo Manual J, no a ojo.','Coloca el furnace o air handler en su closet con su plenum, y la condensadora afuera sobre una base nivelada.','Slab: el equipo va en un closet y el trunk de lámina corre por el ático; los registros quedan en el techo. Crawl space: el furnace horizontal va en el crawl space sobre una base, el trunk cuelga bajo los joists y los registros se cortan en el subfloor, junto a los muros exteriores. Basement: el furnace va en el sótano y el trunk corre entre o bajo los joists del techo del sótano, con registros en el piso de arriba.','Sella todas las uniones con mastic y deja un retorno de aire.'],
  tools:['Tijeras para lámina','Engrapadora de ducto','Nivel','Taladro'],mat:['Furnace o air handler','Condensadora','Ducto de lámina y flex','Registros','Mastic'],safe:'Cuidado con las orillas de la lámina: cortan como navaja. Usa guantes.',days:3,cost:9500,
@@ -737,7 +758,7 @@ const ALL=[
   if(k===1){bx(W-2.2,.25,.4,M.duct,.3,yt,0,g);bx(.4,.25,Math.abs(fx[1]),M.duct,fx[0],yt,fx[1]/2,g);drop(g,0,1.2)}
   if(k===2){regs.forEach(([x,z],i)=>{tube([x,yt+.12,0],[x+.3,Y0+.02,z],.08,M.flex,g);bx(.3,.02,.25,M.trim,x+.3,Y0-.02,z,g)});bx(.6,.02,.4,M.trim,fx[0]+.6,Y0-.02,fx[1]+.4,g);pop(g)}return}
   const cr=S.fnd==='crawl',jb=WT+.04,ty=jb-.24,tz=.6,fx=[-W/2+1.4,-D/2+1.1],cx=-W/2-.9,cz=-D/2+1.5;
-  const regs=[];[-W/3,0,W/3].forEach(x=>[-1,1].forEach(sg=>regs.push([x+.3,sg*(D/2-TH-.35)])));
+  const regs=regPts();
   if(k===0){if(cr){bx(.9,.06,.7,M.conc,fx[0],.02,fx[1],g);bx(1.1,.45,.55,M.appl,fx[0],.08,fx[1],g);bx(.35,ty-.08-.2,.4,M.duct,fx[0]+.6,.33,fx[1],g)}
    else{bx(.55,1.25,.7,M.appl,fx[0],FT,fx[1],g);bx(.5,ty-FT-1.25,.4,M.duct,fx[0],FT+1.25,fx[1],g)}
    bx(.85,.15,.85,M.conc,cx,0,cz,g);bx(.75,.75,.75,M.appl,cx,.15,cz,g);path([[cx+.4,.4,cz],[-W/2-.05,.4,cz],[-W/2+.3,cr?.3:ty+.1,cz],[fx[0],cr?.3:ty+.1,fx[1]]],.012,M.metal,g);drop(g,0,1)}
@@ -752,11 +773,15 @@ const ALL=[
  u(k){const g=grp(world),wl=WALLS.l;
   if(k===0&&wl){const free=u=>!wl.w.ops.some(o=>u>o.a-.4&&u<o.b+.4);let u=-wl.w.L/2+.8;while(!free(u)&&u<wl.w.L/2-.8)u+=.2;const p=grp(wl.p);bx(.36,.76,.1,M.panel,u,1.05,-.03,p);bx(.3,.45,.16,M.panel,u,1.2,TH+.12,p);tube([u,1.65,TH+.12],[u,2.4,TH+.12],.025,M.metal,p);drop(p,0,1)}
   if(k===1){Object.values(WALLS).forEach(({w,p})=>{const gp=grp(p);for(let u=-w.L/2+.9;u<w.L/2-.5;u+=3){if(w.ops.some(o=>u>o.a-.2&&u<o.b+.2))continue;bx(.06,.09,.07,M.ebox,u,.36,.035,gp)}w.ops.filter(o=>o.type==='door').forEach(o=>bx(.06,.11,.07,M.ebox,o.a-.2,1.15,.035,gp));pop(gp)});
+   INNER.forEach(x=>{if(!x)return;const gp=grp(x.p);innerOutlets(x.w).forEach(u=>{bx(.06,.09,.07,M.ebox,u,.36,.035,gp);bx(.06,.09,.07,M.ebox,u+.15,.36,TH-.035,gp)});x.w.ops.forEach(o=>bx(.06,.11,.07,M.ebox,o.a-.2,1.15,.035,gp));pop(gp)});
    mepGrid().forEach(([x,z])=>{const c=new T.Mesh(new T.CylinderGeometry(.06,.06,.06,12),M.ebox);c.position.set(x,Y0-.03,z);g.add(c)});pop(g)}
   if(k===2){Object.values(WALLS).forEach(({w,p})=>{let x0=-w.L/2+.1;const gp=grp(p);w.ops.filter(o=>o.type==='door').map(o=>[o.a-.1,o.b+.1]).sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{if(a>x0)bx(a-x0,.012,.012,M.romex,(x0+a)/2,.62,.045,gp);x0=b});if(w.L/2-.1>x0)bx(w.L/2-.1-x0,.012,.012,M.romex,(x0+w.L/2-.1)/2,.62,.045,gp);
    const tail=(u,y)=>{bx(.008,.008,.1,M.romex,u-.012,y,.1,gp);bx(.008,.008,.1,M.romex,u+.012,y,.1,gp)};
    for(let u=-w.L/2+.9;u<w.L/2-.5;u+=3){if(w.ops.some(o=>u>o.a-.2&&u<o.b+.2))continue;bx(.012,.17,.012,M.romex,u,.45,.045,gp);tail(u,.42)}
    w.ops.filter(o=>o.type==='door').forEach(o=>{const u=o.a-.2;bx(.012,H-.08-1.26,.012,M.romex,u,1.26,.045,gp);tail(u,1.22)});if(w===(WALLS.l&&WALLS.l.w)){const free=u=>!w.ops.some(o=>u>o.a-.4&&u<o.b+.4);let u=-w.L/2+.8;while(!free(u)&&u<w.L/2-.8)u+=.2;[-.08,0,.08].forEach(d=>bx(.012,H-.08-1.81,.012,M.romex,u+d,1.81,.045,gp));bx(.012,1.05-.62,.012,M.romex,u,.62,.045,gp)}pop(gp)});
+   INNER.forEach(x=>{if(!x)return;const w=x.w,gp=grp(x.p);let x0=-w.L/2+.05;w.ops.map(o=>[o.a-.05,o.b+.05]).sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{if(a>x0)bx(a-x0,.012,.012,M.romex,(x0+a)/2,.62,.045,gp);x0=b});if(w.L/2-.05>x0)bx(w.L/2-.05-x0,.012,.012,M.romex,(x0+w.L/2-.05)/2,.62,.045,gp);
+    innerOutlets(w).forEach(u=>{bx(.012,.17,.012,M.romex,u,.45,.045,gp);bx(.012,.17,.012,M.romex,u+.15,.45,.045,gp);bx(.008,.008,.1,M.romex,u,.42,-.03,gp);bx(.008,.008,.1,M.romex,u+.15,.42,TH+.03,gp)});
+    w.ops.forEach(o=>{bx(.012,H-.08-1.26,.012,M.romex,o.a-.2,1.26,.045,gp);bx(.008,.008,.1,M.romex,o.a-.2,1.22,-.03,gp)});pop(gp)});
    mepGrid().forEach(([x,z])=>tube([x,Y0+.02,z],[-W/2+.3,Y0+.02,-D/2+1],.008,M.romex,g));pop(g)}}},
 {id:'mepinsp',ph:6,t:'Inspección de rough-in MEP',d:'Antes de aislar y tapar con drywall, los inspectores de plomería, mecánica y electricidad revisan todo lo que quedó dentro de los muros.',
  how:['Plomería: el DWV se llena de agua hasta arriba (o prueba de aire) y el PEX se presuriza, sin bajar en 15 minutos.','Mecánica: revisan equipo, ductos sellados y ventilación de la secadora y el baño.','Eléctrico: revisan cajas, grapas, calibres de cable y el panel.','Con las tres firmas puedes aislar y poner drywall.'],
@@ -827,32 +852,35 @@ const ALL=[
  how:['El subfloor o la losa debe estar limpio, seco y plano (máximo 3/16 in en 10 ft).','LVP flotante: deja 1/4 in de junta de dilatación en todo el perímetro, que tapa el zoclo, y cuatropea las uniones al menos 6 in.','Loseta en el baño sobre backer board o membrana, con thinset y llana dentada; después boquilla (grout).','Alfombra con su bajo-alfombra (pad) estirada sobre tack strip.'],
  tools:['Cortador de LVP o sierra','Bloque y mazo de golpeo','Llana dentada','Cortadora de loseta','Estirador de alfombra'],mat:['LVP','Loseta','Thinset y grout','Alfombra y pad'],safe:'Rodilleras: pasas horas hincado.',days:4,cost:6500,
  q:{p:'¿Por qué el piso flotante (LVP) lleva una junta de 1/4 in en la orilla?',o:['Para ahorrar material','Porque el piso se expande y contrae con la temperatura; sin junta se levanta','Para que entre el aire'],c:1,why:'Sin esa junta el piso se abomba. El zoclo la tapa.'},
- n:()=>S.custom?2:3,v:k=>['Instalar LVP en sala, cocina y pasillo','Loseta en el baño','Alfombra en recámaras'][k],
- u(k){const g=grp(world),r=rooms();
-  if(k===0)floorRect([-W/2+TH,W/2-TH,-D/2+TH,D/2-TH],texMat(TX.plank,'#fff',(W-2*TH)/1.6,(D-2*TH)/1.6),FY,.008,g);
-  if(k===1)floorRect(r.bath,texMat(TX.tile,'#fff',(r.bath[1]-r.bath[0])/.6,(r.bath[3]-r.bath[2])/.6),FY,.012,g);
-  if(k===2)r.beds.forEach(b=>floorRect(b,M.carpet,FY,.014,g));pop(g)}},
+ n:()=>3,v:k=>['Instalar LVP en toda la casa','Loseta en baños y lavandería','Alfombra en recámaras y closets'][k],
+ u(k){const g=grp(world),rl=roomList(),E=EXT();
+  if(k===0)floorRect(E,texMat(TX.plank,'#fff',(E[1]-E[0])/1.6,(E[3]-E[2])/1.6),FY,.008,g);
+  if(k===1){const t=rl.filter(r=>r.type==='bano'||r.type==='lav');t.forEach(({r})=>floorRect(r,texMat(TX.tile,'#fff',(r[1]-r[0])/.6,(r[3]-r[2])/.6),FY,.012,g));if(!t.length)toast('El plano no tiene baño ni lavandería marcados: no lleva loseta.')}
+  if(k===2){const t=rl.filter(r=>r.type==='rec'||r.type==='closet');t.forEach(({r})=>floorRect(r,M.carpet,FY,.014,g));if(!t.length)toast('El plano no tiene recámaras marcadas: no lleva alfombra.')}pop(g)}},
 {id:'cab',ph:8,t:'Gabinetes y countertops',d:'Instalas los gabinetes de cocina (bajos y altos), la cubierta (countertop) y el mueble del baño (vanity).',
  how:['Marca una línea a nivel desde el punto más alto del piso: todos los gabinetes bajos van a esa línea (34 1/2 in + cubierta = 36 in).','Primero los altos, a 54 in del piso, atornillados a los studs; luego los bajos, nivelados con calzas.','La cubierta se mide ya con los bajos instalados (templating) y se corta el hueco del fregadero.','El vanity del baño va a 32 a 36 in de alto con su lavabo.'],
  tools:['Nivel láser','Calzas','Taladro','Clamps','Detector de studs'],mat:['Gabinetes','Countertop (cuarzo o granito)','Vanity','Tornillos de gabinete'],safe:'Los gabinetes altos se sostienen con un soporte (ledger) mientras atornillas, nunca con la cabeza.',days:3,cost:9000,
  n:()=>3,v:k=>['Gabinetes altos de la cocina','Gabinetes bajos y countertop','Vanity del baño'][k],
- u(k){const g=grp(world),r=rooms(),x1=W/2-TH-.013,[z0,z1]=r.zk,wr=WALLS.r?WALLS.r.w:{ops:[]};
-  if(k===0){const win=wr.ops.map(o=>[-o.b-.05,-o.a+.05]);let zs=z0;const seg=[];for(let z=z0;z<z1;z+=.05){const hit=win.some(([a,b])=>z>a&&z<b);if(hit){if(z-zs>.3)seg.push([zs,z]);zs=z+.05}}if(z1-zs>.3)seg.push([zs,z1]);
-   seg.forEach(([a,b])=>{for(let z=a;z<b-.1;z+=.6){const e=Math.min(b,z+.6);bx(.33,.76,e-z-.006,M.cabw,x1-.165,FY+1.37,(z+e)/2,g)}});drop(g,0,.6)}
-  if(k===1){for(let z=z0;z<z1-.1;z+=.6){const e=Math.min(z1,z+.6);bx(.6,.87,e-z-.006,M.cabw,x1-.3,FY+.01,(z+e)/2,g);bx(.012,.1,.02,M.chrome,x1-.61,FY+.7,(z+e)/2,g)}bx(.64,.03,z1-z0,M.ctop,x1-.32,FY+.88,(z0+z1)/2,g);drop(g,0,.6)}
-  if(k===2){const[vx,vz]=r.van,bb=mepFix().vanB,a=bb?.9:.55,c=bb?.55:.9;bx(a,.8,c,M.cabw,vx,FY+.01,vz,g);bx(a+.02,.03,c+.02,M.ctop,vx,FY+.81,vz,g);drop(g,0,.6)}}},
+ u(k){const g=grp(world),fx=mepFix(),K=fx.kit,a0=K.a0+.05,a1=K.a1-.05,wr=K.wk&&WALLS[K.wk]?WALLS[K.wk].w:{ops:[]};
+  const toA=u=>({f:u,b:-u,r:-u,l:u})[K.wk],iv=t=>wr.ops.filter(o=>t.includes(o.type)).map(o=>{const q=[toA(o.a),toA(o.b)].sort((x,y)=>x-y);return[q[0]-.05,q[1]+.05]});
+  const segs=bad=>{let zs=a0;const sg=[];for(let z=a0;z<a1;z+=.05){if(bad.some(([a,b])=>z>a&&z<b)){if(z-zs>.3)sg.push([zs,z]);zs=z+.05}}if(a1-zs>.3)sg.push([zs,a1]);return sg};
+  const bxA=(l0,l1,off,dep,h,y,m)=>{const[cx,cz]=K.P((l0+l1)/2,off+dep/2),L=l1-l0;return K.ax==='x'?bx(dep,h,L,m,cx,y,cz,g):bx(L,h,dep,m,cx,y,cz,g)};
+  if(k===0){segs(iv(['win','door'])).forEach(([a,b])=>{for(let z=a;z<b-.1;z+=.6){const e=Math.min(b,z+.6);bxA(z+.003,e-.003,.013,.33,.76,FY+1.37,M.cabw)}});drop(g,0,.6)}
+  if(k===1){segs(iv(['door'])).forEach(([a,b])=>{for(let z=a;z<b-.1;z+=.6){const e=Math.min(b,z+.6);bxA(z+.003,e-.003,.013,.6,.87,FY+.01,M.cabw);bxA((z+e)/2-.01,(z+e)/2+.01,.613,.012,.1,FY+.7,M.chrome)}bxA(a,b,.013,.64,.03,FY+.88,M.ctop)});drop(g,0,.6)}
+  if(k===2){fx.baths.forEach(b=>{const[vx,vz]=b.van,ax=b.vd[0]!==0;bx(ax?.55:.9,.8,ax?.9:.55,M.cabw,vx,FY+.01,vz,g);bx(ax?.57:.92,.03,ax?.92:.57,M.ctop,vx,FY+.81,vz,g)});drop(g,0,.6)}}},
 {id:'trimout',ph:8,t:'Trim-out MEP (acabados de instalaciones)',d:'Plomero, electricista y técnico de HVAC regresan a instalar lo que se ve: contactos y tapas, lámparas, inodoro, llaves, rejillas y termostato.',
  how:['Eléctrico: contactos, apagadores y tapas; GFCI en baño, cocina y exteriores; AFCI en recámaras y sala; lámparas y detectores de humo.','Plomería: inodoro con su sello de cera, lavabos, tarjas, llaves (faucets) y la conexión del water heater.','HVAC: rejillas (registers), termostato, y arranque del equipo.','Energiza el panel y prueba cada circuito.'],
  tools:['Probador de GFCI','Desarmadores','Llave para lavabo','Multímetro'],mat:['Contactos y apagadores','Tapas','Lámparas','Inodoro','Faucets','Termostato'],safe:'Trabaja con el breaker apagado y comprueba con probador antes de tocar.',days:3,cost:3500,
  q:{p:'¿Dónde pide el código contactos GFCI?',o:['Solo en la cocina','En baños, cocina (countertop), exteriores, garage, lavandería y cerca de cualquier lavabo','En ningún lado, es opcional'],c:1,why:'El GFCI corta la corriente en milisegundos si detecta fuga a tierra. Salva vidas donde hay agua.'},
  n:()=>3,v:k=>['Eléctrico: contactos, tapas y lámparas','Plomería: inodoro, lavabos y llaves','HVAC: termostato y arranque'][k],
- u(k){const g=grp(world),fx=mepFix(),r=rooms();
+ u(k){const g=grp(world),fx=mepFix();
   if(k===0){extFaces().forEach(f=>{const gp=grp(f.p);outletU(f.w).forEach(u=>bx(.075,.12,.006,M.porc,u,.345,-.016,gp));f.w.ops.filter(o=>o.type==='door').forEach(o=>bx(.075,.12,.006,M.porc,o.a-.2,1.145,-.016,gp));pop(gp)});
+   INNER.forEach(x=>{if(!x)return;const gp=grp(x.p);innerOutlets(x.w).forEach(u=>{bx(.075,.12,.006,M.porc,u,.345,-.016,gp);bx(.075,.12,.006,M.porc,u+.15,.345,TH+.016,gp)});x.w.ops.forEach(o=>bx(.075,.12,.006,M.porc,o.a-.2,1.145,-.016,gp));pop(gp)});
    mepGrid().forEach(([x,z])=>{const l=new T.Mesh(new T.CylinderGeometry(.16,.12,.07,16),M.porc);l.position.set(x,Y0-.05,z);g.add(l)});pop(g)}
-  if(k===1){const[wx,wz]=fx.wc;bx(.4,.4,.5,M.porc,wx,FY+.01,wz+.12,g);bx(.45,.38,.2,M.porc,wx,FY+.4,wz-.12,g);
-   const[vx,vz]=r.van,dx=fx.vanB?0:1,dz=fx.vanB?1:0;bx(.36,.06,.4,M.porc,vx,FY+.84,vz,g);tube([vx-dx*.22,FY+.84,vz-dz*.2],[vx-dx*.22,FY+1.0,vz-dz*.2],.015,M.chrome,g);tube([vx-dx*.22,FY+1.0,vz-dz*.2],[vx-dx*.12,FY+1.0,vz-dz*.1],.012,M.chrome,g);
-   const sx=W/2-TH-.32,sz=fx.sink[1];bx(.45,.012,.7,M.chrome,sx,FY+.905,sz,g);tube([sx+.2,FY+.9,sz],[sx+.2,FY+1.2,sz],.016,M.chrome,g);tube([sx+.2,FY+1.2,sz],[sx+.05,FY+1.15,sz],.014,M.chrome,g);
-   bx(.6,.04,.04,M.chrome,fx.bath[0],FY+.95,-D/2+TH+.03,g);pop(g)}
+  if(k===1){fx.baths.forEach(b=>{const[wx,wz]=b.wc;bx(.4,.4,.5,M.porc,wx,FY+.01,wz+.12,g);bx(.45,.38,.2,M.porc,wx,FY+.4,wz-.12,g);
+    const[vx,vz]=b.van,[dx,dz]=b.vd;bx(.36,.06,.4,M.porc,vx,FY+.84,vz,g);tube([vx-dx*.22,FY+.84,vz-dz*.22],[vx-dx*.22,FY+1.0,vz-dz*.22],.015,M.chrome,g);tube([vx-dx*.22,FY+1.0,vz-dz*.22],[vx-dx*.12,FY+1.0,vz-dz*.12],.012,M.chrome,g);
+    bx(.6,.04,.04,M.chrome,b.tub[0],FY+.95,b.z0+.03,g)});
+   const K=fx.kit,[sx,sz]=K.sink,f1=K.P(K.m,.1),f2=K.P(K.m,.25);K.ax==='x'?bx(.45,.012,.7,M.chrome,sx,FY+.905,sz,g):bx(.7,.012,.45,M.chrome,sx,FY+.905,sz,g);tube([f1[0],FY+.9,f1[1]],[f1[0],FY+1.2,f1[1]],.016,M.chrome,g);tube([f1[0],FY+1.2,f1[1]],[f2[0],FY+1.15,f2[1]],.014,M.chrome,g);pop(g)}
   if(k===2){const zA=-D/2+D*.45;bx(.09,.12,.02,M.porc,-W/2+1.2,FY+1.4,S.custom?-D/2+TH+.03:zA-TH/2-.025,g);pop(g);later(()=>toast('Equipo de HVAC encendido: el aire sale por todas las rejillas.','ok'),.5)}}},
 {id:'porch',ph:9,t:'Porch y steps del frente',d:'Cuelas el porch de concreto frente a la puerta principal y sus escalones (steps) hasta el terreno.',
  how:['Cimbra el porch y los steps; amárralos a la cimentación con dowels para que no se separen.','Escalones según el IRC: peralte (riser) máximo 7 3/4 in y huella (tread) mínima 10 in, todos iguales (máximo 3/8 in de diferencia).','El descanso frente a la puerta debe medir al menos 36 in de fondo y quedar máximo 7 3/4 in abajo del umbral.','Si el porch pasa de 30 in sobre el terreno lleva barandal (guard) de 36 in; con 4 o más escalones va pasamanos (handrail).'],
@@ -1013,13 +1041,15 @@ ib.addEventListener('click',async()=>{
 /* ---------- editor de plano ---------- */
 const IMGKEY='smartconstruct-plan-img',FTM=.3048;
 let E=null;const ed=$('#ed'),ecv=$('#ecv'),eg=ecv.getContext('2d');
-const TOOLS=[['scale','1. Escala'],['rect','2. Contorno'],['wall','3. Muro interior'],['door','Puerta'],['win','Ventana'],['del','Borrar'],['pan','Mover']];
+const TOOLS=[['scale','1. Escala'],['rect','2. Contorno'],['wall','3. Muro interior'],['door','Puerta'],['win','Ventana'],['room','Áreas'],['del','Borrar'],['pan','Mover']];
 const HELP={scale:'Toca dos puntos del plano que tengan una medida conocida (por ejemplo, una cota de 32 ft) y escribe esa medida.',rect:'Toca una esquina de la casa y luego la esquina opuesta. El lado de abajo del plano es el frente (la calle).',
- wall:'Toca el inicio y el final de cada muro interior. Se acomodan rectos (horizontal o vertical).',door:'Toca sobre un muro (exterior o interior) donde va la puerta.',win:'Toca sobre un muro exterior donde va la ventana.',del:'Toca un muro interior, una puerta o una ventana para borrarlo.',pan:'Arrastra para mover el plano. Usa + y − para acercar.'};
-function blankDraft(){return{img:false,iw:1000,ih:800,scale:.1,sp:null,rect:null,inner:[],ops:[],dw:3,ww:4}}
+ wall:'Toca el inicio y el final de cada muro interior. Se acomodan rectos (horizontal o vertical).',door:'Toca sobre un muro (exterior o interior) donde va la puerta.',win:'Toca sobre un muro exterior donde va la ventana.',room:'Elige el tipo de área, escribe el nombre como viene en el plano y toca dentro de ese cuarto. Así la cocina, los baños y las recámaras llevan sus instalaciones donde van.',del:'Toca un muro interior, una puerta, una ventana o el nombre de un área para borrarlo.',pan:'Arrastra para mover el plano. Usa + y − para acercar.'};
+function blankDraft(){return{img:false,iw:1000,ih:800,scale:.1,sp:null,rect:null,inner:[],ops:[],rooms:[],rt:'rec',dw:3,ww:4}}
+function rSug(t){const n=E.d.rooms.filter(r=>r.type===t).length;return t==='rec'?'Recámara '+(n+1):(n?RT[t]+' '+(n+1):RT[t])}
 function openEditor(){E={d:S.draft?JSON.parse(JSON.stringify(S.draft)):blankDraft(),img:null,tool:'scale',pts:[],undo:[],v:{s:1,ox:0,oy:0},mouse:null};
  if(E.d.img){try{const u=localStorage.getItem(IMGKEY);if(u){const im=new Image();im.onload=()=>{if(E){E.img=im;fit();draw()}};im.src=u}else E.d.img=false}catch(e){E.d.img=false}}
  if(!E.d.img){E.d.iw=1000;E.d.ih=800}
+ E.d.rooms=E.d.rooms||[];E.d.rt=E.d.rt||'rec';if(E.d.rn==null)E.d.rn=rSug(E.d.rt);
  E.tool=E.d.sp||!E.d.img?(E.d.rect?'wall':'rect'):'scale';
  ed.hidden=false;edUI();fit();draw();requestAnimationFrame(()=>{if(E){fit();draw()}})}
 function edUI(){const d=E.d;
@@ -1028,9 +1058,10 @@ function edUI(){const d=E.d;
  let x='';
  if(E.tool==='scale'&&E.pts.length===2)x=`<label>Medida real <input id="eft" type="number" min="1" step="0.5" inputmode="decimal" value="${d.spft||''}" placeholder="ft"> ft</label><button id="eap" class="pri">Aplicar escala</button>`;
  if(E.tool==='door')x=`<label>Ancho <input id="edw" type="number" min="2" max="8" step="0.5" value="${d.dw}"> ft</label>`;
+ if(E.tool==='room')x=`<label>Área <select id="ert">${Object.entries(RT).map(([k,n])=>`<option value="${k}"${d.rt===k?' selected':''}>${n}</option>`).join('')}</select></label><label>Nombre <input id="ern" maxlength="24" value="${esc(d.rn||'')}" placeholder="Como dice el plano"></label>`;
  if(E.tool==='win')x=`<label>Ancho <input id="eww" type="number" min="1" max="10" step="0.5" value="${d.ww}"> ft</label>`;
  $('#ehelp').innerHTML=`<b>${esc(HELP[E.tool])}</b> ${x}`;
- $('#estat').textContent=`${d.img?'Plano cargado':'Sin plano: dibuja sobre la cuadrícula (cada cuadro = 1 ft)'} · Escala ${d.sp||!d.img?'lista':'pendiente'} · Casa ${dims} · ${d.inner.length} muros interiores · ${d.ops.filter(o=>o.type==='door').length} puertas · ${d.ops.filter(o=>o.type==='win').length} ventanas`;
+ $('#estat').textContent=`${d.img?'Plano cargado':'Sin plano: dibuja sobre la cuadrícula (cada cuadro = 1 ft)'} · Escala ${d.sp||!d.img?'lista':'pendiente'} · Casa ${dims} · ${d.inner.length} muros interiores · ${d.ops.filter(o=>o.type==='door').length} puertas · ${d.ops.filter(o=>o.type==='win').length} ventanas · ${d.rooms.length} áreas`;
  const f=$('#eft');if(f)f.focus()}
 function fit(){const r=ecv.getBoundingClientRect(),dp=devicePixelRatio||1;ecv.width=r.width*dp;ecv.height=r.height*dp;const s=Math.min(r.width/E.d.iw,r.height/E.d.ih)*.95;E.v={s,ox:(r.width-E.d.iw*s)/2,oy:(r.height-E.d.ih*s)/2}}
 const toS=(x,y)=>[x*E.v.s+E.v.ox,y*E.v.s+E.v.oy],toI=(x,y)=>[(x-E.v.ox)/E.v.s,(y-E.v.oy)/E.v.s];
@@ -1049,7 +1080,9 @@ function edClick(sx,sy){const p=toI(sx,sy),d=E.d,t=E.tool;
   if(Math.hypot(q[0]-E.pts[0][0],q[1]-E.pts[0][1])*d.scale<2){E.pts=[];toast('Ese muro es muy corto.','bad');return draw()}push();d.inner.push([...E.pts[0],...q]);E.pts=[];edUI();return draw()}
  if(t==='door'||t==='win'){if(!d.rect)return toast('Primero marca el contorno de la casa.','bad');const n=nearWall(p,t==='win');if(!n)return toast('Toca justo encima de un muro.','bad');
   push();d.ops.push({type:t,x:n.q[0],y:n.q[1],ext:n.ext||null,inner:n.inner==null?null:n.inner,w:t==='door'?d.dw:d.ww});edUI();return draw()}
- if(t==='del'){const th=16/E.v.s;let oi=d.ops.findIndex(o=>Math.hypot(o.x-p[0],o.y-p[1])<th);if(oi>=0){push();d.ops.splice(oi,1);edUI();return draw()}
+ if(t==='room'){if(!d.rect)return toast('Primero marca el contorno de la casa.','bad');const x0=Math.min(d.rect[0],d.rect[2]),x1=Math.max(d.rect[0],d.rect[2]),y0=Math.min(d.rect[1],d.rect[3]),y1=Math.max(d.rect[1],d.rect[3]);if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1)return toast('Toca dentro de la casa.','bad');
+  push();const nm=((($('#ern')||{}).value||d.rn||'')+'').trim()||rSug(d.rt);d.rooms.push({x:p[0],y:p[1],type:d.rt,name:nm.slice(0,24)});d.rn=rSug(d.rt);edUI();return draw()}
+ if(t==='del'){const th=16/E.v.s;{const ri=d.rooms.findIndex(r=>Math.hypot(r.x-p[0],r.y-p[1])<34/E.v.s);if(ri>=0){push();d.rooms.splice(ri,1);edUI();return draw()}}let oi=d.ops.findIndex(o=>Math.hypot(o.x-p[0],o.y-p[1])<th);if(oi>=0){push();d.ops.splice(oi,1);edUI();return draw()}
   const n=nearWall(p,false);if(n&&n.inner!=null){push();d.ops=d.ops.filter(o=>o.inner!==n.inner).map(o=>o.inner!=null&&o.inner>n.inner?Object.assign(o,{inner:o.inner-1}):o);d.inner.splice(n.inner,1);edUI();return draw()}}}
 function draw(){if(!E)return;const dp=devicePixelRatio||1,r=ecv.getBoundingClientRect(),d=E.d;eg.setTransform(dp,0,0,dp,0,0);eg.fillStyle='#e9e6dc';eg.fillRect(0,0,r.width,r.height);
  eg.save();eg.translate(E.v.ox,E.v.oy);eg.scale(E.v.s,E.v.s);
@@ -1061,6 +1094,8 @@ function draw(){if(!E)return;const dp=devicePixelRatio||1,r=ecv.getBoundingClien
  d.inner.forEach(w=>L([w[0],w[1]],[w[2],w[3]],'#2f6bb0',4));
  d.ops.forEach(o=>{const len=o.w/d.scale,e=o.ext?edges().find(x=>x.k===o.ext):null,w=o.inner!=null?d.inner[o.inner]:null;let hz=true;if(e)hz=e.a[1]===e.b[1];else if(w)hz=w[1]===w[3];
   const a=hz?[o.x-len/2,o.y]:[o.x,o.y-len/2],b=hz?[o.x+len/2,o.y]:[o.x,o.y+len/2];L(a,b,o.type==='door'?'#7a2e22':'#3aa0e0',9)});
+ const RC={rec:'#6b4fa0',bano:'#1f7fbf',cocina:'#c0562b',sala:'#2e8b57',comedor:'#8a6d1f',lav:'#1f9a9a',closet:'#777',pasillo:'#777',garage:'#555',otro:'#555'};
+ d.rooms.forEach(r=>{const fs=13/E.v.s;eg.font=`bold ${fs}px sans-serif`;eg.textAlign='center';eg.textBaseline='middle';const tw=eg.measureText(r.name).width+10/E.v.s;eg.fillStyle='rgba(255,255,255,.92)';eg.fillRect(r.x-tw/2,r.y-fs*.8,tw,fs*1.6);eg.strokeStyle=RC[r.type]||'#555';eg.lineWidth=2/E.v.s;eg.strokeRect(r.x-tw/2,r.y-fs*.8,tw,fs*1.6);eg.fillStyle=RC[r.type]||'#333';eg.fillText(r.name,r.x,r.y);eg.textBaseline='alphabetic'});
  if(E.tool==='scale'){const P=E.pts.length?E.pts:(d.sp?[[d.sp[0],d.sp[1]],[d.sp[2],d.sp[3]]]:[]);P.forEach(p=>{eg.fillStyle='#ff3fa4';eg.beginPath();eg.arc(p[0],p[1],6/E.v.s,0,7);eg.fill()});if(P.length===2)L(P[0],P[1],'#ff3fa4',3)}
  if(E.pts.length&&E.mouse&&(E.tool==='rect'||E.tool==='wall')){const m=toI(...E.mouse),a=E.pts[0];
   if(E.tool==='rect'){eg.strokeStyle='#d48a00';eg.lineWidth=3/E.v.s;eg.strokeRect(a[0],a[1],m[0]-a[0],m[1]-a[1]);eg.fillStyle='#1b1d20';eg.font=`bold ${14/E.v.s}px sans-serif`;eg.fillText(Math.round(Math.abs(m[0]-a[0])*d.scale)+' × '+Math.round(Math.abs(m[1]-a[1])*d.scale)+' ft',m[0],m[1]-10/E.v.s)}
@@ -1077,7 +1112,7 @@ async function loadFile(f){try{let url;
  const mx=2000,k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  const small=c.toDataURL('image/jpeg',.82),im2=new Image();await new Promise(ok=>{im2.onload=ok;im2.src=small});
  try{localStorage.setItem(IMGKEY,small)}catch(e){toast('El plano es muy grande para guardarlo en el navegador; funciona, pero tendrás que subirlo otra vez si cierras.','bad')}
- push();E.img=im2;Object.assign(E.d,{img:true,iw:c.width,ih:c.height,scale:.1,sp:null,rect:null,inner:[],ops:[]});E.pts=[];E.tool='scale';fit();edUI();draw();toast('Plano cargado. Ahora marca la escala.','ok')}
+ push();E.img=im2;Object.assign(E.d,{img:true,iw:c.width,ih:c.height,scale:.1,sp:null,rect:null,inner:[],ops:[],rooms:[]});E.pts=[];E.tool='scale';fit();edUI();draw();toast('Plano cargado. Ahora marca la escala.','ok')}
  catch(e){toast('No pude leer ese archivo. Prueba con una foto o imagen (JPG o PNG) del plano.','bad')}}
 function applyScale(){const v=parseFloat($('#eft').value);if(!(v>0)||E.pts.length<2)return toast('Escribe la medida en pies.','bad');const[a,b]=E.pts,px=Math.hypot(b[0]-a[0],b[1]-a[1]);if(px<5)return toast('Los puntos están muy juntos.','bad');
  push();E.d.scale=v/px;E.d.sp=[...a,...b];E.d.spft=v;E.pts=[];E.tool=E.d.rect?'wall':'rect';edUI();draw();toast('Escala lista: '+v+' ft.','ok')}
@@ -1094,12 +1129,15 @@ function finishPlan(){const d=E.d;if(!d.rect)return toast('Falta marcar el conto
   if(o.ext){const u={f:X,r:-Z,b:-X,l:Z}[o.ext],L=o.ext==='f'||o.ext==='b'?Wm:Dm-2*t,mine=ops.filter(q=>q.wk===o.ext);if(fits(mine,u,w,L))ops.push({wk:o.ext,u,w,type:o.type==='win'?'win':'door'});else bad++}
   else{const iw=inner.find(q=>q.src===o.inner);if(!iw){bad++;return}const u=iw.ry?-(Z-iw.z):X-iw.x;if(fits(iw.ops,u,w,iw.L))iw.ops.push({u,w});else bad++}});
  if(!ops.some(o=>o.type==='door'))return toast('Pon al menos una puerta en un muro exterior.','bad');
- S.draft=d;S.custom={W:Wm,D:Dm,ft:[Math.round(wf*10)/10,Math.round(df*10)/10],ops,inner:inner.map(({src,...r})=>r)};
+ const rooms=(d.rooms||[]).filter(r=>r.x>=x0&&r.x<=x1&&r.y>=y0&&r.y<=y1).map(r=>{const[X,Z]=toW(r.x,r.y);return{type:r.type,name:r.name,x:X,z:Z}});
+ S.draft=d;S.custom={W:Wm,D:Dm,ft:[Math.round(wf*10)/10,Math.round(df*10)/10],ops,inner:inner.map(({src,...r})=>r),rooms};RCACHE=null;
  setDims();buildSite();camPhase(0);save();ed.hidden=true;E=null;render();
- toast(bad?`Plano listo. ${bad} puerta(s) o ventana(s) no cabían y se quitaron.`:'Plano listo. Ya puedes aprobarlo y empezar la obra.',bad?'bad':'ok')}
+ const miss=['bano','cocina'].filter(t=>!rooms.some(r=>r.type===t)).map(t=>RT[t].toLowerCase());
+ toast((bad?`Plano listo. ${bad} puerta(s) o ventana(s) no cabían y se quitaron.`:'Plano listo. Ya puedes aprobarlo y empezar la obra.')+(miss.length?` Tip: marca con «Áreas» ${miss.join(' y ')} para que las instalaciones queden como el plano.`:''),bad||miss.length?'bad':'ok')}
 $('#etools').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;E.tool=b.dataset.t;E.pts=[];edUI();draw()});
 $('#ehelp').addEventListener('click',e=>{if(e.target.id==='eap')applyScale()});
-$('#ehelp').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(e.target.id==='edw'&&v>0)E.d.dw=v;if(e.target.id==='eww'&&v>0)E.d.ww=v});
+$('#ehelp').addEventListener('change',e=>{if(e.target.id==='ert'){E.d.rt=e.target.value;E.d.rn=rSug(E.d.rt);edUI()}});
+$('#ehelp').addEventListener('input',e=>{if(e.target.id==='ern')E.d.rn=e.target.value;const v=parseFloat(e.target.value);if(e.target.id==='edw'&&v>0)E.d.dw=v;if(e.target.id==='eww'&&v>0)E.d.ww=v});
 $('#ehelp').addEventListener('keydown',e=>{if(e.target.id==='eft'&&e.key==='Enter')applyScale()});
 $('#efile').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadFile(f);e.target.value=''});
 $('#eundo').addEventListener('click',()=>{if(!E.undo.length)return;E.d=JSON.parse(E.undo.pop());E.pts=[];if(!E.d.img){E.img=null}fit();edUI();draw()});
