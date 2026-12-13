@@ -15,6 +15,7 @@ En el paso de Planos toca **Subir mi plano**:
 3. **Contorno**: toca dos esquinas opuestas de la casa (el lado de abajo es el frente).
 4. **Muros interiores**, **puertas** y **ventanas**: tócalos sobre el plano.
 5. **Áreas**: elige el tipo (recámara, baño, cocina, sala, lavandería…) o un equipo (escalera del basement, panel eléctrico, water heater, furnace/A.C.), escribe el nombre como viene en el plano y toca dentro del cuarto. Las instalaciones se acomodan por cuarto: tina, inodoro y lavabo en cada baño, fregadero y gabinetes en la cocina, lámpara y rejilla en cada cuarto, loseta en baños y alfombra en recámaras.
+Con **2 pisos**, el editor tiene pestañas **Planta baja** y **Planta alta**: el contorno y la escala son los mismos, y en la planta alta calcas sus muros, ventanas y áreas (los muros de abajo se ven tenues como guía). Si no calcas la planta alta, se copia la distribución de abajo.
 6. **Usar este plano**: la obra se construye con esas medidas (de 16 a 80 ft de frente y de 16 a 60 ft de fondo, contorno rectangular).
 
 ## Techo
@@ -22,6 +23,11 @@ En el paso de Planos toca **Subir mi plano**:
 - **Rafters**: techo armado a mano con ceiling joists, ridge board, rafters en pares y collar ties.
 
 Todas las casas llevan muros interiores (pasillo, recámaras y cocina), y con basement se arma la escalera con su hueco en el piso.
+
+## Pisos
+- **1 piso** o **2 pisos**. Con 2 pisos se agregan el sistema de piso de la planta alta (rim, joists a 16 in o.c. con el hueco de escalera y subfloor de 3/4 in), los muros exteriores e interiores de arriba, y la escalera entre pisos con pasamanos y barandal. OSB, house wrap, ventanas, siding y aislamiento cubren los dos pisos, y el techo queda arriba.
+- Instalaciones por piso: el baño de arriba drena por el sistema de piso al stack (o baja por el muro exterior si no queda encima del de abajo), el PEX sube por los muros, los ductos de arriba van por el ático con un chase desde el furnace, y cada cuarto lleva su lámpara.
+- El botón **Ocultar 2º piso** corta la casa a la altura del techo de la planta baja para ver adentro.
 
 ## Fases
 1. **Preparación**: planos y permiso, limpieza del terreno, trazo con estacas e hilos
