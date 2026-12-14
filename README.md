@@ -21,6 +21,8 @@ Con **2 pisos**, el editor tiene pestañas **Planta baja** y **Planta alta**: el
 ## Techo
 - **Trusses**: armaduras de fábrica.
 - **Rafters**: techo armado a mano con ceiling joists, ridge board, rafters en pares y collar ties.
+- **Estilo**: dos aguas (gable) o cuatro aguas (hip). En hip la cumbrera es más corta, hay trusses de cadera (step-down) o hip y jack rafters, el OSB y los shingles se cortan en diagonal, los caballetes tapan las 4 cadenas, y el alero con soffit da la vuelta completa.
+- **Caída (pitch)**: 4/12, 5/12, 6/12, 8/12, 10/12 o 12/12. Desde 8/12 los trusses llevan talón alto (raised heel) para que el alero quede arriba de las ventanas. Si la casa es más honda que ancha, la cumbrera corre de frente a fondo.
 
 Todas las casas llevan muros interiores (pasillo, recámaras y cocina), y con basement se arma la escalera con su hueco en el piso.
 

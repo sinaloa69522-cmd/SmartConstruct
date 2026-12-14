@@ -184,7 +184,8 @@ const SIZES={s:{W:8.534,D:6.096,n:'Pequeña',ft:'28 × 20 ft',sf:560},m:{W:9.754
 const TH=.09,H=2.44,OH=.45,OG=.3,FS=.254,KEY='smartconstruct-us-v2';
 const PHASES=['Preparación','Excavación','Cimentación','Estructura','Techo','Puertas y ventanas','Instalaciones MEP','Exterior','Interiores','Deck, porch y jardín'];
 const COLORS=[['#c8b89a','Arena'],['#e9e4d8','Blanco hueso'],['#8fa3a8','Gris azulado'],['#6f8a6a','Verde salvia'],['#a8613f','Terracota'],['#3d4a5c','Azul pizarra']];
-let NL=1,FY2=3,LV2=null,upOn=true,LX=9,LZ=7.5,STATIC=null,FY=.34,Y0=FY+H,WT=.3,FT=-.3,DEP=.6,STEPS=[],FORMS=[];
+let PT=.5,HIP=false,ROT=false,RW=10,RD=8,roofF=null,NL=1,FY2=3,LV2=null,upOn=true,LX=9,LZ=7.5,STATIC=null,FY=.34,Y0=FY+H,WT=.3,FT=-.3,DEP=.6,STEPS=[],FORMS=[];
+const RSTY={gable:{n:'Dos aguas (gable)',d:'2 caídas, con hastiales (gables) en los lados'},hip:{n:'Cuatro aguas (hip)',d:'4 caídas, alero y soffit en todo el contorno'}},PITCHES=[4,5,6,8,10,12];
 const ROOFS={truss:{n:'Trusses',d:'Armaduras hechas en fábrica'},rafter:{n:'Rafters',d:'Techo armado a mano: ceiling joists, ridge y rafters'}};
 const FND={slab:{n:'Slab',d:'Losa de concreto sobre el terreno'},crawl:{n:'Crawl space',d:'Piso de madera elevado, con espacio abajo'},base:{n:'Basement',d:'Sótano completo de 8 ft'}};
 let W=10,D=8,S=null,INSTANT=false,running=false,view=-1,roofOn=true,seed=7;
@@ -197,8 +198,8 @@ function defSlots(sz){const z=SIZES[sz],o={},nf=slotU(z.W).length,ns=slotU(z.D).
  o.b1=2;o['b'+(nf-1)]=1;if(nf>=5)o['b'+(nf-3)]=1;
  for(let i=0;i<ns;i++)if(i%2===1){o['l'+i]=1;o['r'+i]=1}
  return o}
-function fresh(){return{size:'m',slots:defSlots('m'),step:0,prog:0,quiz:{},wrong:{},day:0,cost:0,quality:100,errors:0,siding:'#c8b89a',fnd:'slab',roof:'truss',stories:1,fin:false}}
-function setDims(){if(S.custom){W=S.custom.W;D=S.custom.D}else{W=SIZES[S.size].W;D=SIZES[S.size].D}LX=Math.max(9,Math.ceil(W/2+4));LZ=Math.max(7.5,Math.ceil(D/2+3.5));const f=S.fnd;FT=f==='base'?-2.1:-.3;WT=f==='crawl'?.7:.3;DEP=f==='base'?2.4:.6;FY=f==='slab'?WT+.04:WT+.294;NL=S.stories===2?2:1;FY2=FY+H+FS;Y0=FY+NL*H+(NL-1)*FS;const vu=document.getElementById('vUp');if(vu)vu.hidden=NL!==2}
+function fresh(){return{size:'m',slots:defSlots('m'),step:0,prog:0,quiz:{},wrong:{},day:0,cost:0,quality:100,errors:0,siding:'#c8b89a',fnd:'slab',roof:'truss',rstyle:'gable',pitch:6,stories:1,fin:false}}
+function setDims(){if(S.custom){W=S.custom.W;D=S.custom.D}else{W=SIZES[S.size].W;D=SIZES[S.size].D}LX=Math.max(9,Math.ceil(W/2+4));LZ=Math.max(7.5,Math.ceil(D/2+3.5));const f=S.fnd;FT=f==='base'?-2.1:-.3;WT=f==='crawl'?.7:.3;DEP=f==='base'?2.4:.6;FY=f==='slab'?WT+.04:WT+.294;NL=S.stories===2?2:1;FY2=FY+H+FS;Y0=FY+NL*H+(NL-1)*FS;PT=(S.pitch||6)/12;HIP=S.rstyle==='hip';ROT=D>W;RW=ROT?D:W;RD=ROT?W:D;const vu=document.getElementById('vUp');if(vu)vu.hidden=NL!==2}
 function refreshSteps(){STEPS=ALL.filter(s=>(!s.f||s.f.includes(S.fnd))&&(!s.r||s.r.includes(S.roof))&&(!s.two||NL===2))}
 function fac(){return W*D/80}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -254,7 +255,7 @@ function bx(w,h,d,m,x,y,z,p){const g=new T.BoxGeometry(w,h,d);g.translate(0,h/2,
 const ZV=new T.Vector3(0,0,1);
 function tube(a,b,r,m,p){const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B);const o=new T.Mesh(new T.CylinderGeometry(r,r,L,10),m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize());o.castShadow=true;p.add(o);return o}
 function path(pts,r,m,p){for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];if(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])<1e-4)continue;tube(a,b,r,m,p)}}
-function beam(a,b,sx,sy,m,p){const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B);const o=new T.Mesh(new T.BoxGeometry(sx,sy,L),m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(ZV,B.clone().sub(A).normalize());o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function beam(a,b,sx,sy,m,p){const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B);if(L<.01)return new T.Object3D();const o=new T.Mesh(new T.BoxGeometry(sx,sy,L),m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(ZV,B.clone().sub(A).normalize());o.castShadow=o.receiveShadow=true;p.add(o);return o}
 function grp(p,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);(p||world).add(g);return g}
 function rnd(){seed=seed*16807%2147483647;return(seed-1)/2147483646}
 function texMat(base,color,rx,ry,off){const t=base.clone();t.needsUpdate=true;t.repeat.set(rx,ry);if(off)t.offset.x=off;return mat(color,{map:t})}
@@ -306,7 +307,7 @@ function signTex(){return canvasTex(256,160,(g,w,h)=>{g.fillStyle='#fff';g.fillR
 function buildSite(){
  buildStatic();if(world)scene.remove(world);
  world=new T.Group();scene.add(world);SL=null;WALLS={};BUSH=[];STAKES=[];STRINGS=[];BATTER=[];DOWELS=[];BRACES=[];PILES=[];CELLS=[];
- Object.values(M).forEach(m=>{if(m.clippingPlanes){m.clippingPlanes=null;m.needsUpdate=true}});roofG=grp(world);LV2=grp(world);upOn=true;{const vu=document.getElementById('vUp');if(vu){vu.setAttribute('aria-pressed',false);vu.textContent='Ocultar 2º piso'}}roofG.visible=roofOn;INNER=[];RIDGEP=[];SHG=null;SHG=null;
+ Object.values(M).forEach(m=>{if(m.clippingPlanes){m.clippingPlanes=null;m.needsUpdate=true}});roofG=grp(world);roofF=grp(roofG);roofF.rotation.y=ROT?Math.PI/2:0;LV2=grp(world);upOn=true;{const vu=document.getElementById('vUp');if(vu){vu.setAttribute('aria-pressed',false);vu.textContent='Ocultar 2º piso'}}roofG.visible=roofOn;INNER=[];RIDGEP=[];SHG=null;SHG=null;
  base=bx(2*LX,.1,2*LZ,mat('#5e4631'),0,-DEP-.1,0);FORMS=[];
  const NX=Math.round(2*LX/.5),NZ=Math.round(2*LZ/.5),n=NX*NZ,g=new T.BoxGeometry(.5,.6,.5);g.translate(0,.3,0);
  lot=new T.InstancedMesh(g,mat('#ffffff',{roughness:1}),n);lot.receiveShadow=true;world.add(lot);
@@ -368,11 +369,24 @@ function osbWall(w,p){const ext=(w.side?TH:0)+.012,L=w.L+2*ext,y0=w.y0==null?-.1
  rows.forEach(([y1,y2],r)=>sheets(-L/2,L/2,y1,y2,r).forEach(sh=>{let parts=[sh];w.ops.forEach(o=>{parts=parts.flatMap(q=>rsub(q,[o.a,o.b,o.bot,o.top]))});
   const m=(n++)%2?M.osb1:M.osb2;parts.forEach(q=>out.push(bx(q[1]-q[0]-GAP,q[3]-q[2]-GAP,.012,m,(q[0]+q[1])/2,q[2],TH+.006,p)))}));return out}
 function wallFor(k){return WALLS[k]}
-function trussX(){const a=[];for(let x=-W/2+.03;x<W/2-.2;x+=.61)a.push(x);a.push(W/2-.03);return a}
-const Ls=()=>(D/2+OH)*Math.sqrt(1.25),RL=()=>W+2*OG,RY=()=>Y0+.095+D/4;
-function slopes(){if(SL)return SL;SL=[0,1].map(i=>{const w=grp(roofG);w.rotation.y=i?Math.PI:0;const g=grp(w,0,RY(),0);g.rotation.x=Math.atan(.5);return g});return SL}
-function gableGeo(h,d){const s=new T.Shape();s.moveTo(-D/2,0);s.lineTo(D/2,0);s.lineTo(0,h);s.lineTo(-D/2,0);return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false})}
-function gable(m,off,d){[1,-1].forEach(sg=>{const o=new T.Mesh(gableGeo(D/4+.09,d),m);o.rotation.y=sg*Math.PI/2;o.position.set(sg*(W/2+off),Y0,0);o.castShadow=o.receiveShadow=true;roofG.add(o);pop(o)})}
+function trussX(){const a=[];for(let x=-RW/2+.03;x<RW/2-.2;x+=.61)a.push(x);a.push(RW/2-.03);return a}
+const PC=()=>Math.sqrt(1+PT*PT),Ls=()=>(RD/2+OH)*PC(),RL=()=>HIP?RW+2*OH:RW+2*OG,HL=()=>Math.max(0,OH*PT-.175-.045*PC()),RY=()=>Y0+.045+HL()+.045*PC()+RD/2*PT,RR=()=>Math.max(0,(RW-RD)/2);
+function rd(xl,zl){return HIP?Math.max(Math.abs(zl),Math.abs(xl)-RR()):Math.abs(zl)}
+function toL(x,z){return ROT?[-z,x]:[x,z]}
+function roofH(x,z){const[xl,zl]=toL(x,z);return RY()-PT*rd(xl,zl)}
+function slopes(){if(SL)return SL;const R0=RR(),F=HIP?[[0,0,R0],[Math.PI,0,R0],[Math.PI/2,R0,0],[-Math.PI/2,-R0,0]]:[[0,0,null],[Math.PI,0,null]];
+ SL=F.map(([ry,x,rr])=>{const w=grp(roofF,x,0,0);w.rotation.y=ry;const g=grp(w,0,RY(),0);g.rotation.x=Math.atan(PT);g.userData.rr=rr;return g});return SL}
+function hw(g,v){const rr=g.userData.rr;return rr==null?RL()/2:rr+v/PC()}
+function fpoly(g,u0,u1,v0,v1,h,m,y){const rr=g.userData.rr;if(rr==null){const a=Math.max(u0,-RL()/2),b=Math.min(u1,RL()/2);if(b-a<.005)return null;return bx(b-a,h,v1-v0,m,(a+b)/2,y,(v0+v1)/2,g)}
+ const c=PC(),clip=(P,f)=>{const o=[];for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length],fa=f(A),fb=f(B);if(fa>=0)o.push(A);if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);o.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}}return o};
+ let P=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];P=clip(P,q=>rr+q[1]/c-q[0]);P=clip(P,q=>rr+q[1]/c+q[0]);if(P.length<3)return null;
+ let ar=0;for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length];ar+=A[0]*B[1]-B[0]*A[1]}if(Math.abs(ar)<1e-4)return null;
+ const sh=new T.Shape();sh.moveTo(P[0][0],P[0][1]);P.slice(1).forEach(q=>sh.lineTo(q[0],q[1]));const geo=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});geo.rotateX(Math.PI/2);geo.translate(0,h,0);
+ const o=new T.Mesh(geo,m);o.position.y=y;o.castShadow=o.receiveShadow=true;g.add(o);return o}
+function gableGeo(h,d){const s=new T.Shape(),hl=HL();s.moveTo(-RD/2,0);s.lineTo(RD/2,0);if(hl>0)s.lineTo(RD/2,hl);s.lineTo(0,h);if(hl>0)s.lineTo(-RD/2,hl);s.lineTo(-RD/2,0);return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false})}
+function gable(m,off,d){if(HIP)return;[1,-1].forEach(sg=>{const o=new T.Mesh(gableGeo(RD/2*PT+.09+HL(),d),m);o.rotation.y=sg*Math.PI/2;o.position.set(sg*(RW/2+off),Y0,0);o.castShadow=o.receiveShadow=true;roofF.add(o);pop(o)})}
+function capLine(a,b,y0,g,dl){const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B),n=Math.max(1,Math.round(L/EXP));g.updateMatrixWorld(true);for(let i=0;i<n;i++){const P0=A.clone().lerp(B,i/n),P1=A.clone().lerp(B,(i+1)/n),o=new T.Mesh(new T.BoxGeometry(.33,.022,P0.distanceTo(P1)+.2),M.shgI1);o.position.copy(P0).add(P1).multiplyScalar(.5);o.position.y+=y0;g.add(o);g.updateMatrixWorld(true);const t=g.localToWorld(P1.clone().add(new T.Vector3(0,y0,0)));o.lookAt(t);o.castShadow=true;drop(o,(dl||0)+i*.02,.6)}}
+
 
 /* ---------- pasos ---------- */
 function digWork(k,cs,sc){const sd=SIDES[k];
@@ -403,9 +417,9 @@ function freeX(k,x){const ws=wallList(1).concat(NL===2?wallList(2):[]).filter(w=
 const EXP=.143,SHW=.914,SHL=.33,SHA=-Math.atan(.012/SHL),DUM2=new T.Object3D(),SCOL=new T.Color();
 function nCourses(){return Math.ceil((Ls()-.02)/EXP)}
 function shg(){if(SHG)return SHG;const per=Math.ceil(RL()/SHW)+2,cnt=nCourses()*per,g=new T.BoxGeometry(1,.008,SHL);g.translate(0,.004,0);
- SHG=slopes().map(sl=>{const im=new T.InstancedMesh(g,M.shgI,cnt);im.castShadow=im.receiveShadow=true;DUM2.scale.setScalar(0);DUM2.updateMatrix();for(let i=0;i<cnt;i++){im.setMatrixAt(i,DUM2.matrix);im.setColorAt(i,SCOL.set('#5a5f68'))}im.instanceMatrix.needsUpdate=true;sl.add(im);return{im,i:0}});return SHG}
-function course(c){const R=RL(),zb=Ls()+.01-c*EXP,l=Math.min(SHL,zb),zc=zb-l/2,y=.016+c*.0004,off=(c%6)*.152;let j=0;
- shg().forEach((sh,si)=>{for(let x=-R/2-off;x<R/2;x+=SHW){const a=Math.max(x,-R/2),b=Math.min(x+SHW,R/2);if(b-a<.03)continue;const idx=sh.i++,v=(Math.sin(idx*12.9898+c*78.233)*43758.5453)%1;
+ SHG=slopes().map(sl=>{const im=new T.InstancedMesh(g,M.shgI,cnt);im.castShadow=im.receiveShadow=true;DUM2.scale.setScalar(0);DUM2.updateMatrix();for(let i=0;i<cnt;i++){im.setMatrixAt(i,DUM2.matrix);im.setColorAt(i,SCOL.set('#5a5f68'))}im.instanceMatrix.needsUpdate=true;sl.add(im);return{im,i:0,g:sl}});return SHG}
+function course(c){const zb=Ls()+.01-c*EXP,l=Math.min(SHL,zb),zc=zb-l/2,y=.016+c*.0004,off=(c%6)*.152;let j=0;
+ shg().forEach((sh,si)=>{const R=2*hw(sh.g,zc);for(let x=-R/2-off;x<R/2;x+=SHW){const a=Math.max(x,-R/2),b=Math.min(x+SHW,R/2);if(b-a<.03)continue;const idx=sh.i++,v=(Math.sin(idx*12.9898+c*78.233)*43758.5453)%1;
   later(()=>{DUM2.position.set((a+b)/2,y,zc);DUM2.rotation.set(SHA,0,0);DUM2.scale.set(b-a-.003,1,l/SHL);DUM2.updateMatrix();sh.im.setMatrixAt(idx,DUM2.matrix);SCOL.set('#5a5f68').offsetHSL(0,0,v*.06);sh.im.setColorAt(idx,SCOL);sh.im.instanceMatrix.needsUpdate=true;sh.im.instanceColor.needsUpdate=true},(j++)*.035+si*.02)}})}
 function slabU(k,y){const w=W-.4,d=D-.4;if(k===0)grow(bx(w,.15,d,texMat(TX.gravel,'#fff',w/1.5,d/1.5),0,y,0));if(k===1)pop(bx(w,.004,d,M.poly,0,y+.15,0));if(k===2)grow(bx(w,.146,d,M.slab,0,y+.154,0),0,1.5)}
 
@@ -691,66 +705,73 @@ const ALL=[
  tools:['Grúa o pluma','Pistola de clavos','Cinta métrica'],mat:['Armaduras de fábrica','Clips de huracán','Tablas para arriostrar'],safe:'OSHA pide protección contra caídas desde 6 ft: arnés y línea de vida.',days:2,cost:5200,
  q:{p:'¿Cada cuánto colocas los trusses?',o:['24 in o.c., como indica el plano del fabricante','Cada 5 ft para ir más rápido','Pegados uno con otro'],c:0,why:'Los trusses se diseñan para 24 in o.c. Más separados, el techo se pandea; las hojas de 8 ft caen justo sobre ellos.'},
  n:()=>trussX().length,v:k=>'Colocar truss '+(k+1)+' de '+trussX().length,
- u(k){const x=trussX()[k],g=grp(roofG,x,Y0,0),s=D/2,P=z=>[0,.045+(s-Math.abs(z))*.5,z];
-  beam([0,.045,-s],[0,.045,s],.04,.09,M.wood,g);beam(P(-s-OH),P(0),.04,.09,M.wood,g);beam(P(s+OH),P(0),.04,.09,M.wood,g);
+ u(k){const x=trussX()[k],g=grp(roofF,x,Y0,0),s=RD/2,e=HIP?Math.min(s,Math.max(0,Math.abs(x)-RR())):0,hl=HL(),P=z=>[0,.045+hl+(s-Math.max(Math.abs(z),e))*PT,z];
+  beam([0,.045,-s],[0,.045,s],.04,.09,M.wood,g);if(hl>.02)[-1,1].forEach(sg=>beam([0,.045,sg*(s-.05)],[0,.045+hl+.05*PT,sg*(s-.05)],.04,.09,M.wood,g));beam(P(-s-OH),P(-e),.04,.09,M.wood,g);beam(P(s+OH),P(e),.04,.09,M.wood,g);if(e>.02)beam(P(-e),P(e),.04,.09,M.wood,g);
   const b1=[0,.045,-s/3],b2=[0,.045,s/3];[[P(-s/2),b1],[b1,P(0)],[P(0),b2],[b2,P(s/2)]].forEach(([a,b])=>beam(a,b,.035,.07,M.wood2,g));
-  drop(g,0,3);if(k===trussX().length-1){later(()=>{BRACES.forEach((b,i)=>gone(b,i*.03))},.6);if(!INSTANT)toast('Trusses listos: ya puedes quitar los puntales.')}}},
+  drop(g,0,3);if(k===trussX().length-1){if(HIP){const h=g2=>{const R0=RR(),top=Y0+.045+hl+s*PT,eh=Y0+.045+hl-OH*PT;[1,-1].forEach(sx=>{[1,-1].forEach(sz=>beam([sx*R0,top,0],[sx*(RW/2+OH),eh,sz*(s+OH)],.045,.12,M.wood2,g2));
+     for(let z=-s+.3;z<s-.2;z+=.61){const x0=sx*(RW/2-.45),x1=sx*(RW/2+OH),hh=xx=>Y0+.045+hl+(s-Math.max(Math.abs(z),Math.abs(xx)-R0))*PT;beam([x0,hh(x0),z],[x1,hh(x1),z],.04,.09,M.wood,g2)}})};const g2=grp(roofF);h(g2);drop(g2,.4,2)}
+   later(()=>{BRACES.forEach((b,i)=>gone(b,i*.03))},.6);if(!INSTANT)toast(HIP?'Trusses listos, con los de cadera (step-down) y los jacks de las esquinas. Ya puedes quitar los puntales.':'Trusses listos: ya puedes quitar los puntales.')}}},
 {id:'cjoist',ph:4,r:['rafter'],t:'Ceiling joists',d:'Con techo de rafters, primero pones los ceiling joists: forman el techo de los cuartos y amarran la base de los rafters para que no abran los muros.',
  how:['Marca la top plate a 16 in o.c.','Coloca joists de 2x6 o 2x8 de muro exterior a muro exterior, apoyados sobre el muro de carga del pasillo.','Traslapa o empalma los joists sobre el muro de carga y clávalos entre sí.','Cada joist se clava junto a un rafter para formar el triángulo.'],
  tools:['Pistola de clavos','Sierra circular','Cinta'],mat:['2x6 o 2x8 para ceiling joists'],safe:'Trabaja desde escalera o andamio, no caminando sobre la top plate.',days:1.5,cost:2400,
  q:{p:'Además de sostener el techo de los cuartos, ¿para qué sirven los ceiling joists?',o:['Solo para colgar las lámparas','Amarran la parte baja de los rafters para que el peso del techo no abra los muros (rafter thrust)','No sirven para nada estructural'],c:1,why:'Los rafters empujan los muros hacia afuera. El ceiling joist trabaja como tirante y cierra el triángulo.'},
  n:()=>2,v:k=>'Colocar ceiling joists: mitad '+(k?'derecha':'izquierda'),
- u(k){let i=0;for(let x=-W/2+.03;x<W/2-.02;x+=.406){if((x<0)!==(k===0))continue;drop(bx(.04,.14,D-.04,M.wood,x,Y0,0,roofG),(i++)*.03,1.2)}}},
+ u(k){let i=0;for(let x=-RW/2+.03;x<RW/2-.02;x+=.406){if((x<0)!==(k===0))continue;drop(bx(.04,.14,RD-.04,M.wood,x,Y0,0,roofF),(i++)*.03,1.2)}}},
 {id:'ridge',ph:4,r:['rafter'],t:'Ridge board (cumbrera)',d:'Subes la tabla de la cumbrera a la altura exacta, sostenida con postes temporales. Ahí se apoyan los rafters arriba.',
  how:['Calcula la altura: con pendiente 6/12 el techo sube 6 in por cada pie de medio claro.','Usa una tabla al menos tan alta como el corte del rafter (2x10 para rafters de 2x8).','Sostén la cumbrera con postes temporales a plomo.','Revisa que esté a nivel y centrada.'],
  tools:['Nivel','Escuadra de techos (speed square)','Postes temporales'],mat:['2x10 para ridge board'],safe:'Arnés al trabajar arriba de la top plate.',days:.5,cost:500,
- n:()=>1,v:()=>'Colocar la cumbrera',u(){const c=Y0+.045+D/4-.053,g=grp(roofG);bx(W,.24,.04,M.wood2,0,c-.15,0,g);[-W/3,0,W/3].forEach(x=>bx(.09,c-.15-Y0-.14,.04,M.wood,x,Y0+.14,.05,g));RIDGEP=g.children.slice(1);drop(g,0,2)}},
+ n:()=>1,v:()=>'Colocar la cumbrera',u(){const c=Y0+.045+HL()+RD/2*PT-.053,g=grp(roofF),L=HIP?Math.max(.3,2*RR()+.1):RW;bx(L,.24,.04,M.wood2,0,c-.15,0,g);(HIP?[-L/2+.1,L/2-.1]:[-RW/3,0,RW/3]).forEach(x=>bx(.09,c-.15-Y0-.14,.04,M.wood,x,Y0+.14,.05,g));RIDGEP=g.children.slice(1);drop(g,0,2)}},
 {id:'rafters',ph:4,r:['rafter'],t:'Cortar y colocar los rafters',d:'Cada rafter se corta con el bird mouth que asienta en la top plate y el corte de plomo arriba. Se ponen en pares, uno de cada lado.',
  how:['Traza un rafter modelo con la speed square: corte de plomo arriba, bird mouth en el muro y la cola del alero.','Pruébalo en varios lugares y úsalo de plantilla para cortar los demás.','Pon los rafters en pares, uno frente al otro, para no empujar la cumbrera.','Clava cada rafter al ceiling joist y a la top plate, con hurricane tie.'],
  tools:['Speed square','Sierra circular','Pistola de clavos','Arnés'],mat:['2x8 para rafters','Hurricane ties'],safe:'Nunca te pares en la cumbrera sin arnés. Los rafters sueltos se voltean.',days:2,cost:3800,
  q:{p:'¿Cómo colocas los rafters?',o:['Primero todos los de un lado y luego los del otro','En pares, uno de cada lado frente al otro','Uno sí y uno no'],c:1,why:'Si pones todos de un lado, empujan la cumbrera y la sacan de plomo. En pares, las fuerzas se equilibran.'},
  n:()=>trussX().length,v:k=>'Colocar par de rafters '+(k+1)+' de '+trussX().length,
- u(k){const x=trussX()[k]+.045,g=grp(roofG,x,Y0,0),s2=D/2,P=z=>[0,.045+(s2-Math.abs(z))*.5-.053,z];
-  beam(P(-s2-OH),P(-.02),.04,.184,M.wood,g);beam(P(s2+OH),P(.02),.04,.184,M.wood,g);drop(g,0,2.5);
-  if(k===trussX().length-1){later(()=>{BRACES.forEach((b,i)=>gone(b,i*.03));RIDGEP.forEach(p=>gone(p))},.6);if(!INSTANT)toast('Rafters listos: ya puedes quitar puntales y postes temporales.')}}},
+ u(k){const x=trussX()[k]+.045,g=grp(roofF,x,Y0,0),s2=RD/2,R0=RR(),hl=HL(),P=z=>[0,.045+hl+(s2-Math.abs(z))*PT-.053,z],e=HIP?Math.abs(x)-R0:-1;
+  if(e<=.02){beam(P(-s2-OH),P(-.02),.04,.184,M.wood,g);beam(P(s2+OH),P(.02),.04,.184,M.wood,g)}else if(e<s2){beam(P(-s2-OH),P(-e-.03),.04,.184,M.wood,g);beam(P(s2+OH),P(e+.03),.04,.184,M.wood,g)}if(hl>.02&&k===0){const gh=grp(roofF);[1,-1].forEach(sg=>bx(RW,hl,.09,M.wood2,0,Y0,sg*(RD/2-TH/2),gh));if(HIP)[1,-1].forEach(sg=>bx(.09,hl,RD,M.wood2,sg*(RW/2-TH/2),Y0,0,gh));drop(gh,0,1)}drop(g,0,2.5);
+  if(k===trussX().length-1){if(HIP){const g2=grp(roofF),top=Y0+.045+hl+s2*PT-.053,eh=Y0+.045+hl-OH*PT-.053;[1,-1].forEach(sx=>{[1,-1].forEach(sz=>beam([sx*R0,top,0],[sx*(RW/2+OH),eh,sz*(s2+OH)],.045,.235,M.wood2,g2));
+    for(let z=-s2+.2;z<s2-.1;z+=.406){const hh=xx=>Y0+.045+hl+(s2-(Math.abs(xx)-R0))*PT-.053,x0=sx*(R0+Math.abs(z)+.04),x1=sx*(RW/2+OH);beam([x0,hh(x0),z],[x1,hh(x1),z],.04,.184,M.wood,g2)}});drop(g2,.3,2)}
+   later(()=>{BRACES.forEach((b,i)=>gone(b,i*.03));RIDGEP.forEach(p=>gone(p))},.6);if(!INSTANT)toast(HIP?'Rafters listos: comunes, hip rafters en las 4 esquinas y jack rafters. Ya puedes quitar puntales y postes.':'Rafters listos: ya puedes quitar puntales y postes temporales.')}}},
 {id:'collar',ph:4,r:['rafter'],t:'Collar ties',d:'Pones tablas horizontales en el tercio de arriba de los rafters para que el viento no separe los pares en la cumbrera.',
  how:['Coloca collar ties de 2x4 en el tercio superior del ático.','El IRC pide máximo cada 4 ft (en este techo, uno sí y uno no).','Clava cada collar tie a los dos rafters del par.','Revisa que la cumbrera siga a nivel.'],
  tools:['Pistola de clavos','Sierra circular'],mat:['2x4 para collar ties'],safe:'Trabaja desde los ceiling joists con tablas encima, no pisando entre ellos.',days:.5,cost:400,
- n:()=>1,v:()=>'Colocar collar ties',u(){trussX().forEach((x0,i)=>{if(i%2)return;const z=D/6,y=Y0+.045+(D/2-z)*.5-.053-.1;pop(bx(.04,.09,2*z+.1,M.wood2,x0+.09,y,0,roofG),i*.02)})}},
+ n:()=>1,v:()=>'Colocar collar ties',u(){let n=0;trussX().forEach((x0,i)=>{if(i%2||(HIP&&Math.abs(x0+.045)>RR()-RD/6))return;n++;const z=RD/6,y=Y0+.045+HL()+(RD/2-z)*PT-.053-.1;pop(bx(.04,.09,2*z+.1,M.wood2,x0+.09,y,0,roofF),i*.02)});if(!n&&!INSTANT)toast('En este techo de cuatro aguas casi no hay rafters comunes: los hip rafters y la cumbrera amarran el techo.')}},
 {id:'eave',ph:4,t:'Armar box eaves y sub-fascia',d:'Antes de forrar el techo armas la estructura del alero: el sub-fascia en las puntas de los trusses o rafters, el nailer en el muro y los lookouts. Así el OSB del techo llega hasta la orilla y se clava sobre el sub-fascia.',
  how:['Corta las colas (tails) de los trusses o rafters a la misma línea con chalk line, a plomo.','Clava el sub-fascia de 2x6 en las colas: debe quedar recto y a nivel, porque ahí se alinea el OSB, el gotero y la canaleta.','Clava un nailer de 2x4 en el muro, a nivel con la parte baja del sub-fascia.','Pon lookouts de 2x4 cada 16 a 24 in del nailer al sub-fascia: ahí se clava después el soffit.'],
  tools:['Chalk line','Nivel','Pistola de clavos','Sierra circular'],mat:['2x6 para sub-fascia','2x4 para nailer y lookouts'],safe:'Trabaja desde andamio firme, no desde la escalera, cuando clavas en la orilla del techo.',days:1,cost:900,
  q:{p:'¿Cuándo se arma el sub-fascia y el box eave?',o:['Al final, después de los shingles','Antes del OSB del techo, para que el forro llegue a la orilla y se clave sobre el sub-fascia','Cuando se pone el siding'],c:1,why:'El sub-fascia alinea la orilla del techo. Si va después del OSB, la orilla queda chueca y no hay dónde clavar la primera hoja ni el gotero.'},
  n:()=>2,v:k=>k?'Nailer y lookouts del box eave':'Colocar sub-fascia de 2x6',
- u(k){const zf=D/2+OH,ey=RY()-zf*.5,ys=Y0-.25;
-  if(!k)[1,-1].forEach((sg,i)=>drop(bx(RL(),.2,.04,M.wood,0,ey-.2,sg*(zf+.02),roofG),i*.15,1));
-  else [1,-1].forEach((sg,i)=>{const g=grp(roofG);bx(W+2*OG,.09,.04,M.wood,0,ys,sg*(D/2+.06),g);for(let x=-W/2-OG+.05;x<W/2+OG;x+=.61)bx(.04,.09,OH-.06,M.wood,x,ys,sg*(D/2+.06+(OH-.06)/2),g);drop(g,i*.2,1)})}},
+ u(k){const zf=RD/2+OH,ey=RY()-zf*PT,ys=Y0-.25,lw=HIP?RW+2*OH:RW+2*OG;
+  if(!k){[1,-1].forEach((sg,i)=>{drop(bx(RL(),.2,.04,M.wood,0,ey-.2,sg*(zf+.02),roofF),i*.15,1);if(HIP)drop(bx(.04,.2,RD+2*OH+.08,M.wood,sg*(RW/2+OH+.02),ey-.2,0,roofF),.3+i*.15,1)})}
+  else [1,-1].forEach((sg,i)=>{const g=grp(roofF);bx(lw,.09,.04,M.wood,0,ys,sg*(RD/2+.06),g);for(let x=-lw/2+.05;x<lw/2;x+=.61)bx(.04,.09,OH-.06,M.wood,x,ys,sg*(RD/2+.06+(OH-.06)/2),g);
+   if(HIP){bx(.04,.09,RD,M.wood,sg*(RW/2+.06),ys,0,g);for(let z=-RD/2+.3;z<RD/2;z+=.61)bx(OH-.06,.09,.04,M.wood,sg*(RW/2+.06+(OH-.06)/2),ys,z,g)}drop(g,i*.2,1)})}},
 {id:'deck',ph:4,t:'Roof sheathing (OSB)',d:'Cubres los trusses o rafters con hojas de OSB, de abajo hacia arriba, y forras los triángulos de los lados (gables).',
  how:['Hojas de 4 × 8 ft con el lado largo atravesado a los trusses o rafters. Primera fila en el alero.','Cuatrapea: cada fila se corre 4 ft (media hoja) para que las juntas no queden en línea.','Las juntas de los extremos siempre caen sobre un truss o rafter.','Pon H-clips entre trusses o rafters en las juntas de las hojas.','Clava cada 6 in en orillas y 12 in en el centro.'],
  tools:['Pistola de clavos','Sierra circular','Arnés'],mat:['OSB 7/16 in','H-clips'],safe:'Arnés y línea de vida en el techo. Nunca trabajes solo en las alturas.',days:1.5,cost:1800,
  n:()=>Math.ceil(Ls()/SW),v:k=>'Colocar fila '+(k+1)+' de OSB (hojas de 4 × 8 ft)',
- u(k){const z2=Ls()-k*SW,z1=Math.max(0,z2-SW);slopes().forEach((s,i)=>sheets(-RL()/2,RL()/2,z1,z2,k).forEach((q,j)=>drop(bx(q[1]-q[0]-GAP,.012,q[3]-q[2]-GAP,j%2?M.osb1:M.osb2,(q[0]+q[1])/2,0,(q[2]+q[3])/2,s),i*.15+j*.05,1.5)));
+ u(k){const z2=Ls()-k*SW,z1=Math.max(0,z2-SW);slopes().forEach((s,i)=>{const hx=hw(s,Ls());sheets(-hx,hx,z1,z2,k).forEach((q,j)=>{const o=fpoly(s,q[0]+GAP/2,q[1]-GAP/2,q[2]+GAP/2,q[3]-GAP/2,.012,j%2?M.osb1:M.osb2,0);if(o)drop(o,i*.15+j*.05,1.5)})});
   if(k===this.n()-1)gable(M.osb1,0,.012)}},
 {id:'fascia',ph:4,t:'Gotero (drip edge) en aleros',d:'Con el OSB ya clavado sobre el sub-fascia, pones el gotero metálico en la orilla de los aleros para que el agua caiga lejos de la fascia.',
  how:['Clava la fascia en las puntas de los trusses o rafters, a nivel.','Pon el gotero en el alero ANTES de la membrana.','En los lados inclinados (rastrillos) el gotero va DESPUÉS de la membrana.','Traslapa los goteros 2 in.'],
  tools:['Pistola de clavos','Tijeras para lámina'],mat:['Fascia','Gotero (drip edge)'],safe:'Andamio firme en el perímetro.',days:1,cost:600,
  n:()=>1,v:()=>'Colocar gotero en aleros',
- u(){slopes().forEach(s=>pop(bx(RL(),.02,.06,M.metal,0,.012,Ls()-.03,s)))}},
+ u(){slopes().forEach(s=>{const hx=hw(s,Ls()),o=fpoly(s,-hx,hx,Ls()-.06,Ls(),.02,M.metal,.012);if(o)pop(o)})}},
 {id:'under',ph:4,t:'Membrana bajo teja (underlayment)',d:'Una capa impermeable sobre el OSB. Es la segunda defensa contra el agua por si alguna teja falla.',
  how:['En climas fríos, el IRC pide ice and water shield en el alero.','Desenrolla la membrana horizontal empezando abajo.','Traslapa cada fila (lo típico son 4 a 6 in; sigue al fabricante).','Fija con clavos de botón.'],
  tools:['Engrapadora','Navaja','Línea de gis'],mat:['Underlayment sintético','Clavos de botón (cap nails)'],safe:'La membrana es resbalosa: zapatos con buen agarre.',days:.5,cost:500,
  n:()=>Math.ceil(Ls()/.9),v:k=>'Colocar fila '+(k+1)+' de membrana',
- u(k){const z2=Ls()-k*.85,z1=Math.max(0,z2-.9);slopes().forEach((s,i)=>pop(bx(RL(),.003,z2-z1,M.under,0,.012+k*.0004,(z1+z2)/2,s),i*.1))}},
+ u(k){const z2=Ls()-k*.85,z1=Math.max(0,z2-.9);slopes().forEach((s,i)=>{const hx=hw(s,Ls()),o=fpoly(s,-hx,hx,z1,z2,.003,M.under,.012+k*.0004);if(o)pop(o,i*.1)})}},
 {id:'shingle',ph:4,t:'Tejas asfálticas (shingles)',d:'Pones las tejas una por una, hilera por hilera, empezando en el alero. Cada hilera se corre 6 in (escalonado) y tapa los clavos de la de abajo.',
  how:['Primero el starter strip en el alero, volando 1/4 a 3/4 in sobre el gotero.','Tejas de 3 tabs de 12 × 36 in: cada una queda con 5 in expuestas (exposure).','Escalonado: cada hilera empieza 6 in corrida respecto a la de abajo, para que las ranuras y juntas nunca queden en línea.','4 clavos por teja (6 en zonas de viento fuerte), justo en la línea de clavado, y alinea cada hilera con una línea de gis.'],
  tools:['Pistola de clavos para techo','Navaja','Línea de gis','Arnés'],mat:['Tejas asfálticas','Hilera de arranque','Clavos para techo'],safe:'Arnés obligatorio. No subas al techo con lluvia o rocío.',days:2,cost:4200,
  q:{p:'¿Desde dónde empiezas a poner tejas?',o:['Desde la cumbrera (ridge) hacia abajo','Desde el alero hacia arriba, con starter strip','De un lado del techo en franjas verticales'],c:1,why:'Cada fila tapa los clavos de la anterior y el agua escurre por encima. Empezando arriba, el agua se metería debajo.'},
  n:()=>nCourses()+1,v:k=>k?'Colocar hilera '+k+' de '+nCourses()+' (corrida '+((k-1)%6)*6+' in)':'Colocar starter strip en el alero',
- u(k){if(!k){shg();slopes().forEach((sl,i)=>pop(bx(RL(),.006,.2,M.shg,0,.013,Ls()-.09,sl),i*.1));return}course(k-1)}},
+ u(k){if(!k){shg();slopes().forEach((sl,i)=>{const hx=hw(sl,Ls()),o=fpoly(sl,-hx,hx,Ls()-.19,Ls()+.01,.006,M.shg,.013);if(o)pop(o,i*.1)});return}course(k-1)}},
 {id:'ridge',ph:4,t:'Caballete y ventilación',d:'Cierras la parte más alta del techo con el caballete, que también deja salir el aire caliente del ático.',
  how:['Corta una ranura de 1 in a cada lado de la cumbrera para ventilar.','Coloca la ventila de cumbrera.','Cubre con tejas de caballete una por una, cada una tapando 5 in de la anterior, empezando del lado contrario al viento dominante.','Clava fuera del viento dominante.'],
  tools:['Pistola de clavos','Sierra circular','Navaja'],mat:['Ventila de cumbrera','Tejas de caballete'],safe:'El punto más alto: asegura tu arnés al anclaje.',days:.5,cost:400,
- n:()=>1,v:()=>'Colocar ventila y caballete',u(){const y=RY()+.012;drop(bx(RL()-.3,.04,.28,M.dark,0,y-.02,0,roofG),0,1);let i=0;for(let x=-RL()/2+.17;x<RL()/2-.1;x+=EXP){const o=bx(.33,.022,.34,M.shgI1,x,y+.02,0,roofG);o.rotation.z=.05;drop(o,.3+(i++)*.02,.6)}}},
+ n:()=>1,v:()=>HIP?'Colocar ventila, caballete y tapas de las 4 cadenas (hips)':'Colocar ventila y caballete',u(){const y=RY()+.012;
+  if(HIP){const R0=RR(),zf=RD/2+OH,ey=RY()-zf*PT+.012;if(R0>.2)drop(bx(2*R0,.04,.28,M.dark,0,y-.02,0,roofF),0,1);if(R0>.05)capLine([-R0-.1,y,0],[R0+.1,y,0],.02,roofF,.3);[1,-1].forEach(sx=>[1,-1].forEach(sz=>capLine([sx*R0,y,0],[sx*(RW/2+OH),ey,sz*zf],.02,roofF,.5)));return}
+  drop(bx(RL()-.3,.04,.28,M.dark,0,y-.02,0,roofF),0,1);let i=0;for(let x=-RL()/2+.17;x<RL()/2-.1;x+=EXP){const o=bx(.33,.022,.34,M.shgI1,x,y+.02,0,roofF);o.rotation.z=.05;drop(o,.3+(i++)*.02,.6)}}},
 {id:'wrap',ph:5,t:'Barrera de humedad (house wrap)',d:'Envuelves los muros con una membrana que deja salir el vapor pero no deja entrar el agua.',
  how:['Empieza abajo y sube, para que cada capa traslape a la de abajo.','Traslapa 6 in en horizontal y 12 in en vertical.','Fija con grapas o clavos de botón.','En ventanas corta en forma de I y dobla las solapas hacia adentro.'],
  tools:['Engrapadora','Navaja','Cinta para house wrap'],mat:['House wrap','Cinta'],safe:'Con viento la membrana jala fuerte: trabaja en parejas.',days:1,cost:700,
@@ -789,17 +810,17 @@ const ALL=[
  q:{p:'¿Qué pendiente lleva un drenaje horizontal?',o:['Totalmente plano','1/4 in por cada pie hacia la salida','Lo más inclinado posible'],c:1,why:'Con 1/4 in por pie el agua arrastra los sólidos. Plano se tapa; muy inclinado, el agua se va y deja los sólidos atrás.'},
  n:()=>3,v:k=>['Instalar drenajes y vent stack (DWV)','Tender líneas PEX y water heater','Colocar tina y stub-outs'][k],
  u(k){const g=grp(world),fx=mepFix(),fl=FY;
-  if(k===0){const sl=S.fnd==='slab',cr=S.fnd==='crawl',B0=sl?.58:cr?WT-.02:ugY()+.58,pts=[],ryAt=z=>RY()-Math.abs(z)*.5;
+  if(k===0){const sl=S.fnd==='slab',cr=S.fnd==='crawl',B0=sl?.58:cr?WT-.02:ugY()+.58,pts=[],ryAt=(x,z)=>roofH(x,z);
    const P=b=>{const fl=b.fl,yc=fl+H,top=b.lv===NL;return{fl,yc,top,b0:b.lv===2?FY2-.13:B0,ya:yc+.12,yv:yc-.3,ha:top?Y0+.5:yc+.15,yj:top?Y0-.05:yc+.1}};
-   const boot=(x,z)=>{const ry=ryAt(z),bt=new T.Mesh(new T.BoxGeometry(.34,.012,.42),M.dark);bt.position.set(x,ry+.042,z);bt.rotation.x=(z<0?-1:1)*Math.atan(.5);bt.castShadow=true;roofG.add(bt);pop(bt,.5);
+   const boot=(x,z)=>{const ry=ryAt(x,z),[xl,zl]=toL(x,z),bg=grp(roofF,xl,ry,zl);bg.rotation.y=HIP&&Math.abs(xl)-RR()>Math.abs(zl)?(xl>0?1:-1)*Math.PI/2:zl<0?Math.PI:0;const bt=new T.Mesh(new T.BoxGeometry(.34,.012,.42),M.dark);bt.position.y=.042;bt.rotation.x=Math.atan(PT);bt.castShadow=true;bg.add(bt);pop(bt,.5);
     const cl=new T.Mesh(new T.CylinderGeometry(.055,.075,.12,14),M.dark);cl.position.set(x,ry+.1,z);roofG.add(cl);pop(cl,.5)};
    const riser=([x,z],[dx,dz],c)=>{tube([x,c.b0,z],[x,c.fl+.45,z],.035,M.pvc,g);tube([x,c.fl+.45,z],[x+dx*(TH/2+.08),c.fl+.45,z+dz*(TH/2+.08)],.025,M.pvc,g);tube([x,c.fl+.45,z],[x,c.ya-.13,z],.02,M.pvc,g)};
-   const toStack=([x,z],st,c)=>{const zh=(st[1]<0?-1:1)*Math.min(.9,Math.abs(st[1]));path([[x,c.ya-.13,z],[x,c.ha,z],[x,c.ha,zh],[st[0],c.ha,zh]],.02,M.pvc,g);tube([st[0],c.ha,zh],[st[0],c.yj,st[1]],.02,M.pvc,g)};
+   const toStack=([x,z],st,c)=>{const zh=(st[1]<0?-1:1)*Math.min(.9,Math.abs(st[1])),ha=c.top?Math.max(Y0+.1,Math.min(c.ha,ryAt(x,z)-.12,ryAt(x,zh)-.12,ryAt(st[0],zh)-.12)):c.ha;path([[x,c.ya-.13,z],[x,ha,z],[x,ha,zh],[st[0],ha,zh]],.02,M.pvc,g);tube([st[0],ha,zh],[st[0],c.yj,st[1]],.02,M.pvc,g)};
    fx.baths.forEach(b=>{const c=P(b),st=b.st;[[b.drain,.035],[b.wc,.05]].forEach(([[x,z],r])=>tube([x,c.b0,z],[x,c.fl+.02,z],r,M.pvc,g));riser(b.lw,b.vd,c);toStack(b.lw,st,c);
     tube([b.tubv[0],sl&&b.lv===1?c.fl+.02:c.b0,b.tubv[1]],[b.tubv[0],c.yv,b.tubv[1]],.02,M.pvc,g);tube([b.tubv[0],c.yv,st[1]],[st[0],c.yv,st[1]],.02,M.pvc,g);
-    if(c.top){tube([st[0],b.lv===2&&b.stk?FY2-.13:c.b0,st[1]],[st[0],ryAt(st[1])+.45,st[1]],.045,M.pvc,g);boot(st[0],st[1])}
+    if(c.top){tube([st[0],b.lv===2&&b.stk?FY2-.13:c.b0,st[1]],[st[0],ryAt(st[0],st[1])+.45,st[1]],.045,M.pvc,g);boot(st[0],st[1])}
     else if(b.up)tube([st[0],c.b0,st[1]],[st[0],FY2-.13,st[1]],.045,M.pvc,g);
-    else{const e=b.ew,zi=e.sg*(D/2-.7),yh=c.yc+.12;tube([st[0],c.b0,st[1]],[st[0],yh,st[1]],.045,M.pvc,g);path([[st[0],yh,st[1]],[st[0],yh,e.ez],[e.x,yh,e.ez],[e.x,Y0+.03,e.ez],[e.x,Y0+.25,zi],[e.x,ryAt(zi)+.45,zi]],.045,M.pvc,g);boot(e.x,zi)}
+    else{const e=b.ew,zi=e.sg*(D/2-.7),yh=c.yc+.12;tube([st[0],c.b0,st[1]],[st[0],yh,st[1]],.045,M.pvc,g);path([[st[0],yh,st[1]],[st[0],yh,e.ez],[e.x,yh,e.ez],[e.x,Y0+.03,e.ez],[e.x,Math.max(Y0+.05,Math.min(Y0+.25,ryAt(e.x,zi)-.12)),zi],[e.x,ryAt(e.x,zi)+.45,zi]],.045,M.pvc,g);boot(e.x,zi)}
     if(b.lv===2){[b.drain,b.wc,b.lw,b.tubv].forEach(([x,z])=>path([[x,c.b0,z],[x,c.b0,st[1]],[st[0],c.b0,st[1]]],.04,M.pvc,g));
      if(b.ew){const e=b.ew;path([[st[0],c.b0,st[1]],[st[0],c.b0,e.ez],[e.x,c.b0,e.ez],[e.x,FY-.1,e.ez],[e.x,FY-.1,e.ezi],[e.x,sl?FY-.1:B0,e.ezi]],.05,M.pvc,g);pts.push([e.x,e.ezi])}}
     else pts.push(b.drain,b.wc,b.lw,b.tubv,b.st)});
@@ -862,9 +883,10 @@ const ALL=[
  q:{p:'¿Para qué sirve que el soffit sea ventilado?',o:['Solo se ve mejor','Deja entrar aire al ático por abajo, que sale por la ventila de cumbrera, y así no se juntan calor ni humedad','Para que entren menos insectos'],c:1,why:'La ventilación del ático entra por el soffit y sale por la cumbrera. Sin ella se pudre el OSB, se forma hielo en el alero y se calienta la casa.'},
  n:()=>2,v:k=>k?'Colocar soffit ventilado y rakes':'Forrar el sub-fascia (fascia)',
  u(k){const ys=Y0-.25;
-  if(!k){const zf=D/2+OH,ey=RY()-zf*.5;[1,-1].forEach((sg,i)=>pop(bx(RL()+.01,.22,.012,M.trim,0,ey-.205,sg*(zf+.046),roofG),i*.15))}
-  else{[1,-1].forEach((sg,i)=>{const sf=texMat(TX.soffit,'#f4f3ee',(W+2*OG)/.15,1);pop(bx(W+2*OG,.012,OH+.02,sf,0,ys-.012,sg*(D/2+.04+OH/2)),i*.2)});
-   slopes().forEach((sl,i)=>[1,-1].forEach(sg=>{pop(bx(.03,.2,Ls(),M.trim,sg*(RL()/2-.015),-.2,Ls()/2,sl),.3+i*.2);pop(bx(OG,.012,Ls(),M.trim,sg*(W/2+OG/2),-.2,Ls()/2,sl),.4+i*.2)}))}}},
+  if(!k){const zf=RD/2+OH,ey=RY()-zf*PT;[1,-1].forEach((sg,i)=>{pop(bx(RL()+.01,.22,.012,M.trim,0,ey-.205,sg*(zf+.046),roofF),i*.15);if(HIP)pop(bx(.012,.22,RD+2*OH+.1,M.trim,sg*(RW/2+OH+.046),ey-.205,0,roofF),.3+i*.15)})}
+  else{const lw=HIP?RW+2*OH:RW+2*OG;[1,-1].forEach((sg,i)=>{const sf=texMat(TX.soffit,'#f4f3ee',lw/.15,1);pop(bx(lw,.012,OH+.02,sf,0,ys-.012,sg*(RD/2+.04+OH/2),roofF),i*.2);
+    if(HIP){const t=TX.soffit.clone();t.needsUpdate=true;t.center.set(.5,.5);t.rotation=Math.PI/2;t.repeat.set(RD/.15,1);pop(bx(OH+.02,.012,RD+.1,mat('#f4f3ee',{map:t}),sg*(RW/2+.04+OH/2),ys-.012,0,roofF),.3+i*.2)}});
+   if(!HIP)slopes().forEach((sl,i)=>[1,-1].forEach(sg=>{pop(bx(.03,.2,Ls(),M.trim,sg*(RL()/2-.015),-.2,Ls()/2,sl),.3+i*.2);pop(bx(OG,.012,Ls(),M.trim,sg*(RW/2+OG/2),-.2,Ls()/2,sl),.4+i*.2)}))}}},
 {id:'siding',ph:7,t:'Revestimiento exterior (siding)',d:'Elige el color y reviste los muros con tablas horizontales. Al final pones molduras en esquinas y alrededor de puertas y ventanas.',
  how:['Coloca una tira de arranque nivelada en la parte baja.','Instala las tablas de abajo hacia arriba, traslapando 1 1/4 in.','Clava en la parte de arriba de cada tabla, sin apretar de más (el material se dilata).','Termina con molduras en esquinas, ventanas y puertas.'],
  tools:['Sierra ingletadora','Nivel','Pistola de clavos','Gis'],mat:['Siding de fibrocemento (fiber cement) o vinyl','Trim','Clavos galvanizados'],safe:'Al cortar fibrocemento usa N95 y sierra con aspiradora: OSHA regula el polvo de sílice.',days:4,cost:5500,
@@ -896,7 +918,7 @@ const ALL=[
 {id:'attic',ph:8,t:'Aislamiento del ático (blown-in)',d:'Con el techo de drywall puesto, soplas aislamiento suelto sobre el techo, dentro del ático. (Con «Ocultar techo» ves el interior.)',
  how:['Coloca baffles en cada espacio junto al soffit para que el aislamiento no tape la ventilación.','Sopla fibra de vidrio o celulosa hasta R-38 a R-60 según tu zona (unas 13 a 20 in).','Pon reglas de profundidad (depth markers) para que el inspector vea el espesor.','Aísla y sella la tapa de acceso al ático.'],
  tools:['Máquina sopladora','Reglas de profundidad'],mat:['Fibra suelta o celulosa','Baffles de ventilación'],safe:'Pisa solo sobre las vigas: el drywall del techo no aguanta a una persona.',days:1,cost:1400,
- n:()=>1,v:()=>'Soplar aislamiento en el ático',u(){const g=grp(roofG),dd=D-2*TH-1.2;bx(W-2*TH,.28,dd,M.blown,0,Y0,0,g);[1,-1].forEach(sg=>bx(W-2*TH,.12,.6,M.blown,0,Y0,sg*(dd/2+.3),g));grow(g,0,1.4)}},
+ n:()=>1,v:()=>'Soplar aislamiento en el ático',u(){const g=grp(roofG),c=.5,x0=-W/2+TH,x1=W/2-TH,z0=-D/2+TH,z1=D/2-TH;for(let x=x0;x<x1-.01;x+=c)for(let z=z0;z<z1-.01;z+=c){const xa=Math.min(x1,x+c),za=Math.min(z1,z+c),h=Math.max(.03,Math.min(.28,Math.min(roofH(x,z),roofH(xa,z),roofH(x,za),roofH(xa,za))-Y0-.12));bx(xa-x,h,za-z,M.blown,(x+xa)/2,Y0,(z+za)/2,g)}grow(g,0,1.4)}},
 {id:'paint',ph:8,t:'Pintura interior',d:'Das una mano de primer a todo el drywall y luego pintas: techo blanco y muros del color que elijas.',
  how:['Limpia el polvo del lijado y tapa pisos y ventanas.','Una mano de primer (PVA) sobre el drywall nuevo para sellar el mud.','Techo primero, con rodillo y extensión; luego los muros.','Dos manos de pintura látex: eggshell en recámaras y sala, semi-gloss en baño y cocina.'],
  tools:['Rodillos y extensiones','Brochas','Charola','Rociador (airless sprayer)','Cinta de pintor'],mat:['Primer PVA','Pintura látex','Cinta y plástico'],safe:'Ventila bien y usa lentes cuando pintes el techo.',days:4,cost:4200,
@@ -991,6 +1013,13 @@ const ALL=[
 ];
 
 ALL.find(s=>s.id==='win').cost=0;
+[['truss','Si el techo es de cuatro aguas (hip), el paquete trae trusses comunes en el centro, trusses de cadera (step-down) con la cuerda de arriba plana que van bajando hacia los extremos, y jacks en las esquinas.'],
+ ['rafters','Si el techo es de cuatro aguas (hip): la cumbrera es más corta, de las puntas bajan 4 hip rafters a las esquinas y los jack rafters van del muro al hip rafter.'],
+ ['deck','En cuatro aguas (hip) las hojas se cortan en diagonal a lo largo de cada cadera (hip).'],
+ ['shingle','En cuatro aguas (hip) cada hilera se corta en diagonal en la cadera, y luego se tapa con tejas de caballete.'],
+ ['truss','En caídas de 8/12 o más el truss lleva talón alto (raised heel): así el alero y el soffit quedan arriba de las ventanas y cabe el aislamiento sobre el muro.'],
+ ['eave','En cuatro aguas (hip) el box eave da la vuelta completa: no hay rakes ni gables.'],
+ ['plan','La caída (pitch) se escribe como 6/12: el techo sube 6 in por cada 12 in horizontales. Los shingles necesitan mínimo 2/12, y de 2/12 a 4/12 llevan doble underlayment (IRC R905.2).']].forEach(([id,t])=>ALL.filter(s=>s.id===id).forEach(s=>s.how.push(t)));
 const COSTX={win:()=>450*allOps('win').length,door:()=>900*allOps('door').length};
 function stepCost(st){return(COSTX[st.id]?COSTX[st.id]()/fac():st.cost)}
 function budget(){return STEPS.reduce((a,s)=>a+stepCost(s)*fac(),0)}
@@ -1048,6 +1077,8 @@ function planUI(ed){return `<div class="box" style="margin-bottom:10px"><h3>${S.
  <div class="sizes" role="group" aria-label="Tamaño">${Object.entries(SIZES).map(([k,z])=>`<button data-size="${k}" aria-pressed="${!S.custom&&S.size===k}" ${ed&&!S.custom?'':'disabled'}><b>${z.n}</b>${z.ft} · ${z.sf} sq ft</button>`).join('')}</div>
  <div class="sizes" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Techo">${Object.entries(ROOFS).map(([k,f])=>`<button data-roof="${k}" aria-pressed="${S.roof===k}" ${ed?'':'disabled'}><b>${f.n}</b>${f.d}</button>`).join('')}</div>
  <div class="sizes" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Pisos">${[[1,'1 piso','Casa de una sola planta'],[2,'2 pisos','Planta baja y planta alta, con escalera']].map(([k,n,d])=>`<button data-st="${k}" aria-pressed="${NL===k}" ${ed?'':'disabled'}><b>${n}</b>${d}</button>`).join('')}</div>
+ <div class="sizes" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Estilo de techo">${Object.entries(RSTY).map(([k,f])=>`<button data-rs="${k}" aria-pressed="${(S.rstyle||'gable')===k}" ${ed?'':'disabled'}><b>${f.n}</b>${f.d}</button>`).join('')}</div>
+ <div class="sizes" style="grid-template-columns:repeat(6,minmax(0,1fr))" role="group" aria-label="Caída del techo (pitch)">${PITCHES.map(v=>`<button data-pitch="${v}" aria-pressed="${(S.pitch||6)===v}" ${ed?'':'disabled'}><b>${v}/12</b>${Math.round(Math.atan(v/12)*180/Math.PI)}°</button>`).join('')}</div>
  <div class="sizes" role="group" aria-label="Cimentación">${Object.entries(FND).map(([k,f])=>`<button data-fnd="${k}" aria-pressed="${S.fnd===k}" ${ed?'':'disabled'}><b>${f.n}</b>${f.d}</button>`).join('')}</div>
  <svg id="plan" role="img" aria-label="Plano de planta"></svg><div class="legend">${ed&&!S.custom?'Toca un hueco para cambiar: vacío, ventana (V), puerta (P). ':''}${NL===2&&!(S.custom&&S.custom.l2&&S.custom.l2.ops.length)?'En la planta alta las ventanas van arriba de los huecos de abajo. ':''}${allOps('win').length} ventanas · ${allOps('door').length} puertas</div>`}
 function drawPlan(){const sv=$('#plan');if(!sv)return;const m=1.4,ed=S.step===0&&S.prog===0;
@@ -1075,6 +1106,8 @@ $('#card').addEventListener('click',e=>{const b=e.target.closest('button,[data-s
  if(b.dataset.view!=null){view=+b.dataset.view;return render()}
  if(b.dataset.ed&&S.step===0&&S.prog===0){if(b.dataset.ed==='1')return openEditor();S.custom=null;setDims();buildSite();camPhase(0);save();return render()}
  if(b.dataset.roof&&S.step===0&&S.prog===0){S.roof=b.dataset.roof;refreshSteps();save();return render()}
+ if(b.dataset.rs&&S.step===0&&S.prog===0){S.rstyle=b.dataset.rs;setDims();buildSite();camPhase(0);save();return render()}
+ if(b.dataset.pitch&&S.step===0&&S.prog===0){S.pitch=+b.dataset.pitch;setDims();save();render();if(S.pitch<=4)toast('Con 4/12 los shingles van con una capa de underlayment; de 2/12 a menos de 4/12 el IRC pide doble capa, y abajo de 2/12 no se permiten shingles.');return}
  if(b.dataset.st&&S.step===0&&S.prog===0){S.stories=+b.dataset.st;RCACHE=null;setDims();refreshSteps();buildSite();camPhase(0);save();render();if(NL===2&&S.custom&&!S.custom.l2)toast('Abre «Editar mi plano» y en «Planta alta» calca el 2º piso. Si no, se copia la distribución de abajo.');return}
  if(b.dataset.fnd&&S.step===0&&S.prog===0){S.fnd=b.dataset.fnd;setDims();refreshSteps();buildSite();camPhase(0);save();return render()}
  if(b.dataset.size&&S.step===0&&S.prog===0&&!S.custom){S.size=b.dataset.size;S.slots=defSlots(S.size);setDims();buildSite();camPhase(0);save();return render()}
