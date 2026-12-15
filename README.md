@@ -68,3 +68,7 @@ Los botones **Planta baja** y **Planta alta** siempre están en el editor (si ca
 - En **otra hoja o página del PDF**: «Subir hoja de la planta alta», marca su escala y su contorno.
 
 En cada planta se ven tenues los muros de la otra, alineados, para que cuadren escaleras, baños y muros de carga.
+
+## Escalera del plano
+
+Con la herramienta **Escalera** del editor eliges la forma (recta, en L o en U), marcas el hueco y tocas donde empieza a subir. La obra arma esa escalera con zancos, huellas, descanso y pasamanos, y deja el hueco con barandal en el piso de arriba en ese mismo lugar.

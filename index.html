@@ -404,7 +404,28 @@ function digWork(k,cs,sc){const sd=SIDES[k];
   const along=sd.nz?W/2-1:D/2-1,pl=new T.Mesh(new T.ConeGeometry(1.3*sc,1.1*sc,9),mat('#7d5d3e',{flatShading:true}));
   pl.position.set(sd.nx*(W/2+2.2)+(sd.nz?along:0),.55*sc,sd.nz*(D/2+2.2)+(sd.nx?-along:0));pl.castShadow=true;world.add(pl);PILES.push(pl);pop(pl,1.4);
   if(k===3)later(()=>tween(1.2,e=>{EX.position.x+=(LX+9-EX.position.x)*e*.3;if(e>=1)EX.visible=false}),2.6)}
-function stairBox(lv){const p=pt('escalera'),SLn=NL===2?3.7*(H+FS)/2.694:3.3;let x0=-W/2+.3,sd=1;if(p){x0=Math.max(-W/2+.3,Math.min(W/2-SLn-.3,p[0]-SLn/2));sd=p[1]<0?-1:1}const zh=sd*(D/2-1.15),x1=x0+SLn;
+function stairGeo(r,shape,sp){const lx=r[1]-r[0],lz=r[3]-r[2],ux=lx>=lz,Lu=ux?lx:lz,Lv=ux?lz:lx,cu=ux?(r[0]+r[1])/2:(r[2]+r[3])/2,cv=ux?(r[2]+r[3])/2:(r[0]+r[1])/2,P=(u,v)=>ux?[u,v]:[v,u],
+ su=(ux?sp[0]:sp[1])>=cu?1:-1,sv=(ux?sp[1]:sp[0])>=cv?1:-1,uS=cu+su*Lu/2,uF=cu-su*Lu/2,F=[],Ld=[],fl=(a,du,dv,len,w)=>F.push({a,d:P(du,dv),len,w}),rr=(a,b)=>[Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1])];
+ if(shape==='U'){const w=Lv/2;fl(P(uS,cv+sv*w/2),-su,0,Lu-w,w);Ld.push(rr(P(uF,cv-Lv/2),P(uF+su*w,cv+Lv/2)));fl(P(uF+su*w,cv-sv*w/2),su,0,Lu-w,w)}
+ else if(shape==='L'){const w=Math.min(Lv/2,Lu*.4);fl(P(uS,cv+sv*(Lv/2-w/2)),-su,0,Lu-w,w);Ld.push(rr(P(uF,cv+sv*Lv/2),P(uF+su*w,cv+sv*(Lv/2-w))));fl(P(uF+su*w/2,cv+sv*(Lv/2-w)),0,-sv,Lv-w,w)}
+ else fl(P(uS,cv),-su,0,Lu,Lv);
+ return{F,Ld,r}}
+const CST=()=>S.custom&&S.custom.stair&&NL===2?S.custom.stair:null;
+function stairBuild(k,G,ya,yb){const n=Math.ceil((yb-ya)/.19),rh=(yb-ya)/n,T=G.F.reduce((a,f)=>a+f.len,0);let used=0;const ms=G.F.map((f,i)=>{const m=i===G.F.length-1?Math.max(1,n-used):Math.max(1,Math.round(n*f.len/T));used+=m;return m});
+ const cx=(G.r[0]+G.r[1])/2,cz=(G.r[2]+G.r[3])/2;let y=ya,dl=0;
+ G.F.forEach((f,i)=>{const m=ms[i],run=f.len/m,[dx,dz]=f.d,px=-dz,pz=dx,ax=dx!==0,yS=y,yE=y+m*rh,e=[f.a[0]+dx*f.len,f.a[1]+dz*f.len];
+  if(k===0){const g=grp(world);[-1,1].forEach(sg=>{const ox=px*sg*(f.w/2-.04),oz=pz*sg*(f.w/2-.04);beam([f.a[0]+ox,yS+.1,f.a[1]+oz],[e[0]+ox,yE-.12,e[1]+oz],.04,.28,M.wood2,g)});drop(g,i*.4,1.5)}
+  if(k===1){for(let j=1;j<=m;j++){const g=grp(world),c=(j-.5)*run,cr=(j-1)*run;bx(ax?run+.03:f.w,.03,ax?f.w:run+.03,M.wood,f.a[0]+dx*c,yS+j*rh-.03,f.a[1]+dz*c,g);bx(ax?.02:f.w,rh,ax?f.w:.02,M.wood2,f.a[0]+dx*cr,yS+(j-1)*rh,f.a[1]+dz*cr,g);drop(g,(dl++)*.04,.8)}
+   const L=G.Ld[i];if(L){const g=grp(world),hy=yE;bx(L[1]-L[0],.04,L[3]-L[2],M.wood,(L[0]+L[1])/2,hy-.04,(L[2]+L[3])/2,g);[[L[0]+.05,L[2]+.05],[L[1]-.05,L[2]+.05],[L[0]+.05,L[3]-.05],[L[1]-.05,L[3]-.05]].forEach(([x,z])=>bx(.09,hy-.04-ya,.09,M.wood2,x,ya,z,g));drop(g,(dl++)*.04,.8)}}
+  if(k===2){const g=grp(world),q=[f.a[0]+px*f.w/2,f.a[1]+pz*f.w/2],sg=Math.hypot(q[0]-cx,q[1]-cz)>=Math.hypot(f.a[0]-px*f.w/2-cx,f.a[1]-pz*f.w/2-cz)?1:-1,ox=px*sg*(f.w/2-.05),oz=pz*sg*(f.w/2-.05);
+   beam([f.a[0]+ox,yS+.9,f.a[1]+oz],[e[0]+ox,yE+.9,e[1]+oz],.05,.05,M.wood2,g);bx(.05,.9,.05,M.wood2,f.a[0]+ox,yS,f.a[1]+oz,g);pop(g,i*.2)}
+  y=yE});return ms}
+function stairRails(G,yb,g){const r=G.r,f=G.F[G.F.length-1],e=[f.a[0]+f.d[0]*f.len,f.a[1]+f.d[1]*f.len],near=(a,b)=>Math.abs(a-b)<.06;
+ const ED=[[[r[0],r[2]],[r[1],r[2]]],[[r[0],r[3]],[r[1],r[3]]],[[r[0],r[2]],[r[0],r[3]]],[[r[1],r[2]],[r[1],r[3]]]];
+ ED.forEach(([a,b])=>{const hz=a[1]===b[1];if(hz?Math.abs(a[1])>D/2-TH-.25:Math.abs(a[0])>W/2-TH-.25)return;let segs=[[hz?a[0]:a[1],hz?b[0]:b[1]]];
+  if(hz?near(e[1],a[1])&&f.d[0]===0:near(e[0],a[0])&&f.d[1]===0){const c=hz?e[0]:e[1],h=f.w/2;segs=[[segs[0][0],c-h],[c+h,segs[0][1]]]}
+  segs.forEach(([u0,u1])=>{if(u1-u0>.15)rail(hz?[u0,a[1]]:[a[0],u0],hz?[u1,a[1]]:[a[0],u1],yb,g)})})}
+function stairBox(lv){if(lv===2&&CST()){const c=CST();return{custom:true,hole:c.r.slice()}}const p=pt('escalera'),SLn=NL===2?3.7*(H+FS)/2.694:3.3;let x0=-W/2+.3,sd=1;if(p){x0=Math.max(-W/2+.3,Math.min(W/2-SLn-.3,p[0]-SLn/2));sd=p[1]<0?-1:1}const zh=sd*(D/2-1.15),x1=x0+SLn;
  if(!lv&&NL===2){const zb=zh-sd*1.15;return{x0,x1,zh:zb,sd,hole:sd>0?[x0,x1,zb+.08,zh+.02]:[x0,x1,zh-.02,zb-.08],zs:sd>0?[zb+.1,zh-.06]:[zh+.06,zb-.1]}}
  return{x0,x1,zh,sd,hole:sd>0?[x0,x0+3.3,zh+.08,D/2+.1]:[x0,x0+3.3,-D/2-.1,zh-.08],zs:sd>0?[zh+.1,D/2-.26]:[-D/2+.26,zh-.1]}}
 function innerWalls(lv){if(lv===2){const l2=S.custom&&S.custom.l2;let a;if(l2&&l2.inner&&l2.inner.length)a=l2.inner.map((w,i)=>({n:(i+1)+' de '+l2.inner.length,L:w.L,ry:w.ry,x:w.x,z:w.z,ops:w.ops.map(o=>({u:o.u,type:'door',a:o.u-o.w/2,b:o.u+o.w/2,bot:0,top:2.1}))}));
@@ -693,7 +714,8 @@ const ALL=[
  tools:['Escuadra de carpintero','Sierra circular','Nivel','Taladro'],mat:['2x12 para stringers','Huellas y peraltes','Pasamanos','Balaustres'],safe:'Pon barandal temporal en el hueco de arriba hasta que esté el definitivo.',days:2,cost:3200,
  q:{p:'¿Qué altura libre (headroom) pide el IRC sobre la escalera?',o:['5 ft','6 ft 8 in en toda la escalera','No hay mínimo'],c:1,why:'Con menos de 6 ft 8 in la gente se pega en la cabeza con el piso de arriba. Por eso el hueco tiene que ser largo.'},
  n:()=>3,v:k=>['Colocar los stringers','Colocar huellas y peraltes','Pasamanos y barandal del hueco de arriba'][k],
- u(k){const st=stairBox(2),n=Math.ceil((FY2-FY)/.19),rh=(FY2-FY)/n,run=(st.x1-st.x0)/(n-1),zs=st.zs,zc=(zs[0]+zs[1])/2,wd=zs[1]-zs[0]+.06;
+ u(k){const C=CST();if(C){const G=stairGeo(C.r,C.shape,C.sp);stairBuild(k,G,FY,FY2);if(k===2){const g2=grp(LV2);stairRails(G,FY2,g2);pop(g2,.3)}return}
+  const st=stairBox(2),n=Math.ceil((FY2-FY)/.19),rh=(FY2-FY)/n,run=(st.x1-st.x0)/(n-1),zs=st.zs,zc=(zs[0]+zs[1])/2,wd=zs[1]-zs[0]+.06;
   if(k===0){const g=grp(world);zs.forEach(z=>beam([st.x0-.15,FY+.12,z],[st.x1,FY2-.12,z],.04,.28,M.wood2,g));drop(g,0,1.5)}
   if(k===1){for(let i=1;i<n;i++){const g=grp(world),xc=st.x0+(i-.5)*run;bx(run+.03,.03,wd,M.wood,xc,FY+i*rh-.03,zc,g);bx(.02,rh,wd,M.wood2,st.x0+(i-1)*run,FY+(i-1)*rh,zc,g);drop(g,i*.05,.8)}}
   if(k===2){const g=grp(world),z=st.sd>0?zs[0]-.05:zs[1]+.05;beam([st.x0-.1,FY+.95,z],[st.x1,FY2+.9,z],.05,.05,M.wood2,g);bx(.05,.95,.05,M.wood2,st.x0-.1,FY,z,g);pop(g);
@@ -1026,6 +1048,7 @@ ALL.find(s=>s.id==='win').cost=0;
  ['shingle','En cuatro aguas (hip) cada hilera se corta en diagonal en la cadera, y luego se tapa con tejas de caballete.'],
  ['truss','En caídas de 8/12 o más el truss lleva talón alto (raised heel): así el alero y el soffit quedan arriba de las ventanas y cabe el aislamiento sobre el muro.'],
  ['eave','En cuatro aguas (hip) el box eave da la vuelta completa: no hay rakes ni gables.'],
+ ['stairs2','Si el plano trae la escalera en L o en U, lleva un descanso (landing) a media altura: el IRC pide que mida por lo menos lo mismo que el ancho de la escalera y máximo 12 ft de altura entre descansos.'],
  ['walls','La altura de muro sale de la elevación del plano: para muros de 8 ft se usan studs precortados de 92 5/8 in, de 9 ft de 104 5/8 in y de 10 ft de 116 5/8 in. Con las 3 placas (bottom plate y doble top plate) da la altura exacta.'],
  ['plan','En el plano, la elevación muestra la altura del piso terminado al top plate y la caída del techo (el triangulito con 12 y el número, como 6/12). El roof plan muestra qué extremos son gable, hip o dutch.'],
  ['plan','Si tu plano trae techos combinados, cada extremo puede ser gable, hip o dutch hip (holandés): el dutch hip es un hip con un gable chico arriba, con su propio OSB y siding.'],
@@ -1164,19 +1187,19 @@ ib.addEventListener('click',async()=>{
 /* ---------- editor de plano ---------- */
 const IMGKEY='smartconstruct-plan-img',FTM=.3048;
 let E=null;const ed=$('#ed'),ecv=$('#ecv'),eg=ecv.getContext('2d');
-const TOOLS=[['scale','1. Escala'],['rect','2. Contorno'],['wall','3. Muro interior'],['door','Puerta'],['win','Ventana'],['room','Áreas'],['roof','Techo'],['elev','Elevación'],['del','Borrar'],['pan','Mover']];
-const HELP={roof:'Calca el techo como viene en el plano de techo (roof plan): toca cada extremo para cambiarlo entre gable, hip y dutch hip, y elige la caída (pitch) que dice el plano, por ejemplo 6/12.',elev:'Sube la hoja de la elevación (frente o lado). Marca la escala con una cota, y luego toca la línea del piso terminado, la del top plate (donde termina el muro) y la punta de la cumbrera. Con eso saco la altura de los muros y la caída del techo.',scale:'Toca dos puntos del plano que tengan una medida conocida (por ejemplo, una cota de 32 ft) y escribe esa medida.',rect:'Toca una esquina de la casa y luego la esquina opuesta. El lado de abajo del plano es el frente (la calle).',
+const TOOLS=[['scale','1. Escala'],['rect','2. Contorno'],['wall','3. Muro interior'],['door','Puerta'],['win','Ventana'],['room','Áreas'],['stair','Escalera'],['roof','Techo'],['elev','Elevación'],['del','Borrar'],['pan','Mover']];
+const HELP={stair:'Calca la escalera: elige su forma (recta, en L o en U), toca dos esquinas opuestas del hueco de la escalera y luego toca donde está el primer escalón (donde empieza a subir). Puedes marcarla en la planta baja o en la alta.',roof:'Calca el techo como viene en el plano de techo (roof plan): toca cada extremo para cambiarlo entre gable, hip y dutch hip, y elige la caída (pitch) que dice el plano, por ejemplo 6/12.',elev:'Sube la hoja de la elevación (frente o lado). Marca la escala con una cota, y luego toca la línea del piso terminado, la del top plate (donde termina el muro) y la punta de la cumbrera. Con eso saco la altura de los muros y la caída del techo.',scale:'Toca dos puntos del plano que tengan una medida conocida (por ejemplo, una cota de 32 ft) y escribe esa medida.',rect:'Toca una esquina de la casa y luego la esquina opuesta. El lado de abajo del plano es el frente (la calle).',
  wall:'Toca el inicio y el final de cada muro interior. Se acomodan rectos (horizontal o vertical).',door:'Toca sobre un muro (exterior o interior) donde va la puerta.',win:'Toca sobre un muro exterior donde va la ventana.',room:'Elige el tipo de área o equipo (escalera, panel eléctrico, water heater, furnace), escribe el nombre como viene en el plano y toca dentro de ese cuarto o en el punto donde va. Así la cocina, los baños y las recámaras llevan sus instalaciones donde van.',del:'Toca un muro interior, una puerta, una ventana o el nombre de un área para borrarlo.',pan:'Arrastra para mover el plano. Usa + y − para acercar.'};
 function blankDraft(){return{roof:null,el:null,img:false,iw:1000,ih:800,scale:.1,sp:null,rect:null,inner:[],ops:[],rooms:[],other:{inner:[],ops:[],rooms:[]},curLv:1,rt:'rec',dw:3,ww:4}}
 const SK=['img','iw','ih','scale','sp','spft','rect','same'],pick=o=>{const r={};SK.forEach(k=>r[k]=o[k]);return r},two=()=>S.stories===2||!!(E&&E.two),rc=r=>[(r[0]+r[2])/2,(r[1]+r[3])/2];
-function swapLv(){const d=E.d,c={inner:d.inner,ops:d.ops,rooms:d.rooms};Object.assign(d,d.other);d.other=c;
+function swapLv(){const d=E.d,o=d.other||{inner:[],ops:[],rooms:[]},c={inner:d.inner,ops:d.ops,rooms:d.rooms,stair:d.stair||null};Object.assign(d,o);d.stair=o.stair||null;d.other=c;
  if(d.sh2){if((d.curLv||1)===1){d.sh1=pick(d);Object.assign(d,d.sh2);if(d.same)Object.assign(d,{img:d.sh1.img,iw:d.sh1.iw,ih:d.sh1.ih,scale:d.sh1.scale,sp:d.sh1.sp,spft:d.sh1.spft})}else{d.sh2=pick(d);Object.assign(d,d.sh1);delete d.sh1}}
  d.curLv=3-(d.curLv||1)}
 function curImg(){const d=E.d;return d.curLv===2&&d.sh2&&!d.same?E.img2:E.img}
 function own2(mode){const d=E.d;if(d.curLv!==2)return;push();if(!d.sh2)d.sh1=pick(d);d.sh2=d.sh2||{};
  if(mode==='same'){Object.assign(d,pick(d.sh1),{same:true,rect:null});E.tool='rect';toast('Toca una esquina de la planta alta en la hoja y luego la opuesta. Debe medir lo mismo que la planta baja.','ok')}
- d.inner=[];d.ops=[];d.rooms=[];E.pts=[];fit();edUI();draw()}
-function shared2(){const d=E.d;if(d.curLv!==2||!d.sh2)return;push();Object.assign(d,d.sh1);delete d.sh1;d.sh2=null;d.inner=[];d.ops=[];d.rooms=[];E.img2=null;E.tool='wall';E.pts=[];fit();edUI();draw();toast('La planta alta usa otra vez el mismo contorno que la baja.')}
+ d.inner=[];d.ops=[];d.rooms=[];d.stair=null;E.pts=[];fit();edUI();draw()}
+function shared2(){const d=E.d;if(d.curLv!==2||!d.sh2)return;push();Object.assign(d,d.sh1);delete d.sh1;d.sh2=null;d.inner=[];d.ops=[];d.rooms=[];d.stair=null;E.img2=null;E.tool='wall';E.pts=[];fit();edUI();draw();toast('La planta alta usa otra vez el mismo contorno que la baja.')}
 function switchLv(n){const d=E.d;if((d.curLv||1)===n)return;if(n===2)E.two=true;push();swapLv();E.pts=[];if(E.tool==='elev'||E.tool==='roof')E.tool='wall';if(d.sh2&&n===2){if(!d.same&&!d.sp)E.tool='scale';else if(!d.rect)E.tool='rect'}else if(E.tool==='scale'||E.tool==='rect')E.tool='wall';d.rn=rSug(d.rt);fit();edUI();draw();
  toast(n===2?(d.sh2?'Planta alta: tiene su propio contorno en el plano. Calca sus muros, ventanas y áreas.':'Planta alta: calca muros, ventanas y áreas del 2º piso. Si en tu plano la planta alta está en otra parte de la hoja o en otra hoja, usa los botones de arriba.'):'Planta baja.')}
 function rSug(t){const n=E.d.rooms.filter(r=>r.type===t).length;return t==='rec'?'Recámara '+(n+1):(n?RT[t]+' '+(n+1):RT[t])}
@@ -1196,6 +1219,7 @@ function edUI(){const d=E.d;
  if(E.tool==='scale'&&E.pts.length===2)x=`<label>Medida real <input id="eft" type="number" min="1" step="0.5" inputmode="decimal" value="${d.spft||''}" placeholder="ft"> ft</label><button id="eap" class="pri">Aplicar escala</button>`;
  if(E.tool==='door')x=`<label>Ancho <input id="edw" type="number" min="2" max="8" step="0.5" value="${d.dw}"> ft</label>`;
  if(E.tool==='room')x=`<label>Área o equipo <select id="ert">${Object.entries(RT).map(([k,n])=>`<option value="${k}"${d.rt===k?' selected':''}>${n}</option>`).join('')}</select></label><label>Nombre <input id="ern" maxlength="24" value="${esc(d.rn||'')}" placeholder="Como dice el plano"></label>`;
+ if(E.tool==='stair')x=`<label>Forma <select id="esh">${[['I','Recta'],['L','En L (con descanso)'],['U','En U (con descanso)']].map(([k,n])=>`<option value="${k}"${(E.sh||'U')===k?' selected':''}>${n}</option>`).join('')}</select></label><span>${E.pts.length===0?'Toca una esquina del hueco.':E.pts.length===1?'Toca la esquina opuesta.':'Toca donde está el primer escalón.'}${d.stair?' (Ya hay una escalera marcada en esta planta; si marcas otra, la reemplaza.)':''}</span>`;
  if(E.tool==='roof')x=`<label>Caída (pitch) <select id="epi">${PITCHES.map(v=>`<option value="${v}"${d.roof.pitch===v?' selected':''}>${v}/12</option>`).join('')}</select></label><span>Extremo ${eLbl(-1)}: ${RSN[d.roof.n]} · Extremo ${eLbl(1)}: ${RSN[d.roof.p]}</span>`;
  if(E.tool==='elev'){const el=SF(),o=elCalc();x=`<label class="sec up">Subir elevación<input id="efile2" type="file" accept="image/*,application/pdf,.pdf" hidden></label><label>Página del PDF <input id="epg" type="number" min="1" step="1" value="${E.pg||2}"></label>${el.img?`<label>Marcar <select id="emk">${MKS.map(([k,n])=>`<option value="${k}"${el.mk===k?' selected':''}>${n}${k!=='scale'&&el[k]!=null?' ✓':''}</option>`).join('')}</select></label>`:''}${el.mk==='scale'&&E.pts.length===2?`<label>Medida real <input id="eft2" type="number" min="1" step="0.5" inputmode="decimal" value="${el.spft||''}" placeholder="ft"> ft</label><button id="eap2" class="pri">Aplicar escala</button>`:''}<span>${o.wh?`Muros: ${o.wh} ft`:'Muros: sin medir'} · ${o.pitch?`Caída: ${o.pitch}/12`:'Caída: sin medir'}</span>`}
  if(E.tool==='win')x=`<label>Ancho <input id="eww" type="number" min="1" max="10" step="0.5" value="${d.ww}"> ft</label>`;
@@ -1242,11 +1266,14 @@ function edClick(sx,sy){const p=toI(sx,sy),d=E.d,t=E.tool;
   push();d.ops.push({type:t,x:n.q[0],y:n.q[1],ext:n.ext||null,inner:n.inner==null?null:n.inner,w:t==='door'?d.dw:d.ww});edUI();return draw()}
  if(t==='room'){if(!d.rect)return toast('Primero marca el contorno de la casa.','bad');const x0=Math.min(d.rect[0],d.rect[2]),x1=Math.max(d.rect[0],d.rect[2]),y0=Math.min(d.rect[1],d.rect[3]),y1=Math.max(d.rect[1],d.rect[3]);if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1)return toast('Toca dentro de la casa.','bad');
   push();const nm=((($('#ern')||{}).value||d.rn||'')+'').trim()||rSug(d.rt);d.rooms.push({x:p[0],y:p[1],type:d.rt,name:nm.slice(0,24)});d.rn=rSug(d.rt);edUI();return draw()}
+ if(t==='stair'){if(!d.rect)return toast('Primero marca el contorno de la casa.','bad');
+  if(E.pts.length<2){E.pts.push(p);if(E.pts.length===2){const[a,b]=E.pts;if(Math.abs(b[0]-a[0])*d.scale<2.5||Math.abs(b[1]-a[1])*d.scale<2.5){E.pts=[];toast('Ese hueco es muy chico para una escalera.','bad')}}edUI();return draw()}
+  const[a,b]=E.pts;push();d.stair={r:[Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1])],shape:E.sh||'U',sp:p};E.pts=[];edUI();toast('Escalera lista. Así se armará en la obra.','ok');return draw()}
  if(t==='roof'){if(!d.rect)return toast('Primero marca el contorno de la casa.','bad');const g=rGeo(),[xl]=g.I2L(p[0],p[1]),k=xl>=0?'p':'n',o=['gable','hip','dutch'];push();d.roof[k]=o[(o.indexOf(d.roof[k])+1)%3];edUI();return draw()}
  if(t==='elev'){const el=SF();if(!el.img)return toast('Primero sube la hoja de la elevación.','bad');if(el.mk==='scale'){if(E.pts.length>=2)E.pts=[];E.pts.push(p);edUI();return draw()}
   push();el[el.mk]=p[1];const was=el.mk;el.mk={fl:'pl',pl:'rg',rg:'rg'}[was];const o=elCalc();if(o.wh)d.wh=o.wh;if(o.pitch)d.roof.pitch=o.pitch;
   toast(was==='rg'&&o.pitch?`Caída medida: ${o.p.toFixed(1)}/12. Se usa ${o.pitch}/12.`:was==='pl'&&o.wh?`Muros de ${o.wall.toFixed(1)} ft: se arman de ${o.wh} ft. Ahora toca la punta de la cumbrera.`:was==='fl'?'Ahora toca la línea del top plate (donde termina el muro y empieza el alero).':'Listo.','ok');edUI();return draw()}
- if(t==='del'){const th=16/E.v.s;{const ri=d.rooms.findIndex(r=>Math.hypot(r.x-p[0],r.y-p[1])<34/E.v.s);if(ri>=0){push();d.rooms.splice(ri,1);edUI();return draw()}}let oi=d.ops.findIndex(o=>Math.hypot(o.x-p[0],o.y-p[1])<th);if(oi>=0){push();d.ops.splice(oi,1);edUI();return draw()}
+ if(t==='del'){const th=16/E.v.s;if(d.stair&&p[0]>d.stair.r[0]&&p[0]<d.stair.r[1]&&p[1]>d.stair.r[2]&&p[1]<d.stair.r[3]&&!d.rooms.some(r=>Math.hypot(r.x-p[0],r.y-p[1])<34/E.v.s)){push();d.stair=null;edUI();return draw()}{const ri=d.rooms.findIndex(r=>Math.hypot(r.x-p[0],r.y-p[1])<34/E.v.s);if(ri>=0){push();d.rooms.splice(ri,1);edUI();return draw()}}let oi=d.ops.findIndex(o=>Math.hypot(o.x-p[0],o.y-p[1])<th);if(oi>=0){push();d.ops.splice(oi,1);edUI();return draw()}
   const n=nearWall(p,false);if(n&&n.inner!=null){push();d.ops=d.ops.filter(o=>o.inner!==n.inner).map(o=>o.inner!=null&&o.inner>n.inner?Object.assign(o,{inner:o.inner-1}):o);d.inner.splice(n.inner,1);edUI();return draw()}}}
 function draw(){if(!E)return;if(E.tool==='elev')return drawEl();const dp=devicePixelRatio||1,r=ecv.getBoundingClientRect(),d=E.d;eg.setTransform(dp,0,0,dp,0,0);eg.fillStyle='#e9e6dc';eg.fillRect(0,0,r.width,r.height);
  eg.save();eg.translate(E.v.ox,E.v.oy);eg.scale(E.v.s,E.v.s);
@@ -1262,6 +1289,14 @@ function draw(){if(!E)return;if(E.tool==='elev')return drawEl();const dp=deviceP
   const a=hz?[o.x-len/2,o.y]:[o.x,o.y-len/2],b=hz?[o.x+len/2,o.y]:[o.x,o.y+len/2];L(a,b,o.type==='door'?'#7a2e22':'#3aa0e0',9)});
  const RC={rec:'#6b4fa0',bano:'#1f7fbf',cocina:'#c0562b',sala:'#2e8b57',comedor:'#8a6d1f',lav:'#1f9a9a',closet:'#777',pasillo:'#777',garage:'#555',otro:'#555',escalera:'#8a5a2b',panel:'#c9302c',wh:'#d17a00',furnace:'#2a6f97'};
  d.rooms.forEach(r=>{const fs=13/E.v.s;eg.font=`bold ${fs}px sans-serif`;eg.textAlign='center';eg.textBaseline='middle';const tw=eg.measureText(r.name).width+10/E.v.s;eg.fillStyle='rgba(255,255,255,.92)';eg.fillRect(r.x-tw/2,r.y-fs*.8,tw,fs*1.6);eg.strokeStyle=RC[r.type]||'#555';eg.lineWidth=2/E.v.s;eg.strokeRect(r.x-tw/2,r.y-fs*.8,tw,fs*1.6);eg.fillStyle=RC[r.type]||'#333';eg.fillText(r.name,r.x,r.y);if(PTS.includes(r.type)){eg.beginPath();eg.arc(r.x,r.y+fs*1.4,5/E.v.s,0,7);eg.fill()}eg.textBaseline='alphabetic'});
+ const dS=(st,al)=>{const G=stairGeo(st.r,st.shape,st.sp);eg.globalAlpha=al;const poly=(q,fill)=>{eg.fillStyle=fill;eg.beginPath();q.forEach((v,i)=>i?eg.lineTo(v[0],v[1]):eg.moveTo(v[0],v[1]));eg.closePath();eg.fill();eg.strokeStyle='#8a5a2b';eg.lineWidth=2/E.v.s;eg.stroke()};
+  G.Ld.forEach(L=>poly([[L[0],L[2]],[L[1],L[2]],[L[1],L[3]],[L[0],L[3]]],'rgba(196,150,90,.55)'));
+  G.F.forEach((f,i)=>{const[dx,dz]=f.d,px=-dz,pz=dx,c=(t,o)=>[f.a[0]+dx*t+px*o,f.a[1]+dz*t+pz*o];poly([c(0,-f.w/2),c(f.len,-f.w/2),c(f.len,f.w/2),c(0,f.w/2)],'rgba(222,190,140,.55)');
+   const m=Math.max(2,Math.round(f.len*d.scale/.875));for(let j=1;j<m;j++)L(c(f.len*j/m,-f.w/2),c(f.len*j/m,f.w/2),'#8a5a2b',1);L(c(f.len*.1,0),c(f.len*.85,0),'#7a2e22',2.5);const h=c(f.len*.85,0),t1=c(f.len*.72,-f.w*.15),t2=c(f.len*.72,f.w*.15);L(t1,h,'#7a2e22',2.5);L(t2,h,'#7a2e22',2.5)});
+  const f=G.F[0],q=[f.a[0]+f.d[0]*f.len*.05,f.a[1]+f.d[1]*f.len*.05];eg.fillStyle='#7a2e22';eg.font=`bold ${12/E.v.s}px sans-serif`;eg.textAlign='center';eg.fillText('SUBE',q[0],q[1]);eg.globalAlpha=1};
+ if(d.stair)dS(d.stair,1);
+ if(E.tool==='stair'&&E.pts.length===1&&E.mouse){const m=toI(...E.mouse),a=E.pts[0];eg.strokeStyle='#8a5a2b';eg.lineWidth=3/E.v.s;eg.strokeRect(a[0],a[1],m[0]-a[0],m[1]-a[1])}
+ if(E.tool==='stair'&&E.pts.length===2){const[a,b]=E.pts;eg.strokeStyle='#8a5a2b';eg.lineWidth=3/E.v.s;eg.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1])}
  if(E.tool==='roof'&&d.rect&&d.roof){const g=rGeo(),rf=d.roof,h=g.RD/2,P=(a,b)=>L(g.L2I(...a),g.L2I(...b),'#c0392b',4),xr=sx=>{const t=rf[sx>0?'p':'n'];return t==='gable'?g.RW/2:t==='dutch'?g.R0+g.DH:g.R0};
   P([-xr(-1),0],[xr(1),0]);[1,-1].forEach(sx=>{const t=rf[sx>0?'p':'n'];if(t==='gable')return;const s0=t==='dutch'?g.DH:0;[1,-1].forEach(sz=>P([sx*(g.R0+s0),sz*s0],[sx*g.RW/2,sz*h]));if(t==='dutch')P([sx*(g.R0+g.DH),-g.DH],[sx*(g.R0+g.DH),g.DH])});
   const fs=15/E.v.s;eg.font=`bold ${fs}px sans-serif`;eg.textAlign='center';eg.textBaseline='middle';
@@ -1283,11 +1318,11 @@ async function loadFile(f,el){try{let url;
  const mx=2000,k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  const small=c.toDataURL('image/jpeg',.82),im2=new Image();await new Promise(ok=>{im2.onload=ok;im2.src=small});
  if(el==='up'){try{localStorage.setItem(IMGKEY+'-up',small)}catch(e){toast('La hoja es muy grande para guardarla en el navegador; funciona, pero tendrás que subirla otra vez si cierras.','bad')}
-  const d=E.d;push();E.img2=im2;if(!d.sh2)d.sh1=pick(d);d.sh2=d.sh2||{};Object.assign(d,{img:true,iw:c.width,ih:c.height,scale:.1,sp:null,spft:null,rect:null,same:false,inner:[],ops:[],rooms:[]});E.pts=[];E.tool='scale';fit();edUI();draw();return toast('Hoja de la planta alta cargada. Marca su escala y luego su contorno.','ok')}
+  const d=E.d;push();E.img2=im2;if(!d.sh2)d.sh1=pick(d);d.sh2=d.sh2||{};Object.assign(d,{img:true,iw:c.width,ih:c.height,scale:.1,sp:null,spft:null,rect:null,same:false,inner:[],ops:[],rooms:[],stair:null});E.pts=[];E.tool='scale';fit();edUI();draw();return toast('Hoja de la planta alta cargada. Marca su escala y luego su contorno.','ok')}
  if(el){try{localStorage.setItem(IMGKEY+'-el',small)}catch(e){toast('La elevación es muy grande para guardarla en el navegador; funciona, pero tendrás que subirla otra vez si cierras.','bad')}
   push();E.eimg=im2;E.d.el={img:true,iw:c.width,ih:c.height,scale:.1,sp:null,mk:'scale'};E.pts=[];E.tool='elev';fit();edUI();draw();return toast('Elevación cargada. Toca los dos extremos de una cota (por ejemplo la altura del muro) y escribe la medida.','ok')}
  try{localStorage.setItem(IMGKEY,small)}catch(e){toast('El plano es muy grande para guardarlo en el navegador; funciona, pero tendrás que subirlo otra vez si cierras.','bad')}
- push();E.img=im2;Object.assign(E.d,{img:true,iw:c.width,ih:c.height,scale:.1,sp:null,rect:null,inner:[],ops:[],rooms:[],other:{inner:[],ops:[],rooms:[]},curLv:1,sh2:null,sh1:undefined,same:false});E.img2=null;E.pts=[];E.tool='scale';fit();edUI();draw();toast('Plano cargado. Ahora marca la escala.','ok')}
+ push();E.img=im2;Object.assign(E.d,{img:true,iw:c.width,ih:c.height,scale:.1,sp:null,rect:null,inner:[],ops:[],rooms:[],stair:null,other:{inner:[],ops:[],rooms:[]},curLv:1,sh2:null,sh1:undefined,same:false});E.img2=null;E.pts=[];E.tool='scale';fit();edUI();draw();toast('Plano cargado. Ahora marca la escala.','ok')}
  catch(e){toast('No pude leer ese archivo. Prueba con una foto o imagen (JPG o PNG) del plano.','bad')}}
 function applyScale(){const v=parseFloat($('#eft').value);if(!(v>0)||E.pts.length<2)return toast('Escribe la medida en pies.','bad');const[a,b]=E.pts,px=Math.hypot(b[0]-a[0],b[1]-a[1]);if(px<5)return toast('Los puntos están muy juntos.','bad');
  push();E.d.scale=v/px;E.d.sp=[...a,...b];E.d.spft=v;E.pts=[];E.tool=E.d.rect?'wall':'rect';edUI();draw();toast('Escala lista: '+v+' ft.','ok')}
@@ -1295,7 +1330,7 @@ function finishPlan(){if(E.d.curLv===2)swapLv();const d=E.d;if(!d.rect)return to
  const x0=Math.min(d.rect[0],d.rect[2]),x1=Math.max(d.rect[0],d.rect[2]),y0=Math.min(d.rect[1],d.rect[3]),y1=Math.max(d.rect[1],d.rect[3]),wf=(x1-x0)*d.scale,df=(y1-y0)*d.scale;
  if(wf<16||df<16||wf>80||df>60)return toast(`La casa mide ${Math.round(wf)} × ${Math.round(df)} ft. Por ahora el simulador acepta de 16 a 80 ft de frente y de 16 a 60 ft de fondo.`,'bad');
  const Wm=wf*FTM,Dm=df*FTM,cx=(x0+x1)/2,cy=(y0+y1)/2,toW=(x,y)=>[(x-cx)*d.scale*FTM,(y-cy)*d.scale*FTM],t=TH;
- const conv=(INN,OPS,RMS,G)=>{const gr=G?G.rect:d.rect,gs=G?G.scale:d.scale,X0=Math.min(gr[0],gr[2]),X1=Math.max(gr[0],gr[2]),Y0=Math.min(gr[1],gr[3]),Y1=Math.max(gr[1],gr[3]),tw=(x,y)=>[(x-(X0+X1)/2)*gs*FTM,(y-(Y0+Y1)/2)*gs*FTM];const inner=[];INN.forEach((w,i)=>{let[a,b]=[tw(w[0],w[1]),tw(w[2],w[3])];const hz=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1]);
+ const conv=(INN,OPS,RMS,G,ST)=>{const gr=G?G.rect:d.rect,gs=G?G.scale:d.scale,X0=Math.min(gr[0],gr[2]),X1=Math.max(gr[0],gr[2]),Y0=Math.min(gr[1],gr[3]),Y1=Math.max(gr[1],gr[3]),tw=(x,y)=>[(x-(X0+X1)/2)*gs*FTM,(y-(Y0+Y1)/2)*gs*FTM];const inner=[];INN.forEach((w,i)=>{let[a,b]=[tw(w[0],w[1]),tw(w[2],w[3])];const hz=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1]);
   const cl=(v,lim)=>{v=Math.max(-lim,Math.min(lim,v));return Math.abs(Math.abs(v)-lim)<.45?Math.sign(v)*lim:v};
   if(hz){const z=Math.max(-Dm/2+t*1.5,Math.min(Dm/2-t*1.5,a[1])),xs=[cl(a[0],Wm/2-t),cl(b[0],Wm/2-t)].sort((p,q)=>p-q);if(xs[1]-xs[0]<.6)return;inner.push({src:i,L:xs[1]-xs[0],ry:0,x:(xs[0]+xs[1])/2,z,ops:[]})}
   else{const x=Math.max(-Wm/2+t*1.5,Math.min(Wm/2-t*1.5,a[0])),zs=[cl(a[1],Dm/2-t),cl(b[1],Dm/2-t)].sort((p,q)=>p-q);if(zs[1]-zs[0]<.6)return;inner.push({src:i,L:zs[1]-zs[0],ry:Math.PI/2,x,z:(zs[0]+zs[1])/2,ops:[]})}});
@@ -1304,19 +1339,20 @@ function finishPlan(){if(E.d.curLv===2)swapLv();const d=E.d;if(!d.rect)return to
    if(o.ext){const u={f:X,r:-Z,b:-X,l:Z}[o.ext],L=o.ext==='f'||o.ext==='b'?Wm:Dm-2*t,mine=ops.filter(q=>q.wk===o.ext);if(fits(mine,u,w,L))ops.push({wk:o.ext,u,w,type:o.type==='win'?'win':'door'});else bad++}
    else{const iw=inner.find(q=>q.src===o.inner);if(!iw){bad++;return}const u=iw.ry?-(Z-iw.z):X-iw.x;if(fits(iw.ops,u,w,iw.L))iw.ops.push({u,w});else bad++}});
   const rooms=(RMS||[]).filter(r=>r.x>=X0&&r.x<=X1&&r.y>=Y0&&r.y<=Y1).map(r=>{const[X,Z]=tw(r.x,r.y);return{type:r.type,name:r.name,x:X,z:Z}});
-  return{inner:inner.map(({src,...r})=>r),ops,rooms,bad}};
- const A=conv(d.inner,d.ops,d.rooms);if(!A.ops.some(o=>o.type==='door'))return toast('Pon al menos una puerta en un muro exterior de la planta baja.','bad');
- const o2=d.other||{inner:[],ops:[],rooms:[]},has2=o2.inner.length||o2.ops.length||o2.rooms.length;
- let G2=d.sh2&&has2?d.sh2:null;if(G2&&(!G2.rect||!(G2.same||G2.sp)))return toast('En la planta alta falta marcar '+(G2.same||G2.sp?'el contorno':'la escala y el contorno')+'.','bad');
- const B=two()&&has2?conv(o2.inner,o2.ops,o2.rooms,G2):null,bad=A.bad+(B?B.bad:0),rooms=A.rooms;if(B&&S.stories!==2)S.stories=2;
- S.draft=d;S.custom={W:Wm,D:Dm,ft:[Math.round(wf*10)/10,Math.round(df*10)/10],ops:A.ops,inner:A.inner,rooms,l2:B?{inner:B.inner,ops:B.ops,rooms:B.rooms}:null};RCACHE=null;
+  let stair=null;if(ST&&ST.r&&ST.sp){const a=tw(ST.r[0],ST.r[2]),b=tw(ST.r[1],ST.r[3]),q=tw(ST.sp[0],ST.sp[1]),cl=(v,l)=>Math.max(-l,Math.min(l,v)),x0=cl(a[0],Wm/2-t),x1=cl(b[0],Wm/2-t),z0=cl(a[1],Dm/2-t),z1=cl(b[1],Dm/2-t);if(x1-x0>.7&&z1-z0>.7)stair={r:[x0,x1,z0,z1],shape:ST.shape,sp:q}}
+  return{inner:inner.map(({src,...r})=>r),ops,rooms,bad,stair}};
+ const A=conv(d.inner,d.ops,d.rooms,null,d.stair);if(!A.ops.some(o=>o.type==='door'))return toast('Pon al menos una puerta en un muro exterior de la planta baja.','bad');
+ const o2=d.other||{inner:[],ops:[],rooms:[]},has2=o2.inner.length||o2.ops.length||o2.rooms.length||o2.stair;
+ let G2=d.sh2&&has2?d.sh2:null;if(G2&&(!G2.rect||!(G2.same||G2.sp)))return toast('En la planta alta falta marcar '+(G2.same||G2.sp?'el contorno':'la escala y el contorno')+'.','bad');;let dw2='';if(G2&&G2.rect){const w2=Math.abs(G2.rect[2]-G2.rect[0])*G2.scale,d2=Math.abs(G2.rect[3]-G2.rect[1])*G2.scale;if(Math.abs(w2-wf)>1.5||Math.abs(d2-df)>1.5)dw2=` Ojo: el contorno de la planta alta mide ${Math.round(w2)} × ${Math.round(d2)} ft y el de la baja ${Math.round(wf)} × ${Math.round(df)} ft. Se alinean por el centro; si no cuadran, vuelve a marcar el contorno de arriba para que mida lo mismo.`}
+ const B=two()&&has2?conv(o2.inner,o2.ops,o2.rooms,G2,o2.stair):null,bad=A.bad+(B?B.bad:0),rooms=A.rooms;if(B&&S.stories!==2)S.stories=2;
+ S.draft=d;S.custom={W:Wm,D:Dm,ft:[Math.round(wf*10)/10,Math.round(df*10)/10],ops:A.ops,inner:A.inner,rooms,l2:B?{inner:B.inner,ops:B.ops,rooms:B.rooms}:null,stair:A.stair||(B&&B.stair)||null};RCACHE=null;
  if(d.roof){S.pitch=d.roof.pitch||S.pitch||6;if(d.roof.p===d.roof.n){S.rstyle=d.roof.p;delete S.rend}else S.rend={p:d.roof.p,n:d.roof.n}}if(d.wh)S.wallH=d.wh;
  setDims();refreshSteps();buildSite();camPhase(0);save();ed.hidden=true;E=null;render();
  const miss=['bano','cocina'].filter(t=>!rooms.some(r=>r.type===t)).map(t=>RT[t].toLowerCase());
- toast((bad?`Plano listo. ${bad} puerta(s) o ventana(s) no cabían y se quitaron.`:'Plano listo. Ya puedes aprobarlo y empezar la obra.')+(miss.length?` Tip: marca con «Áreas» ${miss.join(' y ')} para que las instalaciones queden como el plano.`:''),bad||miss.length?'bad':'ok')}
+ toast((bad?`Plano listo. ${bad} puerta(s) o ventana(s) no cabían y se quitaron.`:'Plano listo. Ya puedes aprobarlo y empezar la obra.')+(miss.length?` Tip: marca con «Áreas» ${miss.join(' y ')} para que las instalaciones queden como el plano.`:'')+dw2,bad||miss.length||dw2?'bad':'ok')}
 $('#etools').addEventListener('click',e=>{const lb=e.target.closest('[data-lv]');if(lb)return switchLv(+lb.dataset.lv);const b=e.target.closest('[data-t]');if(!b)return;const was=E.tool==='elev';E.tool=b.dataset.t;E.pts=[];if(was!==(E.tool==='elev'))fit();edUI();draw()});
 $('#ehelp').addEventListener('click',e=>{if(e.target.id==='eap')applyScale();if(e.target.id==='eap2')applyScaleEl();if(e.target.id==='e2same')own2('same');if(e.target.id==='e2off')shared2()});
-$('#ehelp').addEventListener('change',e=>{const id=e.target.id;if(id==='ert'){E.d.rt=e.target.value;E.d.rn=rSug(E.d.rt);edUI()}if(id==='epi'){push();E.d.roof.pitch=+e.target.value;edUI();draw()}if(id==='emk'){SF().mk=e.target.value;E.pts=[];edUI();draw()}if(id==='epg')E.pg=Math.max(1,+e.target.value||1);if(id==='efile3'){const f=e.target.files[0];if(f)loadFile(f,'up');e.target.value=''}if(id==='efile2'){const f=e.target.files[0];if(f)loadFile(f,true);e.target.value=''}});
+$('#ehelp').addEventListener('change',e=>{const id=e.target.id;if(id==='ert'){E.d.rt=e.target.value;E.d.rn=rSug(E.d.rt);edUI()}if(id==='esh'){E.sh=e.target.value;if(E.d.stair){push();E.d.stair.shape=E.sh}edUI();draw()}if(id==='epi'){push();E.d.roof.pitch=+e.target.value;edUI();draw()}if(id==='emk'){SF().mk=e.target.value;E.pts=[];edUI();draw()}if(id==='epg')E.pg=Math.max(1,+e.target.value||1);if(id==='efile3'){const f=e.target.files[0];if(f)loadFile(f,'up');e.target.value=''}if(id==='efile2'){const f=e.target.files[0];if(f)loadFile(f,true);e.target.value=''}});
 $('#ehelp').addEventListener('input',e=>{if(e.target.id==='ern')E.d.rn=e.target.value;const v=parseFloat(e.target.value);if(e.target.id==='edw'&&v>0)E.d.dw=v;if(e.target.id==='eww'&&v>0)E.d.ww=v});
 $('#ehelp').addEventListener('keydown',e=>{if(e.target.id==='eft'&&e.key==='Enter')applyScale();if(e.target.id==='eft2'&&e.key==='Enter')applyScaleEl()});
 $('#efile').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadFile(f);e.target.value=''});
