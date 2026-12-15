@@ -88,6 +88,10 @@ details li{margin-bottom:6px}
 .chips span{background:#383c42;border-radius:999px;padding:3px 10px}
 .safe{font-size:15px;background:rgba(239,106,58,.12);border-radius:8px;padding:10px 12px}
 .meta{font-size:14px;color:var(--mute)}
+.opts{margin:0 0 12px}.oh{font:600 12px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:10px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.orow{display:grid;grid-template-columns:96px 1fr;gap:6px;align-items:center;margin-bottom:6px}.orow>span{font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.seg button{background:#33373d;border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-height:32px;font-size:13px;line-height:1.1}
+.seg button small{color:var(--mute);font-size:11px}.seg button[aria-pressed=true]{border-color:var(--y);background:#3c3a2c;color:var(--y);font-weight:600}.seg button:disabled{opacity:.5}.seg .note{color:var(--mute);font-size:11px}
 .sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .sizes button{background:#33373d;border:2px solid var(--line);border-radius:8px;padding:8px 6px;min-height:58px;line-height:1.2;font-size:14px}
 .sizes button b{display:block;font-size:16px}
@@ -1109,14 +1113,16 @@ function card(i){const st=STEPS[i],live=i===S.step&&!S.fin,n=st.n(),k=live?S.pro
  h+=`<p class="safe"><b>Seguridad:</b> ${esc(st.safe)}</p><p class="meta">Tiempo estimado: ${st.days} ${st.days===1?'día':'días'} · Costo estimado: $${fmt(stepCost(st)*fac())}</p>`;
  return h}
 function planUI(ed){return `<div class="box" style="margin-bottom:10px"><h3>${S.custom?'Usando tu plano: '+esc(sizeLbl()):'¿Tienes un plano real?'}</h3><p style="margin:0 0 8px">${S.custom?'La obra se construye con lo que calcaste.':'Súbelo (foto, imagen o PDF), marca la escala y cálcalo. La app construye esa casa.'}</p><div class="row"><button class="pri" data-ed="1" ${ed?'':'disabled'}>${S.custom?'Editar mi plano':'Subir mi plano'}</button>${S.custom?`<button class="sec" data-ed="0" ${ed?'':'disabled'}>Usar casas de ejemplo</button>`:''}</div></div>
- <div class="sizes" role="group" aria-label="Tamaño">${Object.entries(SIZES).map(([k,z])=>`<button data-size="${k}" aria-pressed="${!S.custom&&S.size===k}" ${ed&&!S.custom?'':'disabled'}><b>${z.n}</b>${z.ft} · ${z.sf} sq ft</button>`).join('')}</div>
- <div class="sizes" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Techo">${Object.entries(ROOFS).map(([k,f])=>`<button data-roof="${k}" aria-pressed="${S.roof===k}" ${ed?'':'disabled'}><b>${f.n}</b>${f.d}</button>`).join('')}</div>
- <div class="sizes" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Pisos">${[[1,'1 piso','Casa de una sola planta'],[2,'2 pisos','Planta baja y planta alta, con escalera']].map(([k,n,d])=>`<button data-st="${k}" aria-pressed="${NL===k}" ${ed?'':'disabled'}><b>${n}</b>${d}</button>`).join('')}</div>
- <div class="sizes" style="grid-template-columns:repeat(3,minmax(0,1fr))" role="group" aria-label="Estilo de techo">${Object.entries(RSTY).map(([k,f])=>`<button data-rs="${k}" aria-pressed="${ET(1)===k&&ET(-1)===k}" ${ed?'':'disabled'}><b>${f.n}</b>${f.d}</button>`).join('')}</div>
- <p class="meta" style="margin:2px 0 4px">Combina estilos: cada extremo del techo puede llevar el suyo, como lo pida tu plano.</p>${[1,-1].map(sx=>`<div class="sizes" style="grid-template-columns:repeat(3,minmax(0,1fr))" role="group" aria-label="Extremo ${endName(sx)}">${Object.keys(RSTY).map(k=>`<button data-re="${sx>0?'p':'n'}:${k}" aria-pressed="${ET(sx)===k}" ${ed?'':'disabled'}><b>${{gable:'Gable',hip:'Hip',dutch:'Dutch'}[k]}</b>Extremo ${endName(sx)}</button>`).join('')}</div>`).join('')}
- <div class="sizes" style="grid-template-columns:repeat(3,minmax(0,1fr))" role="group" aria-label="Altura de muros">${[8,9,10].map(v=>`<button data-wh="${v}" aria-pressed="${(S.wallH||8)===v}" ${ed?'':'disabled'}><b>Muros de ${v} ft</b>${{8:'Studs de 92 5/8 in',9:'Studs de 104 5/8 in',10:'Studs de 116 5/8 in'}[v]}</button>`).join('')}</div>
- <div class="sizes" style="grid-template-columns:repeat(6,minmax(0,1fr))" role="group" aria-label="Caída del techo (pitch)">${PITCHES.map(v=>`<button data-pitch="${v}" aria-pressed="${(S.pitch||6)===v}" ${ed?'':'disabled'}><b>${v}/12</b>${Math.round(Math.atan(v/12)*180/Math.PI)}°</button>`).join('')}</div>
- <div class="sizes" role="group" aria-label="Cimentación">${Object.entries(FND).map(([k,f])=>`<button data-fnd="${k}" aria-pressed="${S.fnd===k}" ${ed?'':'disabled'}><b>${f.n}</b>${f.d}</button>`).join('')}</div>
+ <div class="opts">${(()=>{const dis=ed?'':'disabled',B=(attr,v,on,lbl,tip,off)=>`<button ${attr}="${v}" aria-pressed="${on}" ${off||dis} title="${esc(tip||'')}">${lbl}</button>`,row=(lbl,inner)=>`<div class="orow"><span>${lbl}</span><div class="seg" role="group" aria-label="${esc(lbl)}">${inner}</div></div>`;
+  return `<div class="oh">Casa</div>`
+  +row('Tamaño',Object.entries(SIZES).map(([k,z])=>B('data-size',k,!S.custom&&S.size===k,z.n,`${z.ft} · ${z.sf} sq ft`,S.custom?'disabled':'')).join('')+(S.custom?'<small class="note">Usas tu plano</small>':''))
+  +row('Pisos',[[1,'1 piso'],[2,'2 pisos']].map(([k,n])=>B('data-st',k,NL===k,n,k===2?'Planta baja y planta alta, con escalera':'Casa de una sola planta')).join(''))
+  +row('Altura de muros',[8,9,10].map(v=>B('data-wh',v,(S.wallH||8)===v,v+' ft',{8:'Studs de 92 5/8 in',9:'Studs de 104 5/8 in',10:'Studs de 116 5/8 in'}[v])).join(''))
+  +row('Cimentación',Object.entries(FND).map(([k,f])=>B('data-fnd',k,S.fnd===k,f.n,f.d)).join(''))
+  +`<div class="oh">Techo</div>`
+  +row('Estructura',Object.entries(ROOFS).map(([k,f])=>B('data-roof',k,S.roof===k,f.n,f.d)).join(''))
+  +[-1,1].map(sx=>row('Extremo '+endName(sx),Object.keys(RSTY).map(k=>B('data-re',(sx>0?'p':'n')+':'+k,ET(sx)===k,{gable:'Gable',hip:'Hip',dutch:'Dutch hip'}[k],RSTY[k].n+': '+RSTY[k].d)).join(''))).join('')
+  +row('Caída (x/12)',PITCHES.map(v=>B('data-pitch',v,(S.pitch||6)===v,String(v),v+'/12 · '+Math.round(Math.atan(v/12)*180/Math.PI)+'°')).join(''))})()}</div>
  <svg id="plan" role="img" aria-label="Plano de planta"></svg><div class="legend">${ed&&!S.custom?'Toca un hueco para cambiar: vacío, ventana (V), puerta (P). ':''}${NL===2&&!(S.custom&&S.custom.l2&&S.custom.l2.ops.length)?'En la planta alta las ventanas van arriba de los huecos de abajo. ':''}${allOps('win').length} ventanas · ${allOps('door').length} puertas</div>`}
 function drawPlan(){const sv=$('#plan');if(!sv)return;const m=1.4,ed=S.step===0&&S.prog===0;
  sv.setAttribute('viewBox',`${-W/2-m} ${-D/2-m} ${W+2*m} ${D+2*m+.6}`);
