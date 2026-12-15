@@ -181,11 +181,11 @@ if(!window.THREE){$('#loading').textContent='No se pudo cargar el motor 3D. Revi
 else{
 const T=THREE;
 const SIZES={s:{W:8.534,D:6.096,n:'Pequeña',ft:'28 × 20 ft',sf:560},m:{W:9.754,D:7.925,n:'Mediana',ft:'32 × 26 ft',sf:832},l:{W:12.192,D:9.144,n:'Grande',ft:'40 × 30 ft',sf:1200}};
-const TH=.09,H=2.44,OH=.45,OG=.3,FS=.254,KEY='smartconstruct-us-v2';
+const TH=.09,OH=.45,OG=.3,FS=.254,KEY='smartconstruct-us-v2';
 const PHASES=['Preparación','Excavación','Cimentación','Estructura','Techo','Puertas y ventanas','Instalaciones MEP','Exterior','Interiores','Deck, porch y jardín'];
 const COLORS=[['#c8b89a','Arena'],['#e9e4d8','Blanco hueso'],['#8fa3a8','Gris azulado'],['#6f8a6a','Verde salvia'],['#a8613f','Terracota'],['#3d4a5c','Azul pizarra']];
-let PT=.5,HIP=false,ROT=false,RW=10,RD=8,roofF=null,NL=1,FY2=3,LV2=null,upOn=true,LX=9,LZ=7.5,STATIC=null,FY=.34,Y0=FY+H,WT=.3,FT=-.3,DEP=.6,STEPS=[],FORMS=[];
-const RSTY={gable:{n:'Dos aguas (gable)',d:'2 caídas, con hastiales (gables) en los extremos'},hip:{n:'Cuatro aguas (hip)',d:'4 caídas, alero y soffit en todo el contorno'},dutch:{n:'Dutch hip (holandés)',d:'Cuatro aguas con un gable chico arriba en cada extremo'}},PITCHES=[4,5,6,8,10,12];
+let H=2.44,PT=.5,HIP=false,ROT=false,RW=10,RD=8,roofF=null,NL=1,FY2=3,LV2=null,upOn=true,LX=9,LZ=7.5,STATIC=null,FY=.34,Y0=FY+H,WT=.3,FT=-.3,DEP=.6,STEPS=[],FORMS=[];
+const WHM={8:2.44,9:2.74,10:3.05},RSTY={gable:{n:'Dos aguas (gable)',d:'2 caídas, con hastiales (gables) en los extremos'},hip:{n:'Cuatro aguas (hip)',d:'4 caídas, alero y soffit en todo el contorno'},dutch:{n:'Dutch hip (holandés)',d:'Cuatro aguas con un gable chico arriba en cada extremo'}},PITCHES=[4,5,6,8,10,12];
 const ROOFS={truss:{n:'Trusses',d:'Armaduras hechas en fábrica'},rafter:{n:'Rafters',d:'Techo armado a mano: ceiling joists, ridge y rafters'}};
 const FND={slab:{n:'Slab',d:'Losa de concreto sobre el terreno'},crawl:{n:'Crawl space',d:'Piso de madera elevado, con espacio abajo'},base:{n:'Basement',d:'Sótano completo de 8 ft'}};
 let W=10,D=8,S=null,INSTANT=false,running=false,view=-1,roofOn=true,seed=7;
@@ -199,7 +199,7 @@ function defSlots(sz){const z=SIZES[sz],o={},nf=slotU(z.W).length,ns=slotU(z.D).
  for(let i=0;i<ns;i++)if(i%2===1){o['l'+i]=1;o['r'+i]=1}
  return o}
 function fresh(){return{size:'m',slots:defSlots('m'),step:0,prog:0,quiz:{},wrong:{},day:0,cost:0,quality:100,errors:0,siding:'#c8b89a',fnd:'slab',roof:'truss',rstyle:'gable',pitch:6,stories:1,fin:false}}
-function setDims(){if(S.custom){W=S.custom.W;D=S.custom.D}else{W=SIZES[S.size].W;D=SIZES[S.size].D}LX=Math.max(9,Math.ceil(W/2+4));LZ=Math.max(7.5,Math.ceil(D/2+3.5));const f=S.fnd;FT=f==='base'?-2.1:-.3;WT=f==='crawl'?.7:.3;DEP=f==='base'?2.4:.6;FY=f==='slab'?WT+.04:WT+.294;NL=S.stories===2?2:1;FY2=FY+H+FS;Y0=FY+NL*H+(NL-1)*FS;PT=(S.pitch||6)/12;HIP=ET(1)!=='gable'||ET(-1)!=='gable';ROT=D>W;RW=ROT?D:W;RD=ROT?W:D;const vu=document.getElementById('vUp');if(vu)vu.hidden=NL!==2}
+function setDims(){if(S.custom){W=S.custom.W;D=S.custom.D}else{W=SIZES[S.size].W;D=SIZES[S.size].D}LX=Math.max(9,Math.ceil(W/2+4));LZ=Math.max(7.5,Math.ceil(D/2+3.5));const f=S.fnd;FT=f==='base'?-2.1:-.3;WT=f==='crawl'?.7:.3;DEP=f==='base'?2.4:.6;FY=f==='slab'?WT+.04:WT+.294;NL=S.stories===2?2:1;H=WHM[S.wallH]||2.44;FY2=FY+H+FS;Y0=FY+NL*H+(NL-1)*FS;PT=(S.pitch||6)/12;HIP=ET(1)!=='gable'||ET(-1)!=='gable';ROT=D>W;RW=ROT?D:W;RD=ROT?W:D;const vu=document.getElementById('vUp');if(vu)vu.hidden=NL!==2}
 function refreshSteps(){STEPS=ALL.filter(s=>(!s.f||s.f.includes(S.fnd))&&(!s.r||s.r.includes(S.roof))&&(!s.two||NL===2))}
 function fac(){return W*D/80}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -404,7 +404,7 @@ function digWork(k,cs,sc){const sd=SIDES[k];
   const along=sd.nz?W/2-1:D/2-1,pl=new T.Mesh(new T.ConeGeometry(1.3*sc,1.1*sc,9),mat('#7d5d3e',{flatShading:true}));
   pl.position.set(sd.nx*(W/2+2.2)+(sd.nz?along:0),.55*sc,sd.nz*(D/2+2.2)+(sd.nx?-along:0));pl.castShadow=true;world.add(pl);PILES.push(pl);pop(pl,1.4);
   if(k===3)later(()=>tween(1.2,e=>{EX.position.x+=(LX+9-EX.position.x)*e*.3;if(e>=1)EX.visible=false}),2.6)}
-function stairBox(lv){const p=pt('escalera'),SLn=NL===2?3.7:3.3;let x0=-W/2+.3,sd=1;if(p){x0=Math.max(-W/2+.3,Math.min(W/2-SLn-.3,p[0]-SLn/2));sd=p[1]<0?-1:1}const zh=sd*(D/2-1.15),x1=x0+SLn;
+function stairBox(lv){const p=pt('escalera'),SLn=NL===2?3.7*(H+FS)/2.694:3.3;let x0=-W/2+.3,sd=1;if(p){x0=Math.max(-W/2+.3,Math.min(W/2-SLn-.3,p[0]-SLn/2));sd=p[1]<0?-1:1}const zh=sd*(D/2-1.15),x1=x0+SLn;
  if(!lv&&NL===2){const zb=zh-sd*1.15;return{x0,x1,zh:zb,sd,hole:sd>0?[x0,x1,zb+.08,zh+.02]:[x0,x1,zh-.02,zb-.08],zs:sd>0?[zb+.1,zh-.06]:[zh+.06,zb-.1]}}
  return{x0,x1,zh,sd,hole:sd>0?[x0,x0+3.3,zh+.08,D/2+.1]:[x0,x0+3.3,-D/2-.1,zh-.08],zs:sd>0?[zh+.1,D/2-.26]:[-D/2+.26,zh-.1]}}
 function innerWalls(lv){if(lv===2){const l2=S.custom&&S.custom.l2;let a;if(l2&&l2.inner&&l2.inner.length)a=l2.inner.map((w,i)=>({n:(i+1)+' de '+l2.inner.length,L:w.L,ry:w.ry,x:w.x,z:w.z,ops:w.ops.map(o=>({u:o.u,type:'door',a:o.u-o.w/2,b:o.u+o.w/2,bot:0,top:2.1}))}));
@@ -1026,6 +1026,8 @@ ALL.find(s=>s.id==='win').cost=0;
  ['shingle','En cuatro aguas (hip) cada hilera se corta en diagonal en la cadera, y luego se tapa con tejas de caballete.'],
  ['truss','En caídas de 8/12 o más el truss lleva talón alto (raised heel): así el alero y el soffit quedan arriba de las ventanas y cabe el aislamiento sobre el muro.'],
  ['eave','En cuatro aguas (hip) el box eave da la vuelta completa: no hay rakes ni gables.'],
+ ['walls','La altura de muro sale de la elevación del plano: para muros de 8 ft se usan studs precortados de 92 5/8 in, de 9 ft de 104 5/8 in y de 10 ft de 116 5/8 in. Con las 3 placas (bottom plate y doble top plate) da la altura exacta.'],
+ ['plan','En el plano, la elevación muestra la altura del piso terminado al top plate y la caída del techo (el triangulito con 12 y el número, como 6/12). El roof plan muestra qué extremos son gable, hip o dutch.'],
  ['plan','Si tu plano trae techos combinados, cada extremo puede ser gable, hip o dutch hip (holandés): el dutch hip es un hip con un gable chico arriba, con su propio OSB y siding.'],
  ['truss','En dutch hip las cadenas (hips) empiezan abajo del gable chico: ese gable va sobre una plataforma de trusses (gable end truss) y lleva su sheathing y siding.'],
  ['eave','Si un extremo es gable y otro hip, el gable lleva rake boards y el hip lleva box eave que da la vuelta.'],
@@ -1089,6 +1091,7 @@ function planUI(ed){return `<div class="box" style="margin-bottom:10px"><h3>${S.
  <div class="sizes" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Pisos">${[[1,'1 piso','Casa de una sola planta'],[2,'2 pisos','Planta baja y planta alta, con escalera']].map(([k,n,d])=>`<button data-st="${k}" aria-pressed="${NL===k}" ${ed?'':'disabled'}><b>${n}</b>${d}</button>`).join('')}</div>
  <div class="sizes" style="grid-template-columns:repeat(3,minmax(0,1fr))" role="group" aria-label="Estilo de techo">${Object.entries(RSTY).map(([k,f])=>`<button data-rs="${k}" aria-pressed="${ET(1)===k&&ET(-1)===k}" ${ed?'':'disabled'}><b>${f.n}</b>${f.d}</button>`).join('')}</div>
  <p class="meta" style="margin:2px 0 4px">Combina estilos: cada extremo del techo puede llevar el suyo, como lo pida tu plano.</p>${[1,-1].map(sx=>`<div class="sizes" style="grid-template-columns:repeat(3,minmax(0,1fr))" role="group" aria-label="Extremo ${endName(sx)}">${Object.keys(RSTY).map(k=>`<button data-re="${sx>0?'p':'n'}:${k}" aria-pressed="${ET(sx)===k}" ${ed?'':'disabled'}><b>${{gable:'Gable',hip:'Hip',dutch:'Dutch'}[k]}</b>Extremo ${endName(sx)}</button>`).join('')}</div>`).join('')}
+ <div class="sizes" style="grid-template-columns:repeat(3,minmax(0,1fr))" role="group" aria-label="Altura de muros">${[8,9,10].map(v=>`<button data-wh="${v}" aria-pressed="${(S.wallH||8)===v}" ${ed?'':'disabled'}><b>Muros de ${v} ft</b>${{8:'Studs de 92 5/8 in',9:'Studs de 104 5/8 in',10:'Studs de 116 5/8 in'}[v]}</button>`).join('')}</div>
  <div class="sizes" style="grid-template-columns:repeat(6,minmax(0,1fr))" role="group" aria-label="Caída del techo (pitch)">${PITCHES.map(v=>`<button data-pitch="${v}" aria-pressed="${(S.pitch||6)===v}" ${ed?'':'disabled'}><b>${v}/12</b>${Math.round(Math.atan(v/12)*180/Math.PI)}°</button>`).join('')}</div>
  <div class="sizes" role="group" aria-label="Cimentación">${Object.entries(FND).map(([k,f])=>`<button data-fnd="${k}" aria-pressed="${S.fnd===k}" ${ed?'':'disabled'}><b>${f.n}</b>${f.d}</button>`).join('')}</div>
  <svg id="plan" role="img" aria-label="Plano de planta"></svg><div class="legend">${ed&&!S.custom?'Toca un hueco para cambiar: vacío, ventana (V), puerta (P). ':''}${NL===2&&!(S.custom&&S.custom.l2&&S.custom.l2.ops.length)?'En la planta alta las ventanas van arriba de los huecos de abajo. ':''}${allOps('win').length} ventanas · ${allOps('door').length} puertas</div>`}
@@ -1118,6 +1121,7 @@ $('#card').addEventListener('click',e=>{const b=e.target.closest('button,[data-s
  if(b.dataset.ed&&S.step===0&&S.prog===0){if(b.dataset.ed==='1')return openEditor();S.custom=null;setDims();buildSite();camPhase(0);save();return render()}
  if(b.dataset.roof&&S.step===0&&S.prog===0){S.roof=b.dataset.roof;refreshSteps();save();return render()}
  if(b.dataset.re&&S.step===0&&S.prog===0){const[k,t]=b.dataset.re.split(':');S.rend=S.rend||{p:ET(1),n:ET(-1)};S.rend[k]=t;if(S.rend.p===S.rend.n){S.rstyle=t;delete S.rend}setDims();buildSite();camPhase(0);save();return render()}
+ if(b.dataset.wh&&S.step===0&&S.prog===0){S.wallH=+b.dataset.wh;setDims();buildSite();camPhase(0);save();return render()}
  if(b.dataset.rs&&S.step===0&&S.prog===0){S.rstyle=b.dataset.rs;delete S.rend;setDims();buildSite();camPhase(0);save();return render()}
  if(b.dataset.pitch&&S.step===0&&S.prog===0){S.pitch=+b.dataset.pitch;setDims();save();render();if(S.pitch<=4)toast('Con 4/12 los shingles van con una capa de underlayment; de 2/12 a menos de 4/12 el IRC pide doble capa, y abajo de 2/12 no se permiten shingles.');return}
  if(b.dataset.st&&S.step===0&&S.prog===0){S.stories=+b.dataset.st;RCACHE=null;setDims();refreshSteps();buildSite();camPhase(0);save();render();if(NL===2&&S.custom&&!S.custom.l2)toast('Abre «Editar mi plano» y en «Planta alta» calca el 2º piso. Si no, se copia la distribución de abajo.');return}
@@ -1160,10 +1164,10 @@ ib.addEventListener('click',async()=>{
 /* ---------- editor de plano ---------- */
 const IMGKEY='smartconstruct-plan-img',FTM=.3048;
 let E=null;const ed=$('#ed'),ecv=$('#ecv'),eg=ecv.getContext('2d');
-const TOOLS=[['scale','1. Escala'],['rect','2. Contorno'],['wall','3. Muro interior'],['door','Puerta'],['win','Ventana'],['room','Áreas'],['del','Borrar'],['pan','Mover']];
-const HELP={scale:'Toca dos puntos del plano que tengan una medida conocida (por ejemplo, una cota de 32 ft) y escribe esa medida.',rect:'Toca una esquina de la casa y luego la esquina opuesta. El lado de abajo del plano es el frente (la calle).',
+const TOOLS=[['scale','1. Escala'],['rect','2. Contorno'],['wall','3. Muro interior'],['door','Puerta'],['win','Ventana'],['room','Áreas'],['roof','Techo'],['elev','Elevación'],['del','Borrar'],['pan','Mover']];
+const HELP={roof:'Calca el techo como viene en el plano de techo (roof plan): toca cada extremo para cambiarlo entre gable, hip y dutch hip, y elige la caída (pitch) que dice el plano, por ejemplo 6/12.',elev:'Sube la hoja de la elevación (frente o lado). Marca la escala con una cota, y luego toca la línea del piso terminado, la del top plate (donde termina el muro) y la punta de la cumbrera. Con eso saco la altura de los muros y la caída del techo.',scale:'Toca dos puntos del plano que tengan una medida conocida (por ejemplo, una cota de 32 ft) y escribe esa medida.',rect:'Toca una esquina de la casa y luego la esquina opuesta. El lado de abajo del plano es el frente (la calle).',
  wall:'Toca el inicio y el final de cada muro interior. Se acomodan rectos (horizontal o vertical).',door:'Toca sobre un muro (exterior o interior) donde va la puerta.',win:'Toca sobre un muro exterior donde va la ventana.',room:'Elige el tipo de área o equipo (escalera, panel eléctrico, water heater, furnace), escribe el nombre como viene en el plano y toca dentro de ese cuarto o en el punto donde va. Así la cocina, los baños y las recámaras llevan sus instalaciones donde van.',del:'Toca un muro interior, una puerta, una ventana o el nombre de un área para borrarlo.',pan:'Arrastra para mover el plano. Usa + y − para acercar.'};
-function blankDraft(){return{img:false,iw:1000,ih:800,scale:.1,sp:null,rect:null,inner:[],ops:[],rooms:[],other:{inner:[],ops:[],rooms:[]},curLv:1,rt:'rec',dw:3,ww:4}}
+function blankDraft(){return{roof:null,el:null,img:false,iw:1000,ih:800,scale:.1,sp:null,rect:null,inner:[],ops:[],rooms:[],other:{inner:[],ops:[],rooms:[]},curLv:1,rt:'rec',dw:3,ww:4}}
 function swapLv(){const d=E.d,c={inner:d.inner,ops:d.ops,rooms:d.rooms};Object.assign(d,d.other);d.other=c;d.curLv=3-(d.curLv||1)}
 function switchLv(n){const d=E.d;if((d.curLv||1)===n)return;push();swapLv();E.pts=[];if(E.tool==='scale'||E.tool==='rect')E.tool='wall';d.rn=rSug(d.rt);edUI();draw();toast(n===2?'Planta alta: calca muros, ventanas y áreas del 2º piso. El contorno y la escala son los mismos.':'Planta baja.')}
 function rSug(t){const n=E.d.rooms.filter(r=>r.type===t).length;return t==='rec'?'Recámara '+(n+1):(n?RT[t]+' '+(n+1):RT[t])}
@@ -1171,6 +1175,8 @@ function openEditor(){E={d:S.draft?JSON.parse(JSON.stringify(S.draft)):blankDraf
  if(E.d.img){try{const u=localStorage.getItem(IMGKEY);if(u){const im=new Image();im.onload=()=>{if(E){E.img=im;fit();draw()}};im.src=u}else E.d.img=false}catch(e){E.d.img=false}}
  if(!E.d.img){E.d.iw=1000;E.d.ih=800}
  E.d.rooms=E.d.rooms||[];E.d.other=E.d.other||{inner:[],ops:[],rooms:[]};E.d.curLv=E.d.curLv||1;if(S.stories!==2&&E.d.curLv===2)swapLv();E.d.rt=E.d.rt||'rec';if(E.d.rn==null)E.d.rn=rSug(E.d.rt);
+ E.d.roof={p:ET(1),n:ET(-1),pitch:S.pitch||6};E.d.wh=S.wallH||8;E.eimg=null;
+ if(E.d.el&&E.d.el.img){try{const u=localStorage.getItem(IMGKEY+'-el');if(u){const im=new Image();im.onload=()=>{if(E){E.eimg=im;if(E.tool==='elev'){fit();draw()}}};im.src=u}else E.d.el=null}catch(e){E.d.el=null}}
  E.tool=E.d.sp||!E.d.img?(E.d.rect?'wall':'rect'):'scale';
  ed.hidden=false;edUI();fit();draw();requestAnimationFrame(()=>{if(E){fit();draw()}})}
 function edUI(){const d=E.d;
@@ -1180,11 +1186,33 @@ function edUI(){const d=E.d;
  if(E.tool==='scale'&&E.pts.length===2)x=`<label>Medida real <input id="eft" type="number" min="1" step="0.5" inputmode="decimal" value="${d.spft||''}" placeholder="ft"> ft</label><button id="eap" class="pri">Aplicar escala</button>`;
  if(E.tool==='door')x=`<label>Ancho <input id="edw" type="number" min="2" max="8" step="0.5" value="${d.dw}"> ft</label>`;
  if(E.tool==='room')x=`<label>Área o equipo <select id="ert">${Object.entries(RT).map(([k,n])=>`<option value="${k}"${d.rt===k?' selected':''}>${n}</option>`).join('')}</select></label><label>Nombre <input id="ern" maxlength="24" value="${esc(d.rn||'')}" placeholder="Como dice el plano"></label>`;
+ if(E.tool==='roof')x=`<label>Caída (pitch) <select id="epi">${PITCHES.map(v=>`<option value="${v}"${d.roof.pitch===v?' selected':''}>${v}/12</option>`).join('')}</select></label><span>Extremo ${eLbl(-1)}: ${RSN[d.roof.n]} · Extremo ${eLbl(1)}: ${RSN[d.roof.p]}</span>`;
+ if(E.tool==='elev'){const el=SF(),o=elCalc();x=`<label class="sec up">Subir elevación<input id="efile2" type="file" accept="image/*,application/pdf,.pdf" hidden></label><label>Página del PDF <input id="epg" type="number" min="1" step="1" value="${E.pg||2}"></label>${el.img?`<label>Marcar <select id="emk">${MKS.map(([k,n])=>`<option value="${k}"${el.mk===k?' selected':''}>${n}${k!=='scale'&&el[k]!=null?' ✓':''}</option>`).join('')}</select></label>`:''}${el.mk==='scale'&&E.pts.length===2?`<label>Medida real <input id="eft2" type="number" min="1" step="0.5" inputmode="decimal" value="${el.spft||''}" placeholder="ft"> ft</label><button id="eap2" class="pri">Aplicar escala</button>`:''}<span>${o.wh?`Muros: ${o.wh} ft`:'Muros: sin medir'} · ${o.pitch?`Caída: ${o.pitch}/12`:'Caída: sin medir'}</span>`}
  if(E.tool==='win')x=`<label>Ancho <input id="eww" type="number" min="1" max="10" step="0.5" value="${d.ww}"> ft</label>`;
  $('#ehelp').innerHTML=`<b>${esc(HELP[E.tool])}</b> ${x}`;
- $('#estat').textContent=`${S.stories===2?(d.curLv===2?'PLANTA ALTA · ':'PLANTA BAJA · '):''}${d.img?'Plano cargado':'Sin plano: dibuja sobre la cuadrícula (cada cuadro = 1 ft)'} · Escala ${d.sp||!d.img?'lista':'pendiente'} · Casa ${dims} · ${d.inner.length} muros interiores · ${d.ops.filter(o=>o.type==='door').length} puertas · ${d.ops.filter(o=>o.type==='win').length} ventanas · ${d.rooms.length} áreas`;
- const f=$('#eft');if(f)f.focus()}
-function fit(){const r=ecv.getBoundingClientRect(),dp=devicePixelRatio||1;ecv.width=r.width*dp;ecv.height=r.height*dp;const s=Math.min(r.width/E.d.iw,r.height/E.d.ih)*.95;E.v={s,ox:(r.width-E.d.iw*s)/2,oy:(r.height-E.d.ih*s)/2}}
+ $('#estat').textContent=`${S.stories===2?(d.curLv===2?'PLANTA ALTA · ':'PLANTA BAJA · '):''}${d.img?'Plano cargado':'Sin plano: dibuja sobre la cuadrícula (cada cuadro = 1 ft)'} · Escala ${d.sp||!d.img?'lista':'pendiente'} · Casa ${dims} · ${d.inner.length} muros interiores · ${d.ops.filter(o=>o.type==='door').length} puertas · ${d.ops.filter(o=>o.type==='win').length} ventanas  · ${d.rooms.length} áreas · Techo ${d.roof.n===d.roof.p?RSN[d.roof.p]:RSN[d.roof.n]+' + '+RSN[d.roof.p]} ${d.roof.pitch}/12 · Muros ${d.wh||8} ft`;
+ const f=$('#eft')||$('#eft2');if(f)f.focus()}
+const MKS=[['scale','Escala'],['fl','Piso terminado'],['pl','Top plate'],['rg','Cumbrera']],RSN={gable:'Gable',hip:'Hip',dutch:'Dutch hip'};
+function SF(){return E.tool==='elev'?(E.d.el||(E.d.el={img:false,iw:1000,ih:800,scale:.1,sp:null,mk:'scale'})):E.d}
+function rGeo(){const r=E.d.rect;if(!r)return null;const x0=Math.min(r[0],r[2]),x1=Math.max(r[0],r[2]),y0=Math.min(r[1],r[3]),y1=Math.max(r[1],r[3]),w=x1-x0,h=y1-y0,rot=h>w,RWp=rot?h:w,RDp=rot?w:h,cx=(x0+x1)/2,cy=(y0+y1)/2;
+ return{rot,RW:RWp,RD:RDp,R0:Math.max(0,(RWp-RDp)/2),DH:RDp*.2,L2I:(xl,zl)=>rot?[cx+zl,cy-xl]:[cx+xl,cy+zl],I2L:(x,y)=>rot?[cy-y,x-cx]:[x-cx,y-cy]}}
+function eLbl(sx){const g=rGeo();return g&&g.rot?(sx>0?'de atrás':'del frente'):(sx>0?'derecho':'izquierdo')}
+function elCalc(){const el=E.d.el,o={};if(!el||!el.sp)return o;const ns=S.stories===2?2:1;
+ if(el.fl!=null&&el.pl!=null){const tot=(el.fl-el.pl)*el.scale;o.wall=(tot-.83*(ns-1))/ns;o.wh=[8,9,10].reduce((a,b)=>Math.abs(b-o.wall)<Math.abs(a-o.wall)?b:a)}
+ if(el.pl!=null&&el.rg!=null&&E.d.rect){const rise=(el.pl-el.rg)*el.scale-.25,run=rGeo().RD*E.d.scale/2;if(rise>0&&run>0){o.p=rise/run*12;o.pitch=PITCHES.reduce((a,b)=>Math.abs(b-o.p)<Math.abs(a-o.p)?b:a)}}return o}
+function applyScaleEl(){const el=SF(),v=parseFloat(($('#eft2')||{}).value);if(!(v>0)||E.pts.length<2)return toast('Escribe la medida en pies.','bad');const[a,b]=E.pts,px=Math.hypot(b[0]-a[0],b[1]-a[1]);if(px<5)return toast('Los puntos están muy juntos.','bad');
+ push();el.scale=v/px;el.sp=[...a,...b];el.spft=v;el.mk='fl';E.pts=[];edUI();draw();toast('Escala de la elevación lista. Ahora toca la línea del piso terminado.','ok')}
+function drawEl(){const dp=devicePixelRatio||1,r=ecv.getBoundingClientRect(),el=SF();eg.setTransform(dp,0,0,dp,0,0);eg.fillStyle='#e9e6dc';eg.fillRect(0,0,r.width,r.height);
+ eg.save();eg.translate(E.v.ox,E.v.oy);eg.scale(E.v.s,E.v.s);const fs=14/E.v.s;
+ if(E.eimg)eg.drawImage(E.eimg,0,0,el.iw,el.ih);else{eg.fillStyle='#fff';eg.fillRect(0,0,el.iw,el.ih);eg.fillStyle='#777';eg.font=`${fs*1.4}px sans-serif`;eg.textAlign='center';eg.fillText('Sube aquí la hoja de la elevación del plano',el.iw/2,el.ih/2)}
+ const L=(a,b,c,w,ds)=>{eg.strokeStyle=c;eg.lineWidth=w/E.v.s;eg.setLineDash(ds?[8/E.v.s,6/E.v.s]:[]);eg.beginPath();eg.moveTo(a[0],a[1]);eg.lineTo(b[0],b[1]);eg.stroke();eg.setLineDash([])};
+ const tag=(t,x,y,c)=>{eg.font=`bold ${fs}px sans-serif`;eg.textAlign='left';eg.textBaseline='middle';const tw=eg.measureText(t).width+10/E.v.s;eg.fillStyle='rgba(255,255,255,.92)';eg.fillRect(x,y-fs*.8,tw,fs*1.6);eg.strokeStyle=c;eg.lineWidth=2/E.v.s;eg.strokeRect(x,y-fs*.8,tw,fs*1.6);eg.fillStyle=c;eg.fillText(t,x+5/E.v.s,y);eg.textBaseline='alphabetic'};
+ const C={fl:'#2e8b57',pl:'#d48a00',rg:'#c0392b'};MKS.slice(1).forEach(([k,n])=>{if(el[k]==null)return;L([0,el[k]],[el.iw,el[k]],C[k],3);tag(n,8/E.v.s,el[k]-fs*1.2,C[k])});
+ const o=elCalc();if(o.wall!=null)tag(`Muro ${o.wall.toFixed(1)} ft → ${o.wh} ft`,el.iw*.55,(el.fl+el.pl)/2,C.pl);if(o.p!=null)tag(`Caída ${o.p.toFixed(1)}/12 → ${o.pitch}/12`,el.iw*.55,(el.pl+el.rg)/2,C.rg);
+ const P=E.pts.length?E.pts:(el.sp&&el.mk==='scale'?[[el.sp[0],el.sp[1]],[el.sp[2],el.sp[3]]]:[]);P.forEach(p=>{eg.fillStyle='#ff3fa4';eg.beginPath();eg.arc(p[0],p[1],6/E.v.s,0,7);eg.fill()});if(P.length===2)L(P[0],P[1],'#ff3fa4',3);
+ if(el.img&&el.mk!=='scale'&&E.mouse){const m=toI(...E.mouse);L([0,m[1]],[el.iw,m[1]],C[el.mk],2,true)}
+ eg.restore()}
+function fit(){const r=ecv.getBoundingClientRect(),dp=devicePixelRatio||1,F=SF();ecv.width=r.width*dp;ecv.height=r.height*dp;const s=Math.min(r.width/F.iw,r.height/F.ih)*.95;E.v={s,ox:(r.width-F.iw*s)/2,oy:(r.height-F.ih*s)/2}}
 const toS=(x,y)=>[x*E.v.s+E.v.ox,y*E.v.s+E.v.oy],toI=(x,y)=>[(x-E.v.ox)/E.v.s,(y-E.v.oy)/E.v.s];
 function snapEnd(p0,p){return Math.abs(p[0]-p0[0])>Math.abs(p[1]-p0[1])?[p[0],p0[1]]:[p0[0],p[1]]}
 function edges(){const r=E.d.rect;if(!r)return[];const x0=Math.min(r[0],r[2]),x1=Math.max(r[0],r[2]),y0=Math.min(r[1],r[3]),y1=Math.max(r[1],r[3]);
@@ -1203,9 +1231,13 @@ function edClick(sx,sy){const p=toI(sx,sy),d=E.d,t=E.tool;
   push();d.ops.push({type:t,x:n.q[0],y:n.q[1],ext:n.ext||null,inner:n.inner==null?null:n.inner,w:t==='door'?d.dw:d.ww});edUI();return draw()}
  if(t==='room'){if(!d.rect)return toast('Primero marca el contorno de la casa.','bad');const x0=Math.min(d.rect[0],d.rect[2]),x1=Math.max(d.rect[0],d.rect[2]),y0=Math.min(d.rect[1],d.rect[3]),y1=Math.max(d.rect[1],d.rect[3]);if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1)return toast('Toca dentro de la casa.','bad');
   push();const nm=((($('#ern')||{}).value||d.rn||'')+'').trim()||rSug(d.rt);d.rooms.push({x:p[0],y:p[1],type:d.rt,name:nm.slice(0,24)});d.rn=rSug(d.rt);edUI();return draw()}
+ if(t==='roof'){if(!d.rect)return toast('Primero marca el contorno de la casa.','bad');const g=rGeo(),[xl]=g.I2L(p[0],p[1]),k=xl>=0?'p':'n',o=['gable','hip','dutch'];push();d.roof[k]=o[(o.indexOf(d.roof[k])+1)%3];edUI();return draw()}
+ if(t==='elev'){const el=SF();if(!el.img)return toast('Primero sube la hoja de la elevación.','bad');if(el.mk==='scale'){if(E.pts.length>=2)E.pts=[];E.pts.push(p);edUI();return draw()}
+  push();el[el.mk]=p[1];const was=el.mk;el.mk={fl:'pl',pl:'rg',rg:'rg'}[was];const o=elCalc();if(o.wh)d.wh=o.wh;if(o.pitch)d.roof.pitch=o.pitch;
+  toast(was==='rg'&&o.pitch?`Caída medida: ${o.p.toFixed(1)}/12. Se usa ${o.pitch}/12.`:was==='pl'&&o.wh?`Muros de ${o.wall.toFixed(1)} ft: se arman de ${o.wh} ft. Ahora toca la punta de la cumbrera.`:was==='fl'?'Ahora toca la línea del top plate (donde termina el muro y empieza el alero).':'Listo.','ok');edUI();return draw()}
  if(t==='del'){const th=16/E.v.s;{const ri=d.rooms.findIndex(r=>Math.hypot(r.x-p[0],r.y-p[1])<34/E.v.s);if(ri>=0){push();d.rooms.splice(ri,1);edUI();return draw()}}let oi=d.ops.findIndex(o=>Math.hypot(o.x-p[0],o.y-p[1])<th);if(oi>=0){push();d.ops.splice(oi,1);edUI();return draw()}
   const n=nearWall(p,false);if(n&&n.inner!=null){push();d.ops=d.ops.filter(o=>o.inner!==n.inner).map(o=>o.inner!=null&&o.inner>n.inner?Object.assign(o,{inner:o.inner-1}):o);d.inner.splice(n.inner,1);edUI();return draw()}}}
-function draw(){if(!E)return;const dp=devicePixelRatio||1,r=ecv.getBoundingClientRect(),d=E.d;eg.setTransform(dp,0,0,dp,0,0);eg.fillStyle='#e9e6dc';eg.fillRect(0,0,r.width,r.height);
+function draw(){if(!E)return;if(E.tool==='elev')return drawEl();const dp=devicePixelRatio||1,r=ecv.getBoundingClientRect(),d=E.d;eg.setTransform(dp,0,0,dp,0,0);eg.fillStyle='#e9e6dc';eg.fillRect(0,0,r.width,r.height);
  eg.save();eg.translate(E.v.ox,E.v.oy);eg.scale(E.v.s,E.v.s);
  if(E.img)eg.drawImage(E.img,0,0,d.iw,d.ih);else{eg.fillStyle='#fff';eg.fillRect(0,0,d.iw,d.ih);eg.strokeStyle='#e3e3e3';eg.lineWidth=1/E.v.s;for(let x=0;x<=d.iw;x+=10){eg.beginPath();eg.moveTo(x,0);eg.lineTo(x,d.ih);eg.stroke()}for(let y=0;y<=d.ih;y+=10){eg.beginPath();eg.moveTo(0,y);eg.lineTo(d.iw,y);eg.stroke()}
   eg.strokeStyle='#c9c9c9';for(let x=0;x<=d.iw;x+=100){eg.beginPath();eg.moveTo(x,0);eg.lineTo(x,d.ih);eg.stroke()}for(let y=0;y<=d.ih;y+=100){eg.beginPath();eg.moveTo(0,y);eg.lineTo(d.iw,y);eg.stroke()}}
@@ -1218,21 +1250,28 @@ function draw(){if(!E)return;const dp=devicePixelRatio||1,r=ecv.getBoundingClien
   const a=hz?[o.x-len/2,o.y]:[o.x,o.y-len/2],b=hz?[o.x+len/2,o.y]:[o.x,o.y+len/2];L(a,b,o.type==='door'?'#7a2e22':'#3aa0e0',9)});
  const RC={rec:'#6b4fa0',bano:'#1f7fbf',cocina:'#c0562b',sala:'#2e8b57',comedor:'#8a6d1f',lav:'#1f9a9a',closet:'#777',pasillo:'#777',garage:'#555',otro:'#555',escalera:'#8a5a2b',panel:'#c9302c',wh:'#d17a00',furnace:'#2a6f97'};
  d.rooms.forEach(r=>{const fs=13/E.v.s;eg.font=`bold ${fs}px sans-serif`;eg.textAlign='center';eg.textBaseline='middle';const tw=eg.measureText(r.name).width+10/E.v.s;eg.fillStyle='rgba(255,255,255,.92)';eg.fillRect(r.x-tw/2,r.y-fs*.8,tw,fs*1.6);eg.strokeStyle=RC[r.type]||'#555';eg.lineWidth=2/E.v.s;eg.strokeRect(r.x-tw/2,r.y-fs*.8,tw,fs*1.6);eg.fillStyle=RC[r.type]||'#333';eg.fillText(r.name,r.x,r.y);if(PTS.includes(r.type)){eg.beginPath();eg.arc(r.x,r.y+fs*1.4,5/E.v.s,0,7);eg.fill()}eg.textBaseline='alphabetic'});
+ if(E.tool==='roof'&&d.rect&&d.roof){const g=rGeo(),rf=d.roof,h=g.RD/2,P=(a,b)=>L(g.L2I(...a),g.L2I(...b),'#c0392b',4),xr=sx=>{const t=rf[sx>0?'p':'n'];return t==='gable'?g.RW/2:t==='dutch'?g.R0+g.DH:g.R0};
+  P([-xr(-1),0],[xr(1),0]);[1,-1].forEach(sx=>{const t=rf[sx>0?'p':'n'];if(t==='gable')return;const s0=t==='dutch'?g.DH:0;[1,-1].forEach(sz=>P([sx*(g.R0+s0),sz*s0],[sx*g.RW/2,sz*h]));if(t==='dutch')P([sx*(g.R0+g.DH),-g.DH],[sx*(g.R0+g.DH),g.DH])});
+  const fs=15/E.v.s;eg.font=`bold ${fs}px sans-serif`;eg.textAlign='center';eg.textBaseline='middle';
+  const pill=(t,q,c)=>{const tw=eg.measureText(t).width+12/E.v.s;eg.fillStyle='rgba(255,255,255,.94)';eg.fillRect(q[0]-tw/2,q[1]-fs*.8,tw,fs*1.6);eg.strokeStyle=c;eg.lineWidth=2/E.v.s;eg.strokeRect(q[0]-tw/2,q[1]-fs*.8,tw,fs*1.6);eg.fillStyle=c;eg.fillText(t,q[0],q[1])};
+  [1,-1].forEach(sx=>pill(RSN[rf[sx>0?'p':'n']],g.L2I(sx*(g.RW/2-Math.min(g.RW*.16,h*.6)),h*.5),'#c0392b'));pill(rf.pitch+'/12',g.L2I(0,-h*.45),'#1b1d20');eg.textBaseline='alphabetic'}
  if(E.tool==='scale'){const P=E.pts.length?E.pts:(d.sp?[[d.sp[0],d.sp[1]],[d.sp[2],d.sp[3]]]:[]);P.forEach(p=>{eg.fillStyle='#ff3fa4';eg.beginPath();eg.arc(p[0],p[1],6/E.v.s,0,7);eg.fill()});if(P.length===2)L(P[0],P[1],'#ff3fa4',3)}
  if(E.pts.length&&E.mouse&&(E.tool==='rect'||E.tool==='wall')){const m=toI(...E.mouse),a=E.pts[0];
   if(E.tool==='rect'){eg.strokeStyle='#d48a00';eg.lineWidth=3/E.v.s;eg.strokeRect(a[0],a[1],m[0]-a[0],m[1]-a[1]);eg.fillStyle='#1b1d20';eg.font=`bold ${14/E.v.s}px sans-serif`;eg.fillText(Math.round(Math.abs(m[0]-a[0])*d.scale)+' × '+Math.round(Math.abs(m[1]-a[1])*d.scale)+' ft',m[0],m[1]-10/E.v.s)}
   else{const q=snapEnd(a,m);L(a,q,'#2f6bb0',4);eg.fillStyle='#1b1d20';eg.font=`bold ${14/E.v.s}px sans-serif`;eg.fillText((Math.hypot(q[0]-a[0],q[1]-a[1])*d.scale).toFixed(1)+' ft',q[0],q[1]-10/E.v.s)}}
  eg.restore()}
 function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-async function loadFile(f){try{let url;
+async function loadFile(f,el){try{let url;
  if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){toast('Leyendo el PDF…');const V='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
   if(!window.pdfjsLib){await loadScript(V+'pdf.worker.min.js');await loadScript(V+'pdf.min.js')}
-  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),sc=Math.min(4,2400/Math.max(v0.width,v0.height)),vp=pg.getViewport({scale:sc});
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,pg=await pdf.getPage(Math.max(1,Math.min(pdf.numPages,el?(E.pg||2):1))),v0=pg.getViewport({scale:1}),sc=Math.min(4,2400/Math.max(v0.width,v0.height)),vp=pg.getViewport({scale:sc});
   const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;url=c.toDataURL('image/jpeg',.85)}
  else url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
  const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
  const mx=2000,k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  const small=c.toDataURL('image/jpeg',.82),im2=new Image();await new Promise(ok=>{im2.onload=ok;im2.src=small});
+ if(el){try{localStorage.setItem(IMGKEY+'-el',small)}catch(e){toast('La elevación es muy grande para guardarla en el navegador; funciona, pero tendrás que subirla otra vez si cierras.','bad')}
+  push();E.eimg=im2;E.d.el={img:true,iw:c.width,ih:c.height,scale:.1,sp:null,mk:'scale'};E.pts=[];E.tool='elev';fit();edUI();draw();return toast('Elevación cargada. Toca los dos extremos de una cota (por ejemplo la altura del muro) y escribe la medida.','ok')}
  try{localStorage.setItem(IMGKEY,small)}catch(e){toast('El plano es muy grande para guardarlo en el navegador; funciona, pero tendrás que subirlo otra vez si cierras.','bad')}
  push();E.img=im2;Object.assign(E.d,{img:true,iw:c.width,ih:c.height,scale:.1,sp:null,rect:null,inner:[],ops:[],rooms:[],other:{inner:[],ops:[],rooms:[]},curLv:1});E.pts=[];E.tool='scale';fit();edUI();draw();toast('Plano cargado. Ahora marca la escala.','ok')}
  catch(e){toast('No pude leer ese archivo. Prueba con una foto o imagen (JPG o PNG) del plano.','bad')}}
@@ -1255,16 +1294,17 @@ function finishPlan(){if(E.d.curLv===2)swapLv();const d=E.d;if(!d.rect)return to
  const A=conv(d.inner,d.ops,d.rooms);if(!A.ops.some(o=>o.type==='door'))return toast('Pon al menos una puerta en un muro exterior de la planta baja.','bad');
  const o2=d.other||{inner:[],ops:[],rooms:[]},has2=o2.inner.length||o2.ops.length||o2.rooms.length,B=S.stories===2&&has2?conv(o2.inner,o2.ops,o2.rooms):null,bad=A.bad+(B?B.bad:0),rooms=A.rooms;
  S.draft=d;S.custom={W:Wm,D:Dm,ft:[Math.round(wf*10)/10,Math.round(df*10)/10],ops:A.ops,inner:A.inner,rooms,l2:B?{inner:B.inner,ops:B.ops,rooms:B.rooms}:null};RCACHE=null;
+ if(d.roof){S.pitch=d.roof.pitch||S.pitch||6;if(d.roof.p===d.roof.n){S.rstyle=d.roof.p;delete S.rend}else S.rend={p:d.roof.p,n:d.roof.n}}if(d.wh)S.wallH=d.wh;
  setDims();buildSite();camPhase(0);save();ed.hidden=true;E=null;render();
  const miss=['bano','cocina'].filter(t=>!rooms.some(r=>r.type===t)).map(t=>RT[t].toLowerCase());
  toast((bad?`Plano listo. ${bad} puerta(s) o ventana(s) no cabían y se quitaron.`:'Plano listo. Ya puedes aprobarlo y empezar la obra.')+(miss.length?` Tip: marca con «Áreas» ${miss.join(' y ')} para que las instalaciones queden como el plano.`:''),bad||miss.length?'bad':'ok')}
-$('#etools').addEventListener('click',e=>{const lb=e.target.closest('[data-lv]');if(lb)return switchLv(+lb.dataset.lv);const b=e.target.closest('[data-t]');if(!b)return;E.tool=b.dataset.t;E.pts=[];edUI();draw()});
-$('#ehelp').addEventListener('click',e=>{if(e.target.id==='eap')applyScale()});
-$('#ehelp').addEventListener('change',e=>{if(e.target.id==='ert'){E.d.rt=e.target.value;E.d.rn=rSug(E.d.rt);edUI()}});
+$('#etools').addEventListener('click',e=>{const lb=e.target.closest('[data-lv]');if(lb)return switchLv(+lb.dataset.lv);const b=e.target.closest('[data-t]');if(!b)return;const was=E.tool==='elev';E.tool=b.dataset.t;E.pts=[];if(was!==(E.tool==='elev'))fit();edUI();draw()});
+$('#ehelp').addEventListener('click',e=>{if(e.target.id==='eap')applyScale();if(e.target.id==='eap2')applyScaleEl()});
+$('#ehelp').addEventListener('change',e=>{const id=e.target.id;if(id==='ert'){E.d.rt=e.target.value;E.d.rn=rSug(E.d.rt);edUI()}if(id==='epi'){push();E.d.roof.pitch=+e.target.value;edUI();draw()}if(id==='emk'){SF().mk=e.target.value;E.pts=[];edUI();draw()}if(id==='epg')E.pg=Math.max(1,+e.target.value||1);if(id==='efile2'){const f=e.target.files[0];if(f)loadFile(f,true);e.target.value=''}});
 $('#ehelp').addEventListener('input',e=>{if(e.target.id==='ern')E.d.rn=e.target.value;const v=parseFloat(e.target.value);if(e.target.id==='edw'&&v>0)E.d.dw=v;if(e.target.id==='eww'&&v>0)E.d.ww=v});
-$('#ehelp').addEventListener('keydown',e=>{if(e.target.id==='eft'&&e.key==='Enter')applyScale()});
+$('#ehelp').addEventListener('keydown',e=>{if(e.target.id==='eft'&&e.key==='Enter')applyScale();if(e.target.id==='eft2'&&e.key==='Enter')applyScaleEl()});
 $('#efile').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadFile(f);e.target.value=''});
-$('#eundo').addEventListener('click',()=>{if(!E.undo.length)return;E.d=JSON.parse(E.undo.pop());E.pts=[];if(!E.d.img){E.img=null}fit();edUI();draw()});
+$('#eundo').addEventListener('click',()=>{if(!E.undo.length)return;E.d=JSON.parse(E.undo.pop());E.pts=[];if(!E.d.img){E.img=null}if(!(E.d.el&&E.d.el.img))E.eimg=null;fit();edUI();draw()});
 $('#ezin').addEventListener('click',()=>zoomAt(1.3));$('#ezout').addEventListener('click',()=>zoomAt(1/1.3));
 function zoomAt(f,sx,sy){const r=ecv.getBoundingClientRect();sx=sx==null?r.width/2:sx;sy=sy==null?r.height/2:sy;const p=toI(sx,sy);E.v.s*=f;E.v.ox=sx-p[0]*E.v.s;E.v.oy=sy-p[1]*E.v.s;draw()}
 $('#ecancel').addEventListener('click',()=>{ed.hidden=true;E=null});$('#eok').addEventListener('click',finishPlan);

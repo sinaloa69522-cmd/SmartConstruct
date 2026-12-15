@@ -52,3 +52,10 @@ Abre `index.html` en el navegador. Usa three.js r128 desde cdnjs, así que no ne
 - Arrastra para girar la vista y usa la rueda o pellizca para acercar.
 - El avance se guarda en el navegador (localStorage).
 - Se puede instalar como app (PWA) con el botón "Instalar app", y funciona sin internet una vez instalada. La instalación funciona desde GitHub Pages (https).
+
+## Calcar techo y elevaciones
+
+En el editor del plano:
+- **Techo**: sobre el contorno se dibujan las líneas del techo. Toca cada extremo para cambiarlo entre gable, hip y dutch hip, y elige la caída (pitch), como viene en el roof plan.
+- **Elevación**: sube la hoja de elevación (imagen o la página del PDF), marca la escala con una cota y toca el piso terminado, el top plate y la cumbrera. La app saca la altura de los muros (8, 9 o 10 ft) y la caída del techo, y la obra se arma con esas medidas.
+- También puedes elegir la altura de muros directamente en el paso de planos.
