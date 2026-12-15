@@ -59,3 +59,12 @@ En el editor del plano:
 - **Techo**: sobre el contorno se dibujan las líneas del techo. Toca cada extremo para cambiarlo entre gable, hip y dutch hip, y elige la caída (pitch), como viene en el roof plan.
 - **Elevación**: sube la hoja de elevación (imagen o la página del PDF), marca la escala con una cota y toca el piso terminado, el top plate y la cumbrera. La app saca la altura de los muros (8, 9 o 10 ft) y la caída del techo, y la obra se arma con esas medidas.
 - También puedes elegir la altura de muros directamente en el paso de planos.
+
+## Calcar la planta alta
+
+Los botones **Planta baja** y **Planta alta** siempre están en el editor (si calcas la planta alta, la casa queda de 2 pisos). La planta alta puede estar:
+- En el **mismo contorno** que la baja (por defecto).
+- En **otra parte de la misma hoja**: toca «Está en otra parte de esta hoja» y marca su contorno.
+- En **otra hoja o página del PDF**: «Subir hoja de la planta alta», marca su escala y su contorno.
+
+En cada planta se ven tenues los muros de la otra, alineados, para que cuadren escaleras, baños y muros de carga.
