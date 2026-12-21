@@ -72,3 +72,7 @@ En cada planta se ven tenues los muros de la otra, alineados, para que cuadren e
 ## Escalera del plano
 
 Con la herramienta **Escalera** del editor eliges la forma (recta, en L o en U), marcas el hueco y tocas donde empieza a subir. La obra arma esa escalera con zancos, huellas, descanso y pasamanos, y deja el hueco con barandal en el piso de arriba en ese mismo lugar.
+
+## Materiales de fachada
+
+En el paso **Revestimiento exterior** eliges el material: vinyl lap, fiber cement (Hardie lap), board & batten, cedar shakes, ladrillo (brick veneer), piedra (stone veneer) o stucco, cada uno con sus propios colores. Con siding, shakes o stucco puedes agregar un zócalo (wainscot) de piedra o ladrillo de 30 in en el primer piso. Los pasos, materiales, días y costo del paso cambian según lo que elijas.

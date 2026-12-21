@@ -104,6 +104,7 @@ details li{margin-bottom:6px}
 .sw{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .sw button{width:48px;height:48px;border-radius:8px;border:3px solid transparent}
 .sw button[aria-pressed=true]{border-color:var(--y)}
+.opts .sw{gap:6px}.opts .sw button{width:34px;height:34px;border:2px solid rgba(255,255,255,.18)}
 #panel footer{margin-top:auto;padding:4px 20px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
 #panel footer button{background:none;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 12px;color:var(--mute)}
 #ed{position:fixed;inset:0;z-index:8;background:var(--pan);display:flex;flex-direction:column}
@@ -2513,6 +2514,71 @@ function beam(a,b,sx,sy,m,p){const A=new T.Vector3(...a),B=new T.Vector3(...b),L
 function grp(p,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);(p||world).add(g);return g}
 function rnd(){seed=seed*16807%2147483647;return(seed-1)/2147483646}
 function texMat(base,color,rx,ry,off){const t=base.clone();t.needsUpdate=true;t.repeat.set(rx,ry);if(off)t.offset.x=off;return mat(color,{map:t,bumpMap:t,bumpScale:.012})}
+/* ---------- materiales de fachada ---------- */
+const CLAD={
+ lap:{n:'Vinyl lap',sub:'Vinyl 7 in',paint:1,sx:1,sy:.178,bs:.012,cost:5500,days:4,
+  c:[['#c8b89a','Arena'],['#e9e4d8','Blanco hueso'],['#8fa3a8','Gris azulado'],['#6f8a6a','Verde salvia'],['#a8613f','Terracota'],['#3d4a5c','Azul pizarra']],
+  how:['Coloca la tira de arranque (starter strip) nivelada en la parte baja, sobre el house wrap.','Instala las tablas de abajo hacia arriba, enganchando cada una en la de abajo.','Clava al centro de la ranura cada 16 in, dejando 1/32 in de juego: el vinyl se dilata y debe moverse.','Deja 1/4 in en los J-channel y molduras (3/8 in si hace frío).','Termina con esquineros (outside corners) y J-channel en ventanas y puertas.'],
+  mat:['Siding de vinyl','Starter strip','Outside corners','J-channel','Clavos galvanizados de cabeza ancha'],tools:['Snap lock punch','Tijeras para lámina','Sierra con disco invertido','Nivel','Gis']},
+ fc:{n:'Fiber cement',sub:'Hardie lap',paint:1,sx:1.2,sy:.178,bs:.02,cost:8200,days:5,
+  c:[['#e8e6df','Arctic white'],['#9aa29a','Gris salvia'],['#6b7785','Gris tormenta'],['#2e3a45','Azul noche'],['#7a3b2e','Rojo granero'],['#c9b48f','Khaki']],
+  how:['Instala una tira de arranque de 1/4 in en la parte baja para dar la inclinación a la primera tabla.','Coloca las tablas de abajo hacia arriba con 1 1/4 in de traslape (7 in a la vista en tabla de 8 1/4 in).','Clava ciego en la parte de arriba (blind nail), a 1 in de la orilla y en cada stud.','Pon flashing detrás de cada junta de tope y deja 1/8 in en las juntas con el trim.','Esquinas y ventanas con trim de fibrocemento de 4/4; sella juntas con caulk y pinta en 180 días.'],
+  mat:['Tablas de fibrocemento (fiber cement lap)','Trim de fibrocemento','Flashing de juntas','Clavos galvanizados','Caulk y pintura acrílica'],tools:['Sierra con disco PCD y aspiradora','Shear para fibrocemento','Pistola de clavos','Nivel','Gauges de traslape']},
+ bb:{n:'Board & batten',sub:'Vertical',paint:1,sx:.305,sy:1,bs:.03,cost:7400,days:5,
+  c:[['#f1efe9','Blanco'],['#2b2d30','Negro'],['#4d5a4f','Verde bosque'],['#8a8f93','Gris'],['#5b6f86','Azul'],['#b49a76','Madera']],
+  how:['Coloca furring o blocking horizontal cada 24 in (o usa sheathing de 7/16 in con clavos en cada stud).','Instala los paneles o tablas verticales de 12 in, a plomo, con una junta de 1/8 in.','Pon flashing en Z (Z-flashing) en las juntas horizontales.','Clava los battens de 2 1/2 in encima de cada junta, cada 12 in de centro a centro.','Termina con trim en esquinas y alrededor de puertas y ventanas.'],
+  mat:['Paneles o tablas verticales','Battens de 1x3','Z-flashing','Trim de esquinas','Clavos galvanizados'],tools:['Sierra circular','Nivel y plomada','Pistola de clavos','Escuadra','Gis']},
+ shake:{n:'Cedar shakes',sub:'Tejamanil',paint:1,sx:.6,sy:.356,bs:.03,cost:9800,days:7,
+  c:[['#b98a5e','Cedro natural'],['#8b8f8c','Gris envejecido'],['#d8cdb8','Blanco lavado'],['#5c4a3a','Café oscuro'],['#6f7f6a','Verde musgo']],
+  how:['Pon una doble hilada de arranque en la parte baja, con las juntas cruzadas.','Clava cada shake con 2 clavos inoxidables a 3/4 in de las orillas y 1 in arriba de la línea de la siguiente hilada.','Deja 1/8 a 1/4 in entre piezas y cruza las juntas al menos 1 1/2 in con la hilada de abajo.','Exposición de 7 in en muros; usa una regla guía para cada hilada.','Teje las esquinas (woven corners) o usa trim de esquina.'],
+  mat:['Shakes o shingles de cedro rojo','Clavos de acero inoxidable','Membrana de drenaje','Trim de esquina'],tools:['Martillo de tejamanil','Regla guía','Navaja','Sierra ingletadora','Nivel']},
+ brick:{n:'Ladrillo',sub:'Brick veneer',sx:.406,sy:.271,bs:.035,cost:16500,days:10,
+  c:[['#9a4a34','Rojo tradicional'],['#7b4b3a','Café'],['#b9875f','Ocre'],['#8d8a86','Gris'],['#ece8e0','Pintado blanco'],['#5a3a33','Borgoña']],
+  how:['El veneer de ladrillo va sobre un ledge de la cimentación (o un angle de acero en el 2º piso), con 1 in de cámara de aire detrás.','Pon flashing con weep holes cada 33 in en la base y arriba de cada ventana y puerta (IRC R703.8).','Asienta el ladrillo con mortero tipo N, juntas de 3/8 in, a nivel y a plomo con hilo.','Clava brick ties cada 16 in a los studs, una cada 2.67 ft² de muro (IRC R703.8.4).','Lintel de acero sobre ventanas y puertas, rowlock en el antepecho y limpia el muro con ácido suave al final.'],
+  mat:['Ladrillo de arcilla modular','Mortero tipo N','Brick ties','Flashing y weep vents','Lintels de acero'],tools:['Cuchara de albañil','Nivel de 4 ft','Hilo y bloques de esquina','Jointer','Mezcladora'],safe:'Usa lentes y guantes con mortero: la cal quema la piel. Andamio con barandal arriba de 10 ft (OSHA).'},
+ stone:{n:'Piedra',sub:'Stone veneer',sx:1.2,sy:.9,bs:.05,cost:19500,days:11,
+  c:[['#a99886','Caliza'],['#86847f','Gris granito'],['#93735a','Café río'],['#c4b8a6','Crema'],['#66605a','Pizarra']],
+  how:['Sobre el sheathing pon 2 capas de WRB y lámina metálica (lath) galvanizada engrapada a los studs.','Aplica la capa base de mortero (scratch coat) de 1/2 in y ráyala.','Coloca la piedra de abajo hacia arriba con mortero en el reverso, cuidando que las juntas no se alineen.','Usa weep screed en la base, 4 in arriba del suelo o 2 in arriba del concreto.','Rellena y rasura las juntas con la bolsa de mortero cuando esté medio seco.'],
+  mat:['Piedra (natural o manufacturada)','Lath galvanizado','Mortero tipo S','Weep screed','WRB doble'],tools:['Cuchara de albañil','Bolsa de mortero','Esmeriladora con disco de diamante','Martillo de piedra','Nivel']},
+ stucco:{n:'Stucco',sub:'3 capas',paint:1,sx:1,sy:1,bs:.01,cost:11000,days:9,
+  c:[['#e9dfc9','Arena'],['#f4f1ea','Blanco'],['#d7b48c','Adobe'],['#c9c3b6','Gris piedra'],['#b9a27a','Ocre'],['#a07f63','Terracota']],
+  how:['Pon 2 capas de WRB, weep screed en la base y lath metálico engrapado a los studs (IRC R703.7).','Aplica la primera capa (scratch coat) de 3/8 in y ráyala horizontal.','Al día siguiente la segunda capa (brown coat) de 3/8 in, a regla, y cúrala húmeda 7 días.','Coloca juntas de control cada 144 ft² o donde cambie el muro.','Termina con la capa de color (finish coat) de 1/8 in, en textura sand o lace.'],
+  mat:['Cemento portland y arena','Lath metálico','Weep screed','Juntas de control','Finish coat de color'],tools:['Llana','Regla de aluminio','Mezcladora','Hawk','Rociador']}};
+const CLADK=Object.keys(CLAD),WAIN={none:'Sin zócalo',stone:'Piedra',brick:'Ladrillo'},WAINH=.76;
+function cladK(){return CLAD[S.clad]?S.clad:'lap'}
+function cladC(k){k=k||cladK();const c=CLAD[k].c;return c.some(x=>x[0]===S.siding)?S.siding:c[0][0]}
+function seedR(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+function shade(hex,f,r){const n=parseInt(hex.slice(1),16);const ch=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*f+(r||0)))));return`rgb(${ch.join(',')})`}
+function tex2(w,h,fn){const a=document.createElement('canvas'),b=document.createElement('canvas');a.width=b.width=w;a.height=b.height=h;const g=a.getContext('2d'),q=b.getContext('2d');fn(g,q,w,h);
+ return[a,b].map(c=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t})}
+function noise(g,w,h,n,a,s){const r=seedR(s||7);for(let i=0;i<n;i++){const v=r()<.5?0:255;g.fillStyle=`rgba(${v},${v},${v},${r()*a})`;g.fillRect(r()*w,r()*h,1+r()*2,1+r()*2)}}
+const CLADT={},CLADIMG=new Set();
+function cladTex(k,col){const key=k+(CLAD[k].paint?'':col);if(CLADT[key])return CLADT[key];let t;
+ if(k==='lap')t=tex2(32,64,(g,q,w,h)=>{[g,q].forEach((c,j)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,j?'#202020':'#fff');gr.addColorStop(.83,j?'#e8e8e8':'#e9e9e9');gr.addColorStop(.86,j?'#000':'#8a8a8a');gr.addColorStop(1,j?'#101010':'#d6d6d6');c.fillStyle=gr;c.fillRect(0,0,w,h)});noise(g,w,h,60,.05)});
+ else if(k==='fc')t=tex2(256,48,(g,q,w,h)=>{const r=seedR(11);[g,q].forEach((c,j)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,j?'#303030':'#f4f4f4');gr.addColorStop(.86,j?'#f0f0f0':'#e2e2e2');gr.addColorStop(.88,j?'#000':'#6a6a6a');gr.addColorStop(1,j?'#202020':'#c9c9c9');c.fillStyle=gr;c.fillRect(0,0,w,h)});
+  for(let i=0;i<70;i++){const y=r()*h*.85,x=r()*w,l=20+r()*90;[g,q].forEach((c,j)=>{c.strokeStyle=j?`rgba(0,0,0,${.05+r()*.08})`:`rgba(0,0,0,${.02+r()*.03})`;c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+l*.3,y+r()*2-1,x+l*.6,y+r()*2-1,x+l,y);c.stroke();c.beginPath();c.moveTo(x-w,y);c.lineTo(x-w+l,y);c.stroke()})}});
+ else if(k==='bb')t=tex2(64,64,(g,q,w,h)=>{g.fillStyle='#ececec';g.fillRect(0,0,w,h);q.fillStyle='#404040';q.fillRect(0,0,w,h);const bw=w*.21,x0=(w-bw)/2;
+  g.fillStyle='#fafafa';g.fillRect(x0,0,bw,h);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x0+bw,0,3,h);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(x0-1,0,1,h);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(x0,0,1,h);
+  q.fillStyle='#fff';q.fillRect(x0,0,bw,h);q.fillStyle='#808080';q.fillRect(x0,0,1,h);q.fillRect(x0+bw-1,0,1,h);noise(g,w,h,120,.04)});
+ else if(k==='shake')t=tex2(256,152,(g,q,w,h)=>{const r=seedR(5),rh=h/2;g.fillStyle='#707070';g.fillRect(0,0,w,h);q.fillStyle='#000';q.fillRect(0,0,w,h);
+  for(let row=0;row<2;row++){let x=row*23;while(x<w+row*23){const sw=18+r()*34,v=.84+r()*.16,y0=row*rh;[0,-w].forEach(o=>{const xx=x+o;const gr=g.createLinearGradient(0,y0,0,y0+rh);gr.addColorStop(0,`rgba(${255*v*.85|0},${255*v*.85|0},${255*v*.85|0},1)`);gr.addColorStop(.9,`rgb(${255*v|0},${255*v|0},${255*v|0})`);gr.addColorStop(1,'#555');g.fillStyle=gr;g.fillRect(xx+1,y0,sw-2.5,rh-1);
+   for(let s=0;s<4;s++){g.fillStyle=`rgba(0,0,0,${r()*.06})`;g.fillRect(xx+1+r()*(sw-3),y0,1,rh-2)}const bg=q.createLinearGradient(0,y0,0,y0+rh);bg.addColorStop(0,'#404040');bg.addColorStop(1,'#fff');q.fillStyle=bg;q.fillRect(xx+1,y0,sw-2.5,rh-1)});x+=sw}}});
+ else if(k==='brick')t=tex2(256,172,(g,q,w,h)=>{const r=seedR(3),ch=h/4,bw=w/2,jt=5;g.fillStyle=shade('#c9c4b8',1,0);g.fillRect(0,0,w,h);q.fillStyle='#000';q.fillRect(0,0,w,h);noise(g,w,h,800,.12);
+  for(let row=0;row<4;row++)for(let i=-1;i<3;i++){const x=i*bw+(row%2?bw/2:0),y=row*ch,f=.8+r()*.32;g.fillStyle=shade(col,f,(r()-.5)*10);g.fillRect(x+jt/2,y+jt/2,bw-jt,ch-jt);
+   for(let s=0;s<40;s++){g.fillStyle=`rgba(${r()<.5?0:255},${r()<.5?0:255},${r()<.4?0:255},${r()*.12})`;g.fillRect(x+jt/2+r()*(bw-jt-2),y+jt/2+r()*(ch-jt-2),1+r()*3,1+r()*2)}
+   g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x+jt/2,y+ch-jt/2-2,bw-jt,2);q.fillStyle='#e8e8e8';q.fillRect(x+jt/2,y+jt/2,bw-jt,ch-jt);q.fillStyle='#fff';q.fillRect(x+jt/2+2,y+jt/2+2,bw-jt-4,ch-jt-4)}});
+ else if(k==='stone')t=tex2(384,288,(g,q,w,h)=>{const r=seedR(9);g.fillStyle=shade('#b8b2a6',.95);g.fillRect(0,0,w,h);noise(g,w,h,1500,.15);q.fillStyle='#000';q.fillRect(0,0,w,h);
+  let y=0;const rows=[];while(y<h-1){let rh=26+r()*34;if(h-(y+rh)<26)rh=h-y;rows.push([y,rh]);y+=rh}
+  rows.forEach(([y,rh])=>{let x=r()*w;const xe=x+w;while(x<xe){let sw=40+r()*80;if(xe-(x+sw)<30)sw=xe-x;const f=.7+r()*.45,tone=(r()-.5)*28,yy=y+r()*3,hh=rh-4-r()*5;
+   [0,-w].forEach(o=>{const xx=x+o+3,pts=[[xx+r()*6,yy+r()*4],[xx+sw*.5,yy+r()*3],[xx+sw-4-r()*6,yy+r()*5],[xx+sw-3,yy+hh*.5],[xx+sw-4-r()*6,yy+hh-r()*4],[xx+sw*.5,yy+hh],[xx+r()*6,yy+hh-r()*5],[xx,yy+hh*.5]];
+    const pth=c=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()};
+    pth(g);g.fillStyle=shade(col,f,tone);g.fill();g.save();g.clip();for(let s=0;s<70;s++){g.fillStyle=`rgba(${r()<.5?0:255},${r()<.5?0:255},${r()<.5?0:255},${r()*.1})`;g.fillRect(xx+r()*sw,yy+r()*hh,2+r()*6,1+r()*4)}
+    const gr=g.createLinearGradient(0,yy,0,yy+hh);gr.addColorStop(0,'rgba(255,255,255,.12)');gr.addColorStop(.7,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=gr;g.fillRect(xx-5,yy-5,sw+10,hh+10);g.restore();
+    pth(q);const bg=q.createRadialGradient(xx+sw/2,yy+hh/2,2,xx+sw/2,yy+hh/2,Math.max(sw,hh)*.6);bg.addColorStop(0,'#fff');bg.addColorStop(1,'#999');q.fillStyle=bg;q.fill()});x+=sw}})});
+ else t=tex2(128,128,(g,q,w,h)=>{g.fillStyle='#f4f4f4';g.fillRect(0,0,w,h);noise(g,w,h,3000,.07,3);q.fillStyle='#808080';q.fillRect(0,0,w,h);noise(q,w,h,4000,.5,4)});
+ CLADIMG.add(t[0].image);CLADIMG.add(t[1].image);return CLADT[key]=t}
+function cladMat(k,col,ww,hh,x0,y1){const c=CLAD[k],[a,b]=cladTex(k,col).map(t=>{t=t.clone();t.needsUpdate=true;t.repeat.set(ww/c.sx,hh/c.sy);t.offset.set((x0/c.sx)%1,(y1/c.sy)%1);return t});
+ return mat(c.paint?col:'#ffffff',{map:a,bumpMap:b,bumpScale:c.bs,roughness:k==='fc'||k==='bb'?.7:.9})}
 
 /* ---------- animaciones ---------- */
 const TW=[];
@@ -2630,13 +2696,13 @@ function frameWall(w,p){
  for(const o of ops){B(.04,H-.12,o.a-.06,.04);B(.04,H-.12,o.b+.06,.04);B(.04,o.top-.04,o.a-.02,.04);B(.04,o.top-.04,o.b+.02,.04);
   B(o.b-o.a+.08,.2,o.u,o.top,M.wood2);if(o.type==='win')B(o.b-o.a,.04,o.u,o.bot-.04)}
  return pcs}
-function skin(w,p,z0,dz,mf,tile){
+function skin(w,p,z0,dz,mf,tile,yr){
  const ext=(w.side?TH:0)+(z0+dz-TH),L=w.L+2*ext,cut=new Set([-L/2,L/2]);
  if(tile)for(let x=-L/2+tile;x<L/2-.05;x+=tile)cut.add(+x.toFixed(3));
  w.ops.forEach(o=>{cut.add(o.a);cut.add(o.b)});
  const xs=[...cut].sort((a,b)=>a-b),out=[];let n=0;
  for(let i=0;i<xs.length-1;i++){const s=xs[i],e=xs[i+1];if(e-s<.005)continue;const mid=(s+e)/2,o=w.ops.find(o=>mid>o.a&&mid<o.b);
-  const add=(y1,y2)=>{if(y2-y1<.01)return;out.push(bx(e-s,y2-y1,dz,mf(n++,e-s,y2-y1),mid,y1,z0+dz/2,p))};
+  const add=(y1,y2)=>{if(yr){y1=Math.max(y1,yr[0]);y2=Math.min(y2,yr[1])}if(y2-y1<.01)return;out.push(bx(e-s,y2-y1,dz,mf(n++,e-s,y2-y1,s,y1),mid,y1,z0+dz/2,p))};
   const y0=w.y0==null?-.1:w.y0;if(o){if(o.bot>0)add(y0,o.bot);add(o.top,H)}else add(y0,H)}
  return out}
 const SW=1.219,SL2=2.438,GAP=.004;
@@ -3194,14 +3260,22 @@ const ALL=[
   else{[1,-1].forEach((sg,i)=>{const sf=texMat(TX.soffit,'#f4f3ee',lw/.15,1);pop(bx(lw,.012,OH+.02,sf,cx,ys-.012,sg*(RD/2+.04+OH/2),roofF),i*.2);
     if(ET(sg)!=='gable'){const t=TX.soffit.clone();t.needsUpdate=true;t.center.set(.5,.5);t.rotation=Math.PI/2;t.repeat.set(RD/.15,1);pop(bx(OH+.02,.012,RD+.1,mat('#f4f3ee',{map:t}),sg*(RW/2+.04+OH/2),ys-.012,0,roofF),.3+i*.2)}});
    slopes().slice(0,2).forEach((sl,i)=>[1,-1].forEach(sg=>{const sx=i?-sg:sg;if(ET(sx)!=='gable')return;pop(bx(.03,.2,Ls(),M.trim,sg*(RW/2+OG-.015),-.2,Ls()/2,sl),.3+i*.2);pop(bx(OG,.012,Ls(),M.trim,sg*(RW/2+OG/2),-.2,Ls()/2,sl),.4+i*.2)}))}}},
-{id:'siding',ph:7,t:'Revestimiento exterior (siding)',d:'Elige el color y reviste los muros con tablas horizontales. Al final pones molduras en esquinas y alrededor de puertas y ventanas.',
- how:['Coloca una tira de arranque nivelada en la parte baja.','Instala las tablas de abajo hacia arriba, traslapando 1 1/4 in.','Clava en la parte de arriba de cada tabla, sin apretar de más (el material se dilata).','Termina con molduras en esquinas, ventanas y puertas.'],
- tools:['Sierra ingletadora','Nivel','Pistola de clavos','Gis'],mat:['Siding de fibrocemento (fiber cement) o vinyl','Trim','Clavos galvanizados'],safe:'Al cortar fibrocemento usa N95 y sierra con aspiradora: OSHA regula el polvo de sílice.',days:4,cost:5500,
+{id:'siding',ph:7,t:'Revestimiento exterior',get d(){const c=CLAD[cladK()];return'Elige el material de fachada y el color, y reviste los muros: ahora '+c.n+' ('+c.sub+')'+(S.wain&&S.wain!=='none'&&!['brick','stone'].includes(cladK())?' con zócalo de '+WAIN[S.wain].toLowerCase():'')+'. Al final van las molduras en esquinas, puertas y ventanas.'},
+ get how(){const h=CLAD[cladK()].how.slice();if(S.wain&&S.wain!=='none'&&!['brick','stone'].includes(cladK()))h.push('El zócalo (wainscot) de '+WAIN[S.wain].toLowerCase()+' va primero, de 30 in de alto, con su weep screed abajo y una cornisa (cap) arriba con flashing para que el agua no entre detrás del siding.');return h},
+ get tools(){return CLAD[cladK()].tools},get mat(){const m=CLAD[cladK()].mat.slice();if(S.wain&&S.wain!=='none'&&!['brick','stone'].includes(cladK()))m.push('Zócalo de '+WAIN[S.wain].toLowerCase());return m},
+ get safe(){return CLAD[cladK()].safe||'Al cortar fibrocemento o mortero usa N95 y herramienta con aspiradora: OSHA regula el polvo de sílice.'},get days(){return CLAD[cladK()].days},get cost(){const w=S.wain&&S.wain!=='none'&&!['brick','stone'].includes(cladK())?2600:0;return CLAD[cladK()].cost+w},
  n:()=>4*NL,v:k=>'Revestir el muro '+WL()[k].n,
- u(k){const w=WL()[k],p=WALLS[w.k].p,y0=w.y0;skin(w,p,TH+.02,.02,(i,ww,hh)=>texMat(TX.lap,S.siding,1,hh/.18),0).forEach((o,i)=>slide(o,i*.04,.5));
-  const z=TH+.05,ext=(w.side?TH:0)+.06;[-1,1].forEach(sg=>pop(bx(.1,H-y0,.02,M.trim,sg*(w.L/2+ext-.05),y0,z,p),.3));
-  w.ops.forEach((o,i)=>{const g=grp(p);bx(.1,o.top-o.bot+.1,.02,M.trim,o.a-.05,o.bot-(o.bot?.05:0),z,g);bx(.1,o.top-o.bot+.1,.02,M.trim,o.b+.05,o.bot-(o.bot?.05:0),z,g);bx(o.b-o.a+.2,.08,.02,M.trim,o.u,o.top,z,g);if(o.bot)bx(o.b-o.a+.2,.08,.03,M.trim,o.u,o.bot-.08,z,g);pop(g,.4+i*.1)});
-  if(k===this.n()-1){gable(texMat(TX.lap,S.siding,1,1/.18),.012,.02);gutters()}}},
+ u(k){const w=WL()[k],p=WALLS[w.k].p,y0=w.y0,ck=cladK(),col=cladC(ck),mas=['brick','stone','stucco'].includes(ck),wn=w.lv===1&&S.wain&&S.wain!=='none'&&!['brick','stone'].includes(ck)?S.wain:null,dz=ck==='brick'||ck==='stone'?.03:.02;
+  const parts=skin(w,p,TH+.02,dz,(i,ww,hh,x0,y1)=>cladMat(ck,col,ww,hh,x0,y1),0,wn?[WAINH+.04,1e9]:null);
+  if(wn){const wc=CLAD[wn].c[0][0];parts.push(...skin(w,p,TH+.02,.04,(i,ww,hh,x0,y1)=>cladMat(wn,wc,ww,hh,x0,y1),0,[-1e9,WAINH]));
+   const ext=(w.side?TH:0)+.07;let segs=[[-w.L/2-ext,w.L/2+ext]];w.ops.filter(o=>o.bot<WAINH).forEach(o=>{segs=segs.flatMap(([a,b])=>o.b<=a||o.a>=b?[[a,b]]:[[a,o.a],[o.b,b]].filter(q=>q[1]-q[0]>.02))});
+   segs.forEach(([a,b])=>parts.push(bx(b-a,.04,.075,M.trim,(a+b)/2,WAINH,TH+.02+.037,p)))}
+  parts.forEach((o,i)=>slide(o,i*.04,.5));
+  const z=TH+.05,ext=(w.side?TH:0)+.06;if(!mas)[-1,1].forEach(sg=>pop(bx(.1,H-y0,.02,M.trim,sg*(w.L/2+ext-.05),y0,z,p),.3));
+  w.ops.forEach((o,i)=>{const g=grp(p);bx(.1,o.top-o.bot+.1,.02,M.trim,o.a-.05,o.bot-(o.bot?.05:0),z+(mas?.01:0),g);bx(.1,o.top-o.bot+.1,.02,M.trim,o.b+.05,o.bot-(o.bot?.05:0),z+(mas?.01:0),g);bx(o.b-o.a+.2,.08,.02,M.trim,o.u,o.top,z+(mas?.01:0),g);
+   if(o.bot){if(ck==='brick'||ck==='stone')bx(o.b-o.a+.3,.07,.09,cladMat(ck,col,o.b-o.a+.3,.07,o.a,o.bot),o.u,o.bot-.12,z+.02,g);else bx(o.b-o.a+.2,.08,.03,M.trim,o.u,o.bot-.08,z,g)}
+   if(ck==='brick')bx(o.b-o.a+.4,.2,.035,cladMat('brick',shade(col,.82).replace(/rgb\((\d+),(\d+),(\d+)\)/,(m,a,b,c)=>'#'+[a,b,c].map(v=>(+v).toString(16).padStart(2,'0')).join('')),o.b-o.a+.4,.2,o.a,o.top),o.u,o.top+.08,z+.005,g);pop(g,.4+i*.1)});
+  if(k===this.n()-1){gable(cladMat(ck,col,1,1,0,0),.012,.02);gutters()}}},
 {id:'insul',ph:8,t:'Aislamiento (insulation)',d:'Con el rough-in ya aprobado, rellenas los muros exteriores con aislamiento entre los studs. Va después del MEP para que los tubos y cables queden detrás, y antes del drywall.',
  how:['Usa batts de fibra de vidrio R-13 o R-15 en muros 2x4 (R-20 en 2x6, según tu zona climática del IECC).','Corta el batt para que quede justo, sin aplastarlo: aplastado pierde valor R.','Ábrelo por la mitad detrás del cable y recórtalo alrededor de cajas y tubos.','Sella con espuma los huecos alrededor de ventanas, puertas, tubos y cables que cruzan plates.'],
  tools:['Cuchillo para aislamiento','Regla','Engrapadora','Espuma en lata'],mat:['Batts R-13/R-15','Espuma de poliuretano','Barrera de vapor si tu clima la pide'],safe:'La fibra de vidrio pica: manga larga, guantes, lentes y mascarilla N95.',days:2,cost:3200,
@@ -3374,7 +3448,10 @@ function chips(l,a){return a.length?`<div class="chips"><b>${l}</b>${a.map(x=>`<
 function card(i){const st=STEPS[i],live=i===S.step&&!S.fin,n=st.n(),k=live?S.prog:n;let h='';
  h+=`<div class="k">Paso ${i+1} de ${STEPS.length} · ${PHASES[st.ph]}</div><h2>${esc(st.t)}</h2><p>${esc(st.d)}</p>`;
  if(st.id==='plan')h+=planUI(live&&S.prog===0);
- if(st.id==='siding')h+=`<div class="sw" role="group" aria-label="Color del revestimiento">${COLORS.map(([c,nm])=>`<button style="background:${c}" title="${nm}" aria-label="${nm}" aria-pressed="${S.siding===c}" data-color="${c}" ${live&&S.prog===0?'':'disabled'}></button>`).join('')}</div>`;
+ if(st.id==='siding'){const en=live&&S.prog===0?'':'disabled',ck=cladK(),cc=cladC(ck),B=(a,v,on,l,t)=>`<button ${a}="${v}" aria-pressed="${on}" title="${esc(t||'')}" ${en}>${l}</button>`,noW=['brick','stone'].includes(ck);
+  h+=`<div class="opts"><div class="orow"><span>Material</span><div class="seg">${CLADK.map(k=>B('data-clad',k,k===ck,esc(CLAD[k].n)+` <small>${esc(CLAD[k].sub)}</small>`,CLAD[k].mat[0])).join('')}</div></div>`
+  +`<div class="orow"><span>Color</span><div class="sw" role="group" aria-label="Color del revestimiento" style="margin:0">${CLAD[ck].c.map(([c,nm])=>`<button style="background:${c}" title="${nm}" aria-label="${nm}" aria-pressed="${cc===c}" data-color="${c}" ${en}></button>`).join('')}</div></div>`
+  +`<div class="orow"><span>Zócalo</span><div class="seg">${noW?'<span class="note">Con ladrillo o piedra todo el muro ya es de mampostería.</span>':Object.keys(WAIN).map(k=>B('data-wain',k,(S.wain||'none')===k,WAIN[k],k==='none'?'':'Banda de '+WAIN[k].toLowerCase()+' de 30 in en la parte baja del 1er piso')).join('')}</div></div></div>`}
  if(st.q){const ok=S.quiz[st.id]||!live,wr=S.wrong[st.id]||[];
   if(!ok)h+=`<div class="box"><h3>Decisión del encargado: ${esc(st.q.p)}</h3>${st.q.o.map((o,j)=>`<button class="opt" data-ans="${j}" ${wr.includes(j)?'disabled':''}>${esc(o)}</button>`).join('')}${wr.length?`<p style="margin:10px 0 0;color:var(--o)">Esa opción causó retrabajo. Intenta otra.</p>`:''}</div>`;
   else h+=`<div class="box ok"><h3>${esc(st.q.o[st.q.c])}</h3>${esc(st.q.why)}</div>`}
@@ -3431,6 +3508,8 @@ $('#card').addEventListener('click',e=>{const b=e.target.closest('button,[data-s
  if(b.dataset.fnd&&S.step===0&&S.prog===0){S.fnd=b.dataset.fnd;setDims();refreshSteps();buildSite();camPhase(0);save();return render()}
  if(b.dataset.size&&S.step===0&&S.prog===0&&!S.custom){S.size=b.dataset.size;S.slots=defSlots(S.size);setDims();buildSite();camPhase(0);save();return render()}
  if(b.dataset.color&&!S.prog){S.siding=b.dataset.color;save();return render()}
+ if(b.dataset.clad&&!S.prog){S.clad=b.dataset.clad;S.siding=cladC(S.clad);save();return render()}
+ if(b.dataset.wain&&!S.prog){S.wain=b.dataset.wain;save();return render()}
  if(b.dataset.slot&&S.step===0&&S.prog===0&&!S.custom){const k=b.dataset.slot;S.slots[k]=((S.slots[k]||0)+1)%3;save();render()}});
 $('#card').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.slot){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;const v=+b.dataset.view;view=v===S.step?-1:v;render()});
@@ -3502,7 +3581,7 @@ const PH_N=48,PH_PX=2400,PH_HEMI=.22,PH_SKY=1.1;
 $('#vShot').addEventListener('click',photo);
 $('#vStreet').addEventListener('click',()=>camTo(1.5,Math.max(W,D)*1.5,1.36,0));
 let frameOnly=false,fCnt=0;
-function isSkin(m){if(!m)return false;if([M.osb1,M.osb2,M.under,M.wrap,M.tape,M.gyp,M.gypC,M.blown,M.shgI,M.shgI1,M.shg,M.carpet,M.trim].includes(m))return true;const im=m.map&&m.map.image;return !!im&&m!==M.form&&[TX.lap,TX.batt,TX.soffit,TX.osb,TX.plank,TX.tile,TX.tab,TX.shingle].some(t=>t.image===im)}
+function isSkin(m){if(!m)return false;if([M.osb1,M.osb2,M.under,M.wrap,M.tape,M.gyp,M.gypC,M.blown,M.shgI,M.shgI1,M.shg,M.carpet,M.trim].includes(m))return true;const im=m.map&&m.map.image;return !!im&&m!==M.form&&(CLADIMG.has(im)||[TX.lap,TX.batt,TX.soffit,TX.osb,TX.plank,TX.tile,TX.tab,TX.shingle].some(t=>t.image===im))}
 function skinVis(v){world.traverse(o=>{if(o.isMesh&&isSkin(o.material)&&o.visible!==v){o.visible=v}})}
 $('#vFrame').addEventListener('click',e=>{frameOnly=!frameOnly;skinVis(!frameOnly);e.currentTarget.setAttribute('aria-pressed',frameOnly);e.currentTarget.textContent=frameOnly?'Mostrar todo':'Solo estructura';toast(frameOnly?'Solo estructura: se ocultan OSB, house wrap, siding, shingles, aislamiento, drywall, pisos y trim.':'Se muestran otra vez todas las capas.')});
 $('#vRoof').addEventListener('click',e=>{roofOn=!roofOn;roofG.visible=roofOn&&upOn;e.currentTarget.setAttribute('aria-pressed',!roofOn)});
