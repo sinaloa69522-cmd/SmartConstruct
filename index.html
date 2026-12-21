@@ -3470,6 +3470,7 @@ function planUI(ed){return `<div class="box" style="margin-bottom:10px"><h3>${S.
   +row('Pisos',[[1,'1 piso'],[2,'2 pisos']].map(([k,n])=>B('data-st',k,NL===k,n,k===2?'Planta baja y planta alta, con escalera':'Casa de una sola planta')).join(''))
   +row('Altura de muros',[8,9,10].map(v=>B('data-wh',v,(S.wallH||8)===v,v+' ft',{8:'Studs de 92 5/8 in',9:'Studs de 104 5/8 in',10:'Studs de 116 5/8 in'}[v])).join(''))
   +row('Cimentación',Object.entries(FND).map(([k,f])=>B('data-fnd',k,S.fnd===k,f.n,f.d)).join(''))
+  +(!ed&&(S.step>0||S.prog>0)?`<div class="orow"><span></span><div class="seg"><span class="note">Ya empezaste la obra, por eso están bloqueadas.</span><button data-rest="1" style="border-color:var(--y);color:var(--y)">Cambiar (vuelve al paso 1)</button></div></div>`:'')
   +`<div class="oh">Techo</div>`
   +row('Estructura',Object.entries(ROOFS).map(([k,f])=>B('data-roof',k,S.roof===k,f.n,f.d)).join(''))
   +[-1,1].map(sx=>row('Extremo '+endName(sx),Object.keys(RSTY).map(k=>B('data-re',(sx>0?'p':'n')+':'+k,ET(sx)===k,{gable:'Gable',hip:'Hip',dutch:'Dutch hip'}[k],RSTY[k].n+': '+RSTY[k].d)).join(''))).join('')
@@ -3492,6 +3493,8 @@ function showFinal(){const b=budget(),q=S.quality;const m=$('#modal');
  <p class="meta">Cimentación: ${FND[S.fnd].n}. Techo: ${ROOFS[S.roof].n}. Presupuesto sin errores: $${fmt(b)}. ${S.errors?'Cada decisión equivocada costó retrabajo.':'Obra perfecta: ninguna decisión equivocada.'}</p>
  <div class="row"><button class="pri" id="mClose">Ver mi casa</button><button class="sec" id="mNew">Construir otra</button></div></div>`;m.hidden=false;$('#mClose').focus()}
 function askReset(){const m=$('#modal');m.innerHTML=`<div role="dialog" aria-modal="true"><h2>¿Reiniciar la obra?</h2><p>Se borra todo el avance y empiezas desde los planos.</p><div class="row"><button class="pri" id="mNew">Reiniciar</button><button class="sec" id="mClose">Cancelar</button></div></div>`;m.hidden=false;$('#mClose').focus()}
+function askRest(){const m=$('#modal');m.innerHTML=`<div role="dialog" aria-modal="true"><h2>¿Cambiar cimentación u opciones?</h2><p>La cimentación, el tamaño, los pisos y el techo se eligen antes de empezar, porque todo lo demás se construye encima. Vuelves al paso 1 y se borra el avance de la obra, pero <b>se conserva tu plano</b> y lo que ya elegiste.</p><div class="row"><button class="pri" id="mRest">Volver al paso 1</button><button class="sec" id="mClose">Cancelar</button></div></div>`;m.hidden=false;$('#mClose').focus()}
+function restart(){const K=['size','slots','fnd','roof','rstyle','rend','pitch','stories','wallH','siding','clad','wain','custom','draft'],old=S;S=fresh();K.forEach(k=>{if(old[k]!==undefined)S[k]=old[k]});setDims();refreshSteps();save();view=-1;$('#modal').hidden=true;buildSite();camPhase(0,true);O.th=.75;render()}
 function newGame(){S=fresh();setDims();refreshSteps();save();view=-1;$('#modal').hidden=true;buildSite();camPhase(0,true);O.th=.75;render()}
 
 $('#card').addEventListener('click',e=>{const b=e.target.closest('button,[data-slot]');if(!b)return;
@@ -3508,12 +3511,13 @@ $('#card').addEventListener('click',e=>{const b=e.target.closest('button,[data-s
  if(b.dataset.fnd&&S.step===0&&S.prog===0){S.fnd=b.dataset.fnd;setDims();refreshSteps();buildSite();camPhase(0);save();return render()}
  if(b.dataset.size&&S.step===0&&S.prog===0&&!S.custom){S.size=b.dataset.size;S.slots=defSlots(S.size);setDims();buildSite();camPhase(0);save();return render()}
  if(b.dataset.color&&!S.prog){S.siding=b.dataset.color;save();return render()}
+ if(b.dataset.rest){askRest();return}
  if(b.dataset.clad&&!S.prog){S.clad=b.dataset.clad;S.siding=cladC(S.clad);save();return render()}
  if(b.dataset.wain&&!S.prog){S.wain=b.dataset.wain;save();return render()}
  if(b.dataset.slot&&S.step===0&&S.prog===0&&!S.custom){const k=b.dataset.slot;S.slots[k]=((S.slots[k]||0)+1)%3;save();render()}});
 $('#card').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.slot){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;const v=+b.dataset.view;view=v===S.step?-1:v;render()});
-$('#modal').addEventListener('click',e=>{if(e.target.id==='mClose'||e.target.id==='modal')$('#modal').hidden=true;if(e.target.id==='mNew')newGame()});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='mClose'||e.target.id==='modal')$('#modal').hidden=true;if(e.target.id==='mNew')newGame();if(e.target.id==='mRest')restart()});
 $('#reset').addEventListener('click',askReset);
 $('#vRot').addEventListener('click',()=>camTo(O.tg.y,O.r,O.ph,O.th+Math.PI/2));
 $('#vTop').addEventListener('click',()=>camTo(0,Math.max(W,D)*2.3,.18));
