@@ -84,3 +84,8 @@ En el paso **Revestimiento exterior** eliges el material: vinyl lap, fiber cemen
 - **Modo examen:** 12 preguntas al azar, tipo examen de contratista, con resultado por fase.
 - **Zona climática (IECC):** en el panel de planos eliges tu zona. Cambian la frost line, el aislamiento de muros y ático, y en zona de huracanes se piden hurricane ties.
 - **Inspecciones:** cada inspección muestra lo que revisa el inspector. Si cometiste errores de obra desde la última, la reprueban y pagas reinspección.
+
+## Garage e idioma
+
+- **Garage attached** de 1 o 2 carros (13×22 o 22×22 ft) a la derecha de la casa: slab con orilla engrosada, muros, trusses, techo, puerta seccional, drywall 5/8 tipo X hacia la casa y driveway. Se elige en el paso 1 y suma su material y costo.
+- **English / Español**: botón en la parte de abajo del panel. En inglés se traducen los pasos (título, descripción, cómo se hace, herramientas, materiales, seguridad y preguntas), la interfaz, los avisos y la lista de materiales. El reporte PDF y el editor de planos siguen en español.
