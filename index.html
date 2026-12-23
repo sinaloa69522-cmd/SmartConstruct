@@ -3199,21 +3199,12 @@ const ALL=[
  tools:['Nivel','Calzas','Pistola de sellador','Martillo'],mat:['Ventanas','Sellador','Clavos para techo'],safe:'Las ventanas grandes se cargan entre dos.',days:2,cost:0,
  q:{p:'¿Qué revisas antes de clavar la aleta de la ventana?',o:['Que esté a nivel, a plomo y a escuadra (diagonales iguales), calzando si hace falta','Que el vidrio esté limpio','Nada, se clava directo'],c:0,why:'Una ventana fuera de escuadra no cierra bien, deja pasar aire y agua, y se atora.'},
  n:()=>Math.max(1,allOps('win').length),v:k=>{const a=allOps('win')[k];return a?'Instalar ventana '+(k+1)+' (muro '+a.w.n+')':'Sin ventanas'},
- u(k){const a=allOps('win')[k];if(!a)return;const o=a.o,p=WALLS[o.wk].p,g=grp(p),z=TH-.01;
-  bx(.06,o.top-o.bot,.12,M.vinyl,o.a+.03,o.bot,z,g);bx(.06,o.top-o.bot,.12,M.vinyl,o.b-.03,o.bot,z,g);bx(o.b-o.a,.06,.12,M.vinyl,o.u,o.top-.06,z,g);bx(o.b-o.a,.06,.12,M.vinyl,o.u,o.bot,z,g);
-  bx(o.b-o.a-.1,.05,.08,M.vinyl,o.u,(o.bot+o.top)/2-.025,z,g);const gl=bx(o.b-o.a-.1,o.top-o.bot-.1,.01,M.glass,o.u,o.bot+.05,z,g);gl.castShadow=false;
-  const gw=o.b-o.a-.1,ym=(o.bot+o.top)/2,zm=z+.012;[[o.bot+.05,ym-.025],[ym+.025,o.top-.06]].forEach(([y0,y1])=>{[1,2].forEach(c=>bx(.016,y1-y0,.012,M.vinyl,o.a+.05+gw*c/3,y0,zm,g));bx(gw,.016,.012,M.vinyl,o.u,(y0+y1)/2-.008,zm,g)});
-  bx(o.b-o.a-.04,.012,.1,M.vinyl,o.u,o.bot+.06,z-.01,g);slide(g,0,1.2)}},
+ u(k){const a=allOps('win')[k];if(!a)return;winBuild(a.o,WALLS[a.o.wk].p)}},
 {id:'door',ph:5,t:'Instalar las puertas',d:'Las puertas vienen pre-colgadas en su marco. Se instalan con el umbral a nivel y separación pareja alrededor.',
  how:['Pon sellador bajo el umbral.','Coloca la puerta y nivela el umbral.','Calza detrás de las bisagras y revisa que la separación sea pareja (1/8 in).','Atornilla con tornillos largos que lleguen al poste, sobre todo en la bisagra de arriba.'],
  tools:['Nivel','Calzas','Taladro','Pistola de sellador'],mat:['Puertas pre-colgadas','Tornillos de 3 in','Sellador'],safe:'La puerta pesa: cárgala entre dos.',days:1,cost:0,
  n:()=>Math.max(1,allOps('door').length),v:k=>{const a=allOps('door')[k];return a?'Instalar puerta '+(k+1)+' (muro '+a.w.n+')':'Sin puertas'},
- u(k){const a=allOps('door')[k];if(!a)return;const o=a.o,p=WALLS[o.wk].p,g=grp(p),z=TH-.01,fr=o.wk==='f';
-  bx(.05,o.top,.12,M.trim,o.a+.025,0,z,g);bx(.05,o.top,.12,M.trim,o.b-.025,0,z,g);bx(o.b-o.a,.05,.12,M.trim,o.u,o.top-.05,z,g);
-  const dm=mat(fr?'#7a2e22':'#6b4a2e');bx(o.b-o.a-.1,o.top-.06,.045,dm,o.u,.01,z,g);
-  const pm=mat(fr?'#6a271c':'#5d4027'),pm2=mat(fr?'#82362a':'#735236'),dw=o.b-o.a-.1,st=.11,cw=(dw-3*st)/2;[[.14,.62],[.88,.26],[1.26,.66]].forEach(([y,h])=>[-1,1].forEach(c=>{const x=o.u+c*(st/2+cw/2);bx(cw,h,.008,pm,x,y,z+.026,g);bx(cw-.07,h-.07,.012,pm2,x,y+.035,z+.029,g)}));
-  bx(o.b-o.a,.02,.16,M.metal,o.u,0,z+.01,g);const db=new T.Mesh(new T.CylinderGeometry(.022,.022,.03,14),M.brass);db.rotation.x=Math.PI/2;db.position.set(o.b-.15,1.12,z+.04);g.add(db);
-  const kn=new T.Mesh(new T.SphereGeometry(.035,12,8),M.brass);kn.position.set(o.b-.15,.98,z+.05);g.add(kn);slide(g,0,1.2)}},
+ u(k){const a=allOps('door')[k];if(!a)return;doorBuild(a.o,WALLS[a.o.wk].p,a.o.wk==='f')}},
 {id:'caulk',ph:5,t:'Sellar juntas (calafatear)',d:'Cierras con sellador las uniones entre marcos y muro, y por dentro rellenas el hueco con espuma.',
  how:['Sellador de poliuretano o silicón para exterior alrededor del marco.','Espuma de baja expansión entre marco y poste por dentro (la normal deforma el marco).','Alisa el cordón con el dedo mojado.','Revisa que no queden huecos.'],
  tools:['Pistola de sellador','Espuma en aerosol'],mat:['Sellador exterior','Espuma de baja expansión'],safe:'Guantes: la espuma se pega a la piel.',days:.5,cost:200,
@@ -3804,6 +3795,17 @@ function redTag(ok,st,txt,sub){st=tr(st);txt=tr(txt);sub=tr(sub);if(TAG){scene.r
 /* ---------- garage attached ---------- */
 const GTAB=canvasTex(128,96,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
  [0,1].forEach(r=>{const y=r*h/2,o=r?w/6:0;g.fillStyle='rgba(0,0,0,.55)';[0,1,2].forEach(i=>g.fillRect((o+i*w/3)%w,y+h/2*.55,2,h/2*.45));g.fillStyle='rgba(0,0,0,.3)';g.fillRect(0,y+h/2-3,w,3)})});
+function winBuild(o,p){const g=grp(p),z=TH-.01;
+  bx(.06,o.top-o.bot,.12,M.vinyl,o.a+.03,o.bot,z,g);bx(.06,o.top-o.bot,.12,M.vinyl,o.b-.03,o.bot,z,g);bx(o.b-o.a,.06,.12,M.vinyl,o.u,o.top-.06,z,g);bx(o.b-o.a,.06,.12,M.vinyl,o.u,o.bot,z,g);
+  bx(o.b-o.a-.1,.05,.08,M.vinyl,o.u,(o.bot+o.top)/2-.025,z,g);const gl=bx(o.b-o.a-.1,o.top-o.bot-.1,.01,M.glass,o.u,o.bot+.05,z,g);gl.castShadow=false;
+  const gw=o.b-o.a-.1,ym=(o.bot+o.top)/2,zm=z+.012;[[o.bot+.05,ym-.025],[ym+.025,o.top-.06]].forEach(([y0,y1])=>{[1,2].forEach(c=>bx(.016,y1-y0,.012,M.vinyl,o.a+.05+gw*c/3,y0,zm,g));bx(gw,.016,.012,M.vinyl,o.u,(y0+y1)/2-.008,zm,g)});
+  bx(o.b-o.a-.04,.012,.1,M.vinyl,o.u,o.bot+.06,z-.01,g);slide(g,0,1.2)}
+function doorBuild(o,p,fr){const g=grp(p),z=TH-.01;
+  bx(.05,o.top,.12,M.trim,o.a+.025,0,z,g);bx(.05,o.top,.12,M.trim,o.b-.025,0,z,g);bx(o.b-o.a,.05,.12,M.trim,o.u,o.top-.05,z,g);
+  const dm=mat(fr?'#7a2e22':'#6b4a2e');bx(o.b-o.a-.1,o.top-.06,.045,dm,o.u,.01,z,g);
+  const pm=mat(fr?'#6a271c':'#5d4027'),pm2=mat(fr?'#82362a':'#735236'),dw=o.b-o.a-.1,st=.11,cw=(dw-3*st)/2;[[.14,.62],[.88,.26],[1.26,.66]].forEach(([y,h])=>[-1,1].forEach(c=>{const x=o.u+c*(st/2+cw/2);bx(cw,h,.008,pm,x,y,z+.026,g);bx(cw-.07,h-.07,.012,pm2,x,y+.035,z+.029,g)}));
+  bx(o.b-o.a,.02,.16,M.metal,o.u,0,z+.01,g);const db=new T.Mesh(new T.CylinderGeometry(.022,.022,.03,14),M.brass);db.rotation.x=Math.PI/2;db.position.set(o.b-.15,1.12,z+.04);g.add(db);
+  const kn=new T.Mesh(new T.SphereGeometry(.035,12,8),M.brass);kn.position.set(o.b-.15,.98,z+.05);g.add(kn);slide(g,0,1.2)}
 function gDoorZ(){const G=GDIM();return D/2-G.gd+(S.garage===2?2.1:1.1)}
 function garFix(w,lv){if(!S.garage||w.k.charAt(0)!=='r')return w;const G=GDIM(),u0=-D/2,u1=G.gd-D/2,top=z=>G.y+H+.045+Math.max(0,G.gd/2-Math.abs(z-G.cz))*PT+.3;
  if(lv===1){w.ops=w.ops.filter(o=>o.b<u0-.05||o.a>u1+.05);const u=-gDoorZ();w.ops.push({u,type:'door',a:u-.457,b:u+.457,bot:0,top:2.03,wk:w.k,gar:1})}
@@ -3816,6 +3818,7 @@ let GW_={};
 function gGrp(r){const G=GDIM(),g=grp(r?roofG:world,G.cx,G.y+H,G.cz);return g}
 function gRoofY(z){const G=GDIM();return .045+(G.gd/2-Math.abs(z))*PT}
 function gSlope(za,zb,x0,x1,th,m,par,off){const ya=gRoofY(za)+(off||0),yb=gRoofY(zb)+(off||0),L=Math.hypot(zb-za,yb-ya),o=new T.Mesh(new T.BoxGeometry(x1-x0,th,L),m);o.position.set((x0+x1)/2,(ya+yb)/2+th/2,(za+zb)/2);o.rotation.x=-Math.atan2(yb-ya,zb-za);o.castShadow=o.receiveShadow=true;par.add(o);return o}
+function gSl(sg){const G=GDIM(),t=G.gd/2,s=G.gw/2,a=Math.atan(PT),q=grp(gGrp(1));q.position.y=gRoofY(0);q.rotation.set(sg>0?a:-a,sg>0?0:Math.PI,0);return{q,L:(t+OH)*Math.hypot(1,PT),x0:sg>0?-s:-(s+OG),x1:sg>0?s+OG:s}}
 function gTri(t,m,par,x,y){const sh=new T.Shape();sh.moveTo(-t,0);sh.lineTo(t,0);sh.lineTo(0,t*PT);sh.lineTo(-t,0);const o=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.02,bevelEnabled:false}),m);o.rotation.y=Math.PI/2;o.position.set(x,y,0);o.castShadow=o.receiveShadow=true;par.add(o);return o}
 const GAR={
  pour(){const G=GDIM(),g=grp(world);bx(G.gw,.1,G.gd,M.conc,G.cx,0,G.cz,g);[[G.cx,D/2-.15,G.gw,.3],[G.cx,D/2-G.gd+.15,G.gw,.3]].forEach(([x,z,w,d])=>bx(w,.32,d,M.conc,x,-.22,z,g));bx(.3,.32,G.gd,M.conc,W/2+G.gw-.15,-.22,G.cz,g);pop(g,.2);
@@ -3824,9 +3827,14 @@ const GAR={
  sheath(){gWalls().forEach((w,i)=>{const r=GW_[w.k];if(r)osbWall(w,r.p).forEach((o,j)=>pop(o,i*.2+j*.01))})},
  truss(){const G=GDIM(),g=gGrp(1),s=G.gw/2,t=G.gd/2;let n=0;for(let x=-s+.08;x<=s-.02;x+=.61){const P=z=>[x,gRoofY(z),z],q=grp(g);cutM([x,.045,-t+.05],[x,.045,t-.05],.04,.09,M.wood,q,'p','p');cutM(P(-t-OH),P(0),.04,.09,M.wood,q,'p','p');cutM(P(t+OH),P(0),.04,.09,M.wood,q,'p','p');
    [[P(-t/2),[x,.045,-t/3],[0,PT,1],'l'],[[x,.045,-t/3],P(0),'l','p'],[P(0),[x,.045,t/3],'p','l'],[[x,.045,t/3],P(t/2),'l',[0,-PT,1]]].forEach(([a,b,c1,c2])=>cutM(a,b,.035,.07,M.wood2,q,c1,c2));drop(q,n++*.05,2)}},
- deck(){const G=GDIM(),g=gGrp(1),s=G.gw/2,t=G.gd/2,o=.045*PC();[gTri(t,M.osb1,g,s+.01,.045),gTri(t,M.osb2,g,-s+.04,.045)].forEach((m,i)=>pop(m,.4+i*.2));[gSlope(-t-OH,0,-s,s+OG,.012,M.osb1,g,o),gSlope(0,t+OH,-s,s+OG,.012,M.osb2,g,o)].forEach((m,i)=>pop(m,i*.3))},
- shingle(){const G=GDIM(),g=gGrp(1),s=G.gw/2,t=G.gd/2,o=.045*PC()+.012,L=(t+OH)*Math.hypot(1,PT),wd=G.gw+OG,mk=()=>{const x=GTAB.clone();x.needsUpdate=true;x.repeat.set(wd/.914,L/.286);return mat('#5a5f68',{map:x,bumpMap:x,bumpScale:.02,roughness:.95})};
-  [gSlope(-t-OH,0,-s,s+OG,.012,mk(),g,o),gSlope(0,t+OH,-s,s+OG,.012,mk(),g,o)].forEach((m,i)=>pop(m,i*.3))},
+ deck(){const G=GDIM(),g=gGrp(1),s=G.gw/2,t=G.gd/2;[gTri(t,M.osb1,g,s+.01,.045),gTri(t,M.osb2,g,-s+.04,.045)].forEach((m,i)=>pop(m,.4+i*.2));let n=0;
+  [1,-1].forEach(sg=>{const R=gSl(sg);for(let r=0;r*SW<R.L;r++){const v1=R.L-r*SW,v0=Math.max(0,v1-SW),off=r%2?SL2/2:0;for(let x=R.x0-off;x<R.x1;x+=SL2){const a=Math.max(x,R.x0),b=Math.min(x+SL2,R.x1);if(b-a<.05)continue;
+   const o=bx(b-a-GAP,.012,v1-v0-GAP,(r+Math.round(x/SL2))%2?M.osb1:M.osb2,(a+b)/2,.045,(v0+v1)/2,R.q);drop(o,(n++)*.04,1)}}})},
+ shingle(){const G=GDIM(),gb=new T.BoxGeometry(1,.008,SHL);gb.translate(0,.004,0);let j=0;
+  [1,-1].forEach(sg=>{const R=gSl(sg),nc=Math.ceil(R.L/EXP)+1,per=Math.ceil((R.x1-R.x0)/SHW)+2,im=new T.InstancedMesh(gb,M.shgI,nc*per+2);im.castShadow=im.receiveShadow=true;DUM2.scale.setScalar(0);DUM2.updateMatrix();for(let i=0;i<im.count;i++){im.setMatrixAt(i,DUM2.matrix);im.setColorAt(i,SCOL.set('#5a5f68'))}R.q.add(im);let idx=0;
+   const put=(a,b,zc,l,y,c)=>{const id=idx++,v=(Math.sin(id*12.9898+c*78.233)*43758.5453)%1;later(()=>{DUM2.position.set((a+b)/2,y,zc);DUM2.rotation.set(SHA,0,0);DUM2.scale.set(b-a-.003,1,l/SHL);DUM2.updateMatrix();im.setMatrixAt(id,DUM2.matrix);SCOL.set('#5a5f68').offsetHSL(0,0,Math.abs(v)*.06);im.setColorAt(id,SCOL);im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true},(j++)*.012)};
+   put(R.x0,R.x1,R.L-.09,.18,.058,0);
+   for(let c=0;c<nc;c++){const zb=R.L+.01-c*EXP,l=Math.min(SHL,zb),zc=zb-l/2,y=.06+c*.0004,off=(c%6)*.152;if(zb<=.02)break;for(let x=R.x0-off;x<R.x1;x+=SHW){const a=Math.max(x,R.x0),b=Math.min(x+SHW,R.x1);if(b-a<.03)continue;put(a,b,zc,l,y,c)}}})},
  cap(){const G=GDIM(),g=gGrp(1),s=G.gw/2;pop(bx(G.gw+OG,.025,.33,M.shgI1,OG/2,gRoofY(0)+.045*PC()+.02,0,g),.2)},
  eave(){const G=GDIM(),g=gGrp(1),s=G.gw/2,t=G.gd/2,ey=gRoofY(t+OH);[-1,1].forEach(sg=>bx(G.gw+OG,.2,.04,M.wood,OG/2,ey-.15,sg*(t+OH+.02),g));pop(g,.1)},
  soffit(){const G=GDIM(),g=gGrp(1),s=G.gw/2,t=G.gd/2,ey=gRoofY(t+OH),sm=texMat(TX.soffit,'#f4f3ee',G.gw/.15,1),gm=mat('#eeeeea',{roughness:.5});
@@ -3837,11 +3845,14 @@ const GAR={
    if(!['brick','stone','stucco'].includes(ck))[-1,1].forEach(sg=>pop(bx(.1,H+.05,.02,M.trim,sg*(w.L/2+(w.side?TH:0)+.01),-.05,TH+.05,r.p),.3));
    w.ops.forEach(o=>{const gg=grp(r.p),z=TH+.05;bx(.1,o.top-o.bot+.1,.02,M.trim,o.a-.05,o.bot,z,gg);bx(.1,o.top-o.bot+.1,.02,M.trim,o.b+.05,o.bot,z,gg);bx(o.b-o.a+.2,.1,.02,M.trim,o.u,o.top,z,gg);pop(gg,.4)})});
   const g=gGrp(),s=G.gw/2;[s+.035,-s+.065].forEach((x,i)=>pop(gTri(G.gd/2,cladMat(ck,col,1,1,0,0),g,x,.045),.5+i*.2))},
- door(){const G=GDIM(),r=GW_.gf;if(!r)return;const g=grp(r.p),dm=mat('#f1efe9',{roughness:.6}),gr=mat('#d9d6cc',{roughness:.7}),z=TH-.02;
-  for(let i=0;i<4;i++){const y=i*G.dh/4;bx(G.dw,G.dh/4-.012,.05,dm,0,y,z,g);if(i===3){const n=S.garage===2?8:4;for(let j=0;j<n;j++){const pw=(G.dw-.2)/n;bx(pw-.08,.22,.01,M.glass,-G.dw/2+.1+pw*(j+.5),y+.15,z+.03,g)}}else{const n=S.garage===2?8:4,pw=(G.dw-.2)/n;for(let j=0;j<n;j++)bx(pw-.1,G.dh/4-.16,.01,gr,-G.dw/2+.1+pw*(j+.5),y+.07,z+.03,g)}}
-  bx(G.dw,.03,.08,M.dark,0,0,z,g);slide(g,0,1.2);
-  const b=GW_.gb;if(b&&S.garage===2){const o=b.w.ops[0],gd=grp(b.p),zz=TH-.01;bx(o.b-o.a-.06,o.top-.02,.045,mat('#6b4a2e'),o.u,.01,zz,gd);const kn=new T.Mesh(new T.SphereGeometry(.03,10,8),M.brass);kn.position.set(o.a+.12,.98,zz+.05);gd.add(kn);pop(gd,.3)}
-  const wn=GW_.gr;if(wn){const o=wn.w.ops[0],gw=grp(wn.p),zz=TH-.01;bx(o.b-o.a,o.top-o.bot,.1,M.vinyl,o.u,o.bot,zz,gw);bx(o.b-o.a-.1,o.top-o.bot-.1,.012,M.glass,o.u,o.bot+.05,zz+.02,gw);pop(gw,.4)}},
+ door(){const G=GDIM(),r=GW_.gf;if(!r)return;const g=grp(r.p),dm=mat('#f1efe9',{roughness:.55}),pm=mat('#e6e3da',{roughness:.6}),jm=mat('#9a978e',{roughness:.8}),z=TH-.02,sh=G.dh/4,n=S.garage===2?8:4,pw=(G.dw-.12)/n;
+  bx(.09,G.dh+.09,.03,M.trim,-G.dw/2-.045,0,TH+.04,g);bx(.09,G.dh+.09,.03,M.trim,G.dw/2+.045,0,TH+.04,g);bx(G.dw+.27,.1,.03,M.trim,0,G.dh,TH+.04,g);
+  for(let i=0;i<4;i++){const y=i*sh;bx(G.dw,sh-.008,.045,dm,0,y+.004,z,g);bx(G.dw,.006,.047,jm,0,y,z,g);
+   for(let k=0;k<n;k++){const x=-G.dw/2+.06+pw*(k+.5);if(i===3){bx(pw-.07,sh-.17,.012,M.trim,x,y+.085,z+.025,g);bx(pw-.13,sh-.23,.006,M.glass,x,y+.115,z+.03,g);bx(.02,sh-.23,.012,M.trim,x,y+.115,z+.032,g)}
+    else{bx(pw-.07,sh-.15,.01,pm,x,y+.075,z+.025,g);bx(pw-.13,sh-.21,.012,dm,x,y+.105,z+.028,g)}}}
+  bx(.16,.035,.03,M.dark,0,sh*1.5,z+.04,g);bx(G.dw,.03,.07,M.dark,0,0,z,g);slide(g,0,1.2);
+  const b=GW_.gb;if(b&&S.garage===2)doorBuild(b.w.ops[0],b.p,false);
+  const wn=GW_.gr;if(wn)winBuild(wn.w.ops[0],wn.p)},
  drywall(){const G=GDIM(),g=grp(world),xm=mat('#b9bcbc',{roughness:.95}),dz=gDoorZ(),za=D/2-G.gd+.15,zb=D/2-.15,a=dz-.56,b=dz+.56;bx(.016,H,b>zb?0:zb-b,xm,W/2+.06,G.y,(b+zb)/2,g);bx(.016,H,a-za,xm,W/2+.06,G.y,(za+a)/2,g);bx(.016,G.y+H-(FY+2.13),b-a,xm,W/2+.06,FY+2.13,dz,g);const cg=grp(roofG);bx(G.gw-.2,.016,G.gd-.2,xm,G.cx,G.y+H-.02,G.cz,cg);pop(cg,.2);pop(g,.2);
   if(!INSTANT)toast('Garage: el muro y el techo que dan a la casa llevan drywall de 5/8 in tipo X, y la puerta a la casa es sólida de 1 3/8 in o con etiqueta de 20 minutos (IRC R302.5 y R302.6).','ok')},
  steps(){const G=GDIM(),g=grp(world),dz=gDoorZ(),r=FY-G.y,n=Math.max(1,Math.ceil(r/.196)),rh=r/n,x0=W/2+.03,ld=n>1?.914:.3,wd=1.0;
@@ -3854,7 +3865,7 @@ const GLBL={"pour": "Garage: colar el slab con orilla engrosada", "walls": "Gara
 function garWrap(){const at=(st,key)=>{if(!st||st._g)return;st._g=1;st._gk=key;const fn=GAR[key],n0=st.n,v0=st.v,u0=st.u;
   st.n=function(){return n0.call(this)+(S.garage?1:0)};
   st.v=function(k){return S.garage&&k===n0.call(this)?GLBL[key]:v0.call(this,k)};
-  st.u=function(k){if(S.garage&&k===n0.call(this)){try{fn()}catch(e){console.error('garage',e)}return}u0.call(this,k)}};
+  st.u=function(k){if(S.garage&&k===n0.call(this)){try{fn()}catch(e){console.error('garage',e)}return}const me=Object.create(this);me.n=n0;u0.call(me,k)}};
  ['pour','walls','sheath','deck','shingle','soffit','siding','door','drywall','land'].forEach(id=>at(ALL.find(s=>s.id===id),id));at(ALL.find(s=>s.id==='porch'),'steps');
  at(ALL.find(s=>s.id==='truss'),'truss');at(ALL.find(s=>s.id==='rafters'),'truss');at(ALL.find(s=>s.id==='eave'),'eave');const rc=ALL.filter(s=>s.id==='ridge').pop();if(rc&&rc.r==null)at(rc,'cap')}
 const GCOST={porch:1100,pour:4200,walls:2600,sheath:700,truss:1900,rafters:1900,deck:650,shingle:1500,siding:1800,door:1700,drywall:900,land:1900};
