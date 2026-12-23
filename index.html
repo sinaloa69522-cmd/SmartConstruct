@@ -125,6 +125,13 @@ details li{margin-bottom:6px}
 #modal[hidden]{display:none}
 #modal>div{background:var(--pan);border-top:8px solid var(--y);border-radius:12px;padding:22px;max-width:440px;width:100%}
 #modal h2{margin-top:0}
+#modal>div.wide{max-width:820px;max-height:88vh;overflow:auto}
+.tools{display:flex;flex-wrap:wrap;gap:6px;width:100%}.tools button{background:#33373d;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px}
+.tk{overflow:auto;max-height:55vh;border:1px solid var(--line);border-radius:8px;margin:8px 0}.tk table{border-collapse:collapse;width:100%;font-size:13px}.tk th,.tk td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}.tk th:first-child,.tk td:first-child{text-align:left}.tk th{position:sticky;top:0;background:#2b2e33}.tk small{display:block;color:var(--mute);font-size:11px}.tk .tg td{background:#24272b;color:var(--y);font-weight:600}.tk .tt td{font-weight:700;font-size:15px}
+.il{margin:0;padding-left:20px;font-size:14px}.il li{margin:2px 0}
+.opt.good{border-color:var(--g);background:#22362a}.opt.badx{border-color:var(--o);background:#3a2622}
+.gl{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin:6px 0}.gl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.gt{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:6px;max-height:55vh;overflow:auto}.gr{display:grid;grid-template-columns:170px 1fr 38px;gap:6px;align-items:center;padding:1px 0}.gr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}.gr>div{position:relative;height:12px;background:#24272b;border-radius:3px}.gr b{position:absolute;top:1px;bottom:1px;border-radius:2px;min-width:2px}.gr b.cure{background:repeating-linear-gradient(45deg,#9aa3a8 0 3px,transparent 3px 6px);opacity:.7}.gr em{font-style:normal;color:var(--mute);text-align:right}.gr.dn span{color:var(--g)}.gr.cu span{color:var(--y);font-weight:600}
 .sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
 .sum div{background:var(--card);border-radius:8px;padding:10px 12px;line-height:1.2}
 .sum span{font-size:13px;color:var(--mute);display:block}
@@ -172,7 +179,7 @@ details li{margin-bottom:6px}
 <div id="prog"><i></i></div>
 <ol id="steps"></ol>
 <section id="card" aria-live="polite"></section>
-<footer><button id="reset">Reiniciar obra</button><span>Tu avance se guarda en este navegador.</span></footer>
+<footer><div class="tools"><button id="tMat">Materiales y presupuesto</button><button id="tGan">Calendario</button><button id="tEx">Modo examen</button></div><button id="reset">Reiniciar obra</button><span>Tu avance se guarda en este navegador.</span></footer>
 </aside>
 </div>
 <div id="ed" hidden role="dialog" aria-modal="true" aria-label="Editor de plano">
@@ -2537,6 +2544,9 @@ function eaveRun(off,t,h,y,m,par,dl){const zf=RD/2+OH+off,out=[];[1,-1].forEach(
  [1,-1].forEach((sx,i)=>{if(ET(sx)==='gable')return;const x=sx*(RW/2+OH+off),a=[x,zf],b=[x,-zf],P=sx>0?[a,b]:[b,a];out.push([miterBd(P[0],P[1],[sx,0],t,h,y,m,par,true,true),dl+.3+i*.15])});return out}
 /* rake (fascia del gable) con corte a plomo en la cumbrera y en el alero */
 function rakeRun(xo,w,h,dz,m,par,dy){const out=[];[1,-1].forEach(sx=>{if(ET(sx)!=='gable')return;[1,-1].forEach(sz=>{const hv=h*PC()/2,zt=RD/2+OH+dz,y0=RY()-(dy||0);out.push(cutM([sx*xo,y0-zt*PT-hv,sz*zt],[sx*xo,y0-hv,0],w,h,m,par,'p','p'))})});return out}
+/* lámparas de fachada junto a cada puerta exterior */
+function porchLights(){const bz=mat('#2b2622',{metalness:.6,roughness:.4}),gl=mat('#fff1c8',{emissive:new T.Color('#ffcf7a'),emissiveIntensity:.9,roughness:.2});
+ allOps('door').forEach(({w,o},i)=>{const p=WALLS[o.wk]&&WALLS[o.wk].p;if(!p)return;const z=TH+.06,lg=grp(p);[o.a-.24,o.b+.24].forEach(x=>{if(Math.abs(x)>w.L/2-.15)return;bx(.1,.2,.02,bz,x,1.68,z,lg);bx(.04,.03,.08,bz,x,1.82,z+.04,lg);bx(.13,.2,.13,gl,x,1.66,z+.12,lg);bx(.16,.03,.16,bz,x,1.86,z+.12,lg);bx(.14,.02,.14,bz,x,1.64,z+.12,lg)});pop(lg,.2+i*.1)})}
 function grp(p,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);(p||world).add(g);return g}
 function rnd(){seed=seed*16807%2147483647;return(seed-1)/2147483646}
 function texMat(base,color,rx,ry,off){const t=base.clone();t.needsUpdate=true;t.repeat.set(rx,ry);if(off)t.offset.x=off;return mat(color,{map:t,bumpMap:t,bumpScale:.012})}
@@ -3188,7 +3198,9 @@ const ALL=[
  n:()=>Math.max(1,allOps('win').length),v:k=>{const a=allOps('win')[k];return a?'Instalar ventana '+(k+1)+' (muro '+a.w.n+')':'Sin ventanas'},
  u(k){const a=allOps('win')[k];if(!a)return;const o=a.o,p=WALLS[o.wk].p,g=grp(p),z=TH-.01;
   bx(.06,o.top-o.bot,.12,M.vinyl,o.a+.03,o.bot,z,g);bx(.06,o.top-o.bot,.12,M.vinyl,o.b-.03,o.bot,z,g);bx(o.b-o.a,.06,.12,M.vinyl,o.u,o.top-.06,z,g);bx(o.b-o.a,.06,.12,M.vinyl,o.u,o.bot,z,g);
-  bx(o.b-o.a-.1,.05,.08,M.vinyl,o.u,(o.bot+o.top)/2-.025,z,g);const gl=bx(o.b-o.a-.1,o.top-o.bot-.1,.01,M.glass,o.u,o.bot+.05,z,g);gl.castShadow=false;slide(g,0,1.2)}},
+  bx(o.b-o.a-.1,.05,.08,M.vinyl,o.u,(o.bot+o.top)/2-.025,z,g);const gl=bx(o.b-o.a-.1,o.top-o.bot-.1,.01,M.glass,o.u,o.bot+.05,z,g);gl.castShadow=false;
+  const gw=o.b-o.a-.1,ym=(o.bot+o.top)/2,zm=z+.012;[[o.bot+.05,ym-.025],[ym+.025,o.top-.06]].forEach(([y0,y1])=>{[1,2].forEach(c=>bx(.016,y1-y0,.012,M.vinyl,o.a+.05+gw*c/3,y0,zm,g));bx(gw,.016,.012,M.vinyl,o.u,(y0+y1)/2-.008,zm,g)});
+  bx(o.b-o.a-.04,.012,.1,M.vinyl,o.u,o.bot+.06,z-.01,g);slide(g,0,1.2)}},
 {id:'door',ph:5,t:'Instalar las puertas',d:'Las puertas vienen pre-colgadas en su marco. Se instalan con el umbral a nivel y separación pareja alrededor.',
  how:['Pon sellador bajo el umbral.','Coloca la puerta y nivela el umbral.','Calza detrás de las bisagras y revisa que la separación sea pareja (1/8 in).','Atornilla con tornillos largos que lleguen al poste, sobre todo en la bisagra de arriba.'],
  tools:['Nivel','Calzas','Taladro','Pistola de sellador'],mat:['Puertas pre-colgadas','Tornillos de 3 in','Sellador'],safe:'La puerta pesa: cárgala entre dos.',days:1,cost:0,
@@ -3196,7 +3208,8 @@ const ALL=[
  u(k){const a=allOps('door')[k];if(!a)return;const o=a.o,p=WALLS[o.wk].p,g=grp(p),z=TH-.01,fr=o.wk==='f';
   bx(.05,o.top,.12,M.trim,o.a+.025,0,z,g);bx(.05,o.top,.12,M.trim,o.b-.025,0,z,g);bx(o.b-o.a,.05,.12,M.trim,o.u,o.top-.05,z,g);
   const dm=mat(fr?'#7a2e22':'#6b4a2e');bx(o.b-o.a-.1,o.top-.06,.045,dm,o.u,.01,z,g);
-  [[.5,.15],[1.25,.6]].forEach(([y,h])=>bx(o.b-o.a-.34,h,.01,mat(fr?'#6a271c':'#5d4027'),o.u,y,z+.027,g));
+  const pm=mat(fr?'#6a271c':'#5d4027'),pm2=mat(fr?'#82362a':'#735236'),dw=o.b-o.a-.1,st=.11,cw=(dw-3*st)/2;[[.14,.62],[.88,.26],[1.26,.66]].forEach(([y,h])=>[-1,1].forEach(c=>{const x=o.u+c*(st/2+cw/2);bx(cw,h,.008,pm,x,y,z+.026,g);bx(cw-.07,h-.07,.012,pm2,x,y+.035,z+.029,g)}));
+  bx(o.b-o.a,.02,.16,M.metal,o.u,0,z+.01,g);const db=new T.Mesh(new T.CylinderGeometry(.022,.022,.03,14),M.brass);db.rotation.x=Math.PI/2;db.position.set(o.b-.15,1.12,z+.04);g.add(db);
   const kn=new T.Mesh(new T.SphereGeometry(.035,12,8),M.brass);kn.position.set(o.b-.15,.98,z+.05);g.add(kn);slide(g,0,1.2)}},
 {id:'caulk',ph:5,t:'Sellar juntas (calafatear)',d:'Cierras con sellador las uniones entre marcos y muro, y por dentro rellenas el hueco con espuma.',
  how:['Sellador de poliuretano o silicón para exterior alrededor del marco.','Espuma de baja expansión entre marco y poste por dentro (la normal deforma el marco).','Alisa el cordón con el dedo mojado.','Revisa que no queden huecos.'],
@@ -3298,8 +3311,10 @@ const ALL=[
    segs.forEach(([a,b])=>parts.push(bx(b-a,.04,.075,M.trim,(a+b)/2,WAINH,TH+.02+.037,p)))}
   parts.forEach((o,i)=>slide(o,i*.04,.5));
   const z=TH+.05,ext=(w.side?TH:0)+.06;if(!mas)[-1,1].forEach(sg=>pop(bx(.1,H-y0,.02,M.trim,sg*(w.L/2+ext-.05),y0,z,p),.3));
+  if(w.lv===NL&&ck!=='stone'&&w.ops.every(o=>o.top+.13<H-.4))pop(bx(w.L+2*ext,.14,.022,M.trim,0,H-.39,z+.004,p),.35);
   w.ops.forEach((o,i)=>{const g=grp(p);bx(.1,o.top-o.bot+.1,.02,M.trim,o.a-.05,o.bot-(o.bot?.05:0),z+(mas?.01:0),g);bx(.1,o.top-o.bot+.1,.02,M.trim,o.b+.05,o.bot-(o.bot?.05:0),z+(mas?.01:0),g);bx(o.b-o.a+.2,.08,.02,M.trim,o.u,o.top,z+(mas?.01:0),g);
-   if(o.bot){if(ck==='brick'||ck==='stone')bx(o.b-o.a+.3,.07,.09,cladMat(ck,col,o.b-o.a+.3,.07,o.a,o.bot),o.u,o.bot-.12,z+.02,g);else bx(o.b-o.a+.2,.08,.03,M.trim,o.u,o.bot-.08,z,g)}
+   if(o.bot){if(ck==='brick'||ck==='stone')bx(o.b-o.a+.3,.07,.09,cladMat(ck,col,o.b-o.a+.3,.07,o.a,o.bot),o.u,o.bot-.12,z+.02,g);else{bx(o.b-o.a+.2,.08,.03,M.trim,o.u,o.bot-.08,z,g);bx(o.b-o.a+.26,.035,.07,M.trim,o.u,o.bot-.035,z+.02,g)}}
+   if(ck!=='brick'&&ck!=='stone')bx(o.b-o.a+.26,.03,.055,M.trim,o.u,o.top+.08,z+.012,g);
    if(ck==='brick')bx(o.b-o.a+.4,.2,.035,cladMat('brick',shade(col,.82).replace(/rgb\((\d+),(\d+),(\d+)\)/,(m,a,b,c)=>'#'+[a,b,c].map(v=>(+v).toString(16).padStart(2,'0')).join('')),o.b-o.a+.4,.2,o.a,o.top),o.u,o.top+.08,z+.005,g);pop(g,.4+i*.1)});
   if(k===this.n()-1){gable(cladMat(ck,col,1,1,0,0),.012,.02);gutters()}}},
 {id:'insul',ph:8,t:'Aislamiento (insulation)',d:'Con el rough-in ya aprobado, rellenas los muros exteriores con aislamiento entre los studs. Va después del MEP para que los tubos y cables queden detrás, y antes del drywall.',
@@ -3370,7 +3385,7 @@ const ALL=[
  tools:['Probador de GFCI','Desarmadores','Llave para lavabo','Multímetro'],mat:['Contactos y apagadores','Tapas','Lámparas','Inodoro','Faucets','Termostato'],safe:'Trabaja con el breaker apagado y comprueba con probador antes de tocar.',days:3,cost:3500,
  q:{p:'¿Dónde pide el código contactos GFCI?',o:['Solo en la cocina','En baños, cocina (countertop), exteriores, garage, lavandería y cerca de cualquier lavabo','En ningún lado, es opcional'],c:1,why:'El GFCI corta la corriente en milisegundos si detecta fuga a tierra. Salva vidas donde hay agua.'},
  n:()=>3,v:k=>['Eléctrico: contactos, tapas y lámparas','Plomería: inodoro, lavabos y llaves','HVAC: termostato y arranque'][k],
- u(k){const g=grp(world),fx=mepFix();
+ u(k){const g=grp(world),fx=mepFix();if(k===0)porchLights();
   if(k===0){extFaces().forEach(f=>{const gp=grp(f.p);outletU(f.w).forEach(u=>bx(.075,.12,.006,M.porc,u,.345,-.016,gp));f.w.ops.filter(o=>o.type==='door').forEach(o=>bx(.075,.12,.006,M.porc,o.a-.2,1.145,-.016,gp));pop(gp)});
    INNER.forEach(x=>{if(!x)return;const gp=grp(x.p);innerOutlets(x.w).forEach(u=>{bx(.075,.12,.006,M.porc,u,.345,-.016,gp);bx(.075,.12,.006,M.porc,u+.15,.345,TH+.016,gp)});x.w.ops.forEach(o=>bx(.075,.12,.006,M.porc,o.a-.2,1.145,-.016,gp));pop(gp)});
    mepGrid().forEach(([x,z,yc])=>{const l=new T.Mesh(new T.CylinderGeometry(.16,.12,.07,16),M.porc);l.position.set(x,yc-.05,z);g.add(l)});pop(g)}
@@ -3442,6 +3457,7 @@ function cur(){return STEPS[S.step]}
 function doUnit(){const st=cur();if(!st)return false;
  if(st.q&&!S.quiz[st.id]){toast('Primero toma la decisión del encargado.','bad');return false}
  if(st.check&&S.prog===0){const e=st.check();if(e){toast(e,'bad');return false}}
+ if(inspCheck(st))return false;
  const n=st.n();st.u(S.prog);S.day+=st.days/n;S.cost+=stepCost(st)*fac()/n;S.prog++;
  if(S.prog>=n)finish();else save();render();return true}
 function finish(){const st=cur(),ph0=st.ph;S.step++;S.prog=0;view=-1;save();
@@ -3472,7 +3488,7 @@ function render(){
 }
 function chips(l,a){return a.length?`<div class="chips"><b>${l}</b>${a.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
 function card(i){const st=STEPS[i],live=i===S.step&&!S.fin,n=st.n(),k=live?S.prog:n;let h='';
- h+=`<div class="k">Paso ${i+1} de ${STEPS.length} · ${PHASES[st.ph]}</div><h2>${esc(st.t)}</h2><p>${esc(st.d)}</p>`;
+ h+=`<div class="k">Paso ${i+1} de ${STEPS.length} · ${PHASES[st.ph]}</div><h2>${esc(st.t)}</h2><p>${esc(st.d)}</p>`;if(INSP[st.id])h+=inspBox(st);
  if(st.id==='plan')h+=planUI(live&&S.prog===0);
  if(st.id==='siding'){const en=live&&S.prog===0?'':'disabled',ck=cladK(),cc=cladC(ck),B=(a,v,on,l,t)=>`<button ${a}="${v}" aria-pressed="${on}" title="${esc(t||'')}" ${en}>${l}</button>`,noW=['brick','stone'].includes(ck);
   h+=`<div class="opts"><div class="orow"><span>Material</span><div class="seg">${CLADK.map(k=>B('data-clad',k,k===ck,esc(CLAD[k].n)+` <small>${esc(CLAD[k].sub)}</small>`,CLAD[k].mat[0])).join('')}</div></div>`
@@ -3496,6 +3512,7 @@ function planUI(ed){return `<div class="box" style="margin-bottom:10px"><h3>${S.
   +row('Pisos',[[1,'1 piso'],[2,'2 pisos']].map(([k,n])=>B('data-st',k,NL===k,n,k===2?'Planta baja y planta alta, con escalera':'Casa de una sola planta')).join(''))
   +row('Altura de muros',[8,9,10].map(v=>B('data-wh',v,(S.wallH||8)===v,v+' ft',{8:'Studs de 92 5/8 in',9:'Studs de 104 5/8 in',10:'Studs de 116 5/8 in'}[v])).join(''))
   +row('Cimentación',Object.entries(FND).map(([k,f])=>B('data-fnd',k,S.fnd===k,f.n,f.d)).join(''))
+  +row('Zona climática',Object.entries(ZONES).map(([k,z])=>B('data-zone',k,(S.zone||'4')===k,z.n.replace('Zona ',''),z.n+' ('+z.ej+'): frost line '+z.frost+' in, muros '+z.wall+', ático '+z.attic+(z.hur?', zona de huracanes':''))).join('')+`<small class="note">${esc(ZN().ej)}</small>`)
   +(!ed&&(S.step>0||S.prog>0)?`<div class="orow"><span></span><div class="seg"><span class="note">Ya empezaste la obra, por eso están bloqueadas.</span><button data-rest="1" style="border-color:var(--y);color:var(--y)">Cambiar (vuelve al paso 1)</button></div></div>`:'')
   +`<div class="oh">Techo</div>`
   +row('Estructura',Object.entries(ROOFS).map(([k,f])=>B('data-roof',k,S.roof===k,f.n,f.d)).join(''))
@@ -3520,7 +3537,7 @@ function showFinal(){const b=budget(),q=S.quality;const m=$('#modal');
  <div class="row"><button class="pri" id="mClose">Ver mi casa</button><button class="sec" id="mNew">Construir otra</button></div></div>`;m.hidden=false;$('#mClose').focus()}
 function askReset(){const m=$('#modal');m.innerHTML=`<div role="dialog" aria-modal="true"><h2>¿Reiniciar la obra?</h2><p>Se borra todo el avance y empiezas desde los planos.</p><div class="row"><button class="pri" id="mNew">Reiniciar</button><button class="sec" id="mClose">Cancelar</button></div></div>`;m.hidden=false;$('#mClose').focus()}
 function askRest(){const m=$('#modal');m.innerHTML=`<div role="dialog" aria-modal="true"><h2>¿Cambiar cimentación u opciones?</h2><p>La cimentación, el tamaño, los pisos y el techo se eligen antes de empezar, porque todo lo demás se construye encima. Vuelves al paso 1 y se borra el avance de la obra, pero <b>se conserva tu plano</b> y lo que ya elegiste.</p><div class="row"><button class="pri" id="mRest">Volver al paso 1</button><button class="sec" id="mClose">Cancelar</button></div></div>`;m.hidden=false;$('#mClose').focus()}
-function restart(){const K=['size','slots','fnd','roof','rstyle','rend','pitch','stories','wallH','siding','clad','wain','custom','draft'],old=S;S=fresh();K.forEach(k=>{if(old[k]!==undefined)S[k]=old[k]});setDims();refreshSteps();save();view=-1;$('#modal').hidden=true;buildSite();camPhase(0,true);O.th=.75;render()}
+function restart(){const K=['size','slots','fnd','roof','rstyle','rend','pitch','stories','wallH','siding','clad','wain','zone','custom','draft','exam'],old=S;S=fresh();K.forEach(k=>{if(old[k]!==undefined)S[k]=old[k]});setDims();refreshSteps();save();view=-1;$('#modal').hidden=true;buildSite();camPhase(0,true);O.th=.75;render()}
 function newGame(){S=fresh();setDims();refreshSteps();save();view=-1;$('#modal').hidden=true;buildSite();camPhase(0,true);O.th=.75;render()}
 
 $('#card').addEventListener('click',e=>{const b=e.target.closest('button,[data-slot]');if(!b)return;
@@ -3538,15 +3555,150 @@ $('#card').addEventListener('click',e=>{const b=e.target.closest('button,[data-s
  if(b.dataset.size&&S.step===0&&S.prog===0&&!S.custom){S.size=b.dataset.size;S.slots=defSlots(S.size);setDims();buildSite();camPhase(0);save();return render()}
  if(b.dataset.color&&!S.prog){S.siding=b.dataset.color;save();return render()}
  if(b.dataset.rest){askRest();return}
+ if(b.dataset.zone&&S.step===0&&S.prog===0){S.zone=b.dataset.zone;save();return render()}
  if(b.dataset.clad&&!S.prog){S.clad=b.dataset.clad;S.siding=cladC(S.clad);save();return render()}
  if(b.dataset.wain&&!S.prog){S.wain=b.dataset.wain;save();return render()}
  if(b.dataset.slot&&S.step===0&&S.prog===0&&!S.custom){const k=b.dataset.slot;S.slots[k]=((S.slots[k]||0)+1)%3;save();render()}});
 $('#card').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.slot){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;const v=+b.dataset.view;view=v===S.step?-1:v;render()});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='mClose'||e.target.id==='modal')$('#modal').hidden=true;if(e.target.id==='mNew')newGame();if(e.target.id==='mRest')restart()});
-$('#reset').addEventListener('click',askReset);
+$('#reset').addEventListener('click',askReset);$('#tMat').addEventListener('click',showTakeoff);$('#tGan').addEventListener('click',showGantt);$('#tEx').addEventListener('click',startExam);
 $('#vRot').addEventListener('click',()=>camTo(O.tg.y,O.r,O.ph,O.th+Math.PI/2));
 $('#vTop').addEventListener('click',()=>camTo(0,Math.max(W,D)*2.3,.18));
+/* ---------- zona climática (IECC 2021, valores típicos) ---------- */
+const ZONES={'1':{n:'Zona 1-2',ej:'FL, sur de TX, HI',frost:12,wall:'R-13',attic:'R-38 a R-49',fl:'R-13',hur:true,ri:13,ra:44},
+ '3':{n:'Zona 3',ej:'GA, AL, TX norte, AZ, sur de CA',frost:12,wall:'R-20 o R-13 + R-5 continuo',attic:'R-49',fl:'R-19',hur:false,ri:20,ra:49},
+ '4':{n:'Zona 4',ej:'NC, VA, TN, MO, KS, KY',frost:24,wall:'R-20 + R-5 continuo (o R-13 + R-10)',attic:'R-60',fl:'R-19',hur:false,ri:25,ra:60},
+ '5':{n:'Zona 5',ej:'IL, OH, PA, IN, CO, NY',frost:36,wall:'R-20 + R-5 continuo (o R-13 + R-10)',attic:'R-60',fl:'R-30',hur:false,ri:25,ra:60},
+ '6':{n:'Zona 6-7',ej:'MN, WI, ND, ME, MT',frost:48,wall:'R-20 + R-5 continuo (o R-13 + R-10)',attic:'R-60',fl:'R-30',hur:false,ri:25,ra:60}};
+function ZN(){return ZONES[S.zone]||ZONES['4']}
+function zoneWrap(){const add=(id,k,fn)=>{const st=ALL.find(s=>s.id===id);if(!st||st['_'+k])return;const base=st[k];st['_'+k]=base;Object.defineProperty(st,k,{get(){return fn(base.slice?base.slice():base)},configurable:true})};
+ add('dig','how',h=>{h.splice(1,1,`Tu zona (${ZN().n}: ${ZN().ej}) pide el fondo del footing a unas ${ZN().frost} in bajo el terreno, abajo de la frost line, y nunca menos de 12 in (IRC R403.1.4). Confírmalo con tu condado.`);return h});
+ add('bdig','how',h=>{h.push(`En ${ZN().n} la frost line típica es de ${ZN().frost} in: el footing del basement queda mucho más abajo, así que no hay problema de congelamiento.`);return h});
+ add('insul','how',h=>{h.splice(0,1,`En ${ZN().n} (${ZN().ej}) el IECC 2021 pide en muros ${ZN().wall}. En muros 2x4 usa batts R-13 o R-15; para R-20 necesitas muro 2x6 o foam continuo por fuera.`);return h});
+ add('attic','how',h=>{h.splice(1,1,`Sopla fibra de vidrio o celulosa hasta ${ZN().attic} en tu zona (${ZN().n}): unas ${Math.round(ZN().ra/2.9)} in de espesor.`);return h});
+ ['truss','rafters'].forEach(id=>add(id,'how',h=>{if(ZN().hur)h.push('Zona de huracanes: cada truss o rafter lleva hurricane tie (Simpson H2.5A o el que pida el ingeniero) y el muro lleva strapping continuo hasta la cimentación (IRC R802.11, diseño por viento de 130 mph o más).');return h}));
+ ['insul','attic'].forEach(id=>{const st=ALL.find(s=>s.id===id);if(st&&!st._cost){st._cost=st.cost;Object.defineProperty(st,'cost',{get(){return Math.round(st._cost*(id==='insul'?ZN().ri/15:ZN().ra/49))},configurable:true})}})}
+
+/* ---------- inspecciones ---------- */
+const INSP={insp1:['Profundidad del footing abajo de la frost line','Ancho y fondo limpio de la zanja, sin agua ni tierra suelta','Varilla #4 sobre chairs, con 3 in de recubrimiento','Traslapes de la varilla de 40 diámetros'],
+ insp2:['Clavado del sheathing: 6 in en orillas y 12 in en el campo','Headers, king y jack studs en cada hueco','Anchor bolts, hold-downs y hurricane ties','Fireblocking entre pisos y en huecos de tubos','Medida y separación de studs y joists'],
+ mepinsp:['Prueba de presión de la plomería (agua o aire)','Pendiente del drenaje de 1/4 in por pie y vents','Cable grapado a 8 in de la caja y calibre correcto','Ductos sellados, soportados y con su plenum'],
+ insinsp:['Valor R de muros y ático según tu zona','Batts sin aplastar, sin huecos ni dobleces','Sellado de aire en ventanas, puertas, tubos y cables'],
+ final:['GFCI y AFCI funcionando','Detectores de humo y de CO interconectados','Barandales a 36 in y pasamanos','Terreno con pendiente que aleja el agua','Número de la casa visible desde la calle']};
+function inspCheck(st){if(!INSP[st.id]||S.prog)return null;S.reinsp=S.reinsp||{};const e0=S.inspE||0;
+ if(S.errors>e0&&!S.reinsp[st.id]){S.reinsp[st.id]=1;const f=Math.round(150);S.cost+=f;S.day+=1;S.quality=Math.max(40,S.quality-2);save();render();
+  toast(`Inspección reprobada: el inspector dejó un correction notice por ${S.errors-e0} error${S.errors-e0>1?'es':''} de obra desde la última inspección. Corriges y pides reinspección ($${f} y 1 día).`,'bad');return true}
+ S.inspE=S.errors;return false}
+function inspBox(st){const L=INSP[st.id];if(!L)return'';const rf=S.reinsp&&S.reinsp[st.id];
+ return`<div class="box${rf?' bad':''}"><h3>${rf?'Reprobada: ya corregiste, pide la reinspección':'Lo que revisa el inspector'}</h3><ul class="il">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="meta" style="margin:6px 0 0">Si cometiste errores de obra desde la última inspección, te la reprueban y pagas reinspección.</p></div>`}
+
+/* ---------- lista de materiales y presupuesto ---------- */
+const FT2=10.7639,MF=3.2808;
+function takeoff(){const Wf=W*MF,Df=D*MF,P=2*(Wf+Df),A=Wf*Df,Hf=H*MF,rows=[],add=(g,it,q,u,pr,nt)=>{q=Math.ceil(q);if(q>0)rows.push({g,it,q,u,pr,nt:nt||''})};
+ const ws=WL(),ops=ws.flatMap(w=>w.ops),nW=ops.filter(o=>o.type==='win').length,nD=ops.filter(o=>o.type==='door').length,inner=[1].concat(NL===2?[2]:[]).flatMap(l=>innerWalls(l)),iL=inner.reduce((a,w)=>a+w.L,0)*MF,iD=inner.reduce((a,w)=>a+w.ops.length,0);
+ const extL=ws.reduce((a,w)=>a+w.L,0)*MF,opA=ops.reduce((a,o)=>a+(o.b-o.a)*(o.top-o.bot),0)*FT2,wallA=extL*Hf-opA,gabA=[1,-1].filter(s=>ET(s)!=='hip').length*(RD*MF)*(RD/2*PT*MF)/2,sq=(RW+2*OH)*(RD+2*OH)*PC()*FT2/100;
+ // cimentación
+ add('Cimentación','Concreto para footings (24×10 in)',P*2*(10/12)/27*1.08,'yd³',165,'Ready-mix 3000 psi, +8% desperdicio');
+ add('Cimentación','Varilla #4 de 20 ft (2 corridas)',P*2/20*1.1,'pzas',12);
+ if(S.fnd==='slab'){add('Cimentación','Concreto losa 4 in',A*(4/12)/27*1.08,'yd³',165);add('Cimentación','Grava 4 in bajo losa',A*(4/12)/27*1.4,'ton',38);add('Cimentación','Barrera de vapor 10 mil (rollo 10×100)',A/1000*1.1,'rollos',95);add('Cimentación','Malla de alambre 6×6 (5×150)',A/750*1.1,'rollos',190);add('Cimentación','Block CMU 8×8×16 (stem wall)',P*.75*3,'pzas',2.4)}
+ if(S.fnd==='crawl'){add('Cimentación','Block CMU 8×8×16 (stem wall 3 hiladas + 1)',P*.75*4,'pzas',2.4);add('Cimentación','Barrera de vapor 6 mil del crawl',A/1000*1.2,'rollos',85);add('Cimentación','Vents del crawl space',P/25,'pzas',18);add('Cimentación','Postes/pilares de block',Math.max(2,Wf/8),'pzas',45)}
+ if(S.fnd==='base'){add('Cimentación','Concreto muros de basement 8 in × 8 ft',P*8*(8/12)/27*1.05,'yd³',165);add('Cimentación','Concreto losa del basement 4 in',A*(4/12)/27*1.08,'yd³',165);add('Cimentación','Impermeabilizante (cubeta 5 gal)',P*8/250,'cubetas',140);add('Cimentación','Drain tile 4 in perforado',P*1.1,'ft',1.2);add('Cimentación','Viga de acero y lally columns',1,'lote',1800)}
+ add('Cimentación','Anchor bolts 1/2 in con tuerca',P/6+8,'pzas',3);
+ // estructura
+ add('Estructura','Sill plate 2x6 tratada (16 ft)',P/16*1.1,'pzas',22);
+ if(S.fnd!=='slab'){add('Estructura','Floor joists 2x10 (a 16 in)',(Wf/1.333+2)*Math.ceil(Df/16),'pzas',24,'tramos de 16 ft');add('Estructura','Rim joist 2x10 (16 ft)',P/16,'pzas',24);add('Estructura','Subfloor OSB 3/4 in T&G 4×8',A/32*1.1,'hojas',38);add('Estructura','Joist hangers',Wf/1.333*2,'pzas',1.6)}
+ if(NL===2){add('Estructura','Joists del 2º piso 2x10',(Wf/1.333+2)*Math.ceil(Df/16),'pzas',24);add('Estructura','Subfloor 2º piso OSB 3/4 in',A/32*1.1,'hojas',38)}
+ const studs=ws.reduce((a,w)=>a+Math.ceil(w.L*MF*12/16)+1,0)+nW*6+nD*4+8*NL+inner.reduce((a,w)=>a+Math.ceil(w.L*MF*12/16)+1,0)+iD*4;
+ add('Estructura',`Studs 2x4 precortados (${Math.round(Hf*12-7.4)} in aprox.)`,studs*1.1,'pzas',4.8);
+ add('Estructura','Plates 2x4 (16 ft): solera y doble top plate',(extL+iL)*3/16*1.1,'pzas',9);
+ add('Estructura','Headers 2x10 doble',(nW+nD+iD)*2,'pzas',24,'tramos de 8 ft');
+ add('Estructura','Sheathing de muros OSB 7/16 in 4×8',(wallA+opA*.3+gabA)/32*1.1,'hojas',16);
+ add('Estructura','House wrap (rollo 9×150 ft)',(wallA+gabA)/1350*1.15,'rollos',175);
+ add('Estructura','Clavos 16d y 8d (caja 50 lb)',Math.max(2,(A*NL)/700),'cajas',95);
+ // techo
+ const nT=trussX().length;
+ if(S.roof==='truss')add('Techo',`Trusses de fábrica (${Math.round(RD*MF)} ft, ${Math.round(PT*12)}/12)`,nT,'pzas',Math.round(110+RD*MF*3));
+ else{add('Techo','Rafters 2x8',nT*2*1.1,'pzas',19);add('Techo','Ceiling joists 2x6',Math.ceil(Wf/1.333)*2,'pzas',12);add('Techo','Ridge board 2x10',Wf/16+1,'pzas',24)}
+ add('Techo','Hurricane ties (H2.5A)',nT*2,'pzas',ZN().hur?1.9:1.3);
+ add('Techo','Roof sheathing OSB 7/16 in 4×8 (o 1/2 in)',sq*100/32*1.1,'hojas',17);
+ add('Techo','Underlayment sintético (10 sq por rollo)',sq/10*1.1,'rollos',110);
+ add('Techo','Shingles arquitectónicos (3 bultos por square)',sq*3*1.12,'bultos',40,`${sq.toFixed(1)} squares + 12% desperdicio`);
+ add('Techo','Starter strip y hip & ridge cap',(Wf+(HIP?Df*2:0))/30+P/100,'bultos',55);
+ add('Techo','Drip edge de 10 ft',(P+2*Df*PC())/10*1.1,'pzas',9);
+ add('Techo','Ventila de cumbrera (ridge vent 4 ft)',Wf/4,'pzas',14);
+ add('Techo','Sub-fascia 2x6 y fascia (16 ft)',(P+2*Df)/16*2,'pzas',18);
+ add('Techo','Soffit ventilado (panel 12 ft)',P/12*1.1,'pzas',22);
+ // puertas y ventanas
+ add('Puertas y ventanas','Ventanas de vinyl doble vidrio (Low-E)',nW,'pzas',450);
+ add('Puertas y ventanas','Puertas exteriores prehung',nD,'pzas',900);
+ add('Puertas y ventanas','Cinta flashing 4 in (rollo 75 ft)',(nW+nD)*16/75+1,'rollos',32);
+ // exterior
+ const ck=cladK(),sp={lap:3.2,fc:4.5,bb:4.8,shake:6.5,brick:9.5,stone:14,stucco:6}[ck];
+ add('Exterior',`Revestimiento: ${CLAD[ck].n} (${CLAD[ck].sub})`,(wallA+gabA)*1.1,'ft²',sp,'material, sin mano de obra');
+ if(S.wain&&S.wain!=='none'&&!['brick','stone'].includes(ck))add('Exterior',`Zócalo de ${WAIN[S.wain].toLowerCase()} 30 in`,P*2.5,'ft²',S.wain==='stone'?14:9.5);
+ add('Exterior','Trim exterior 1x4 (16 ft)',(nW+nD)*14/16+8*NL,'pzas',16);
+ add('Exterior','Canaletas y bajantes',P*.6,'ft',9);
+ add('Exterior','Caulk exterior (tubo)',(nW+nD)*1.5+10,'tubos',7);
+ // interiores
+ const z=ZN(),dwA=(extL*Hf+iL*Hf*2)+A*NL;
+ add('Interiores',`Batts de muro ${z.ri>=20?'R-20':'R-13'} (paquete 40 ft²)`,wallA/40*1.08,'paquetes',z.ri>=20?62:42);
+ add('Interiores',`Blown-in del ático ${z.attic.split(' ')[0]} (bolsa)`,A/(z.ra>=60?28:36),'bolsas',38);
+ add('Interiores','Drywall 1/2 in 4×12',dwA/48*1.12,'hojas',18);
+ add('Interiores','Mud y cinta (cubeta 4.5 gal)',dwA/480,'cubetas',22);
+ add('Interiores','Pintura interior (gal, primer + 2 manos)',dwA*3/350,'gal',38);
+ add('Interiores','Puertas interiores prehung',iD,'pzas',190);
+ add('Interiores','Baseboard y casing (16 ft)',(extL+iL*2)/16*1.1+iD*2,'pzas',14);
+ add('Interiores','Piso LVP (caja 20 ft²)',A*NL*.8/20*1.1,'cajas',58);
+ add('Interiores','Gabinetes de cocina y baños',1,'lote',Math.round(6500+A*1.5));
+ // MEP (precios de material aproximados)
+ add('Instalaciones MEP','Plomería: PEX, PVC DWV, conexiones, water heater',1,'lote',Math.round(3800+A*NL*1.6));
+ add('Instalaciones MEP','Eléctrico: panel 200 A, cable NM, cajas, dispositivos',1,'lote',Math.round(3200+A*NL*1.9));
+ add('Instalaciones MEP','HVAC: equipo, ductos, rejillas',1,'lote',Math.round(5200+A*NL*2.2));
+ // exterior final
+ add('Deck, porch y jardín','Concreto porch y banqueta',(A*.08)*(4/12)/27+2,'yd³',165);
+ add('Deck, porch y jardín','Deck: madera tratada, tornillos y hardware',1,'lote',2400);
+ add('Deck, porch y jardín','Landscaping: tierra, sod, mulch, plantas',1,'lote',Math.round(1500+A*.8));
+ return rows}
+function money(v){return'$'+Math.round(v).toLocaleString('en-US')}
+function showTakeoff(){const rows=takeoff(),G=[...new Set(rows.map(r=>r.g))],tot=rows.reduce((a,r)=>a+r.q*r.pr,0),m=$('#modal');
+ m.innerHTML=`<div role="dialog" aria-modal="true" class="wide"><h2>Lista de materiales y presupuesto</h2><p class="meta" style="margin-top:0">${esc(sizeLbl())} · ${NL} piso${NL>1?'s':''} · ${esc(FND[S.fnd].n)} · ${S.roof==='truss'?'Trusses':'Rafters'} ${Math.round(PT*12)}/12 · ${esc(CLAD[cladK()].n)} · ${esc(ZN().n)}. Precios de material aproximados en EE. UU.: cambian por zona y proveedor, cotiza antes de comprar.</p>
+ <div class="tk"><table><thead><tr><th>Material</th><th>Cant.</th><th>Unidad</th><th>Precio</th><th>Total</th></tr></thead><tbody>${G.map(g=>{const rs=rows.filter(r=>r.g===g),st=rs.reduce((a,r)=>a+r.q*r.pr,0);return`<tr class="tg"><td colspan="4">${esc(g)}</td><td>${money(st)}</td></tr>`+rs.map(r=>`<tr><td>${esc(r.it)}${r.nt?`<small>${esc(r.nt)}</small>`:''}</td><td>${r.q.toLocaleString('en-US')}</td><td>${esc(r.u)}</td><td>${money(r.pr)}</td><td>${money(r.q*r.pr)}</td></tr>`).join('')}).join('')}
+ <tr class="tt"><td colspan="4">Total de materiales</td><td>${money(tot)}</td></tr></tbody></table></div>
+ <p class="meta">La mano de obra suele ser otro 40 a 60% encima de los materiales. El costo que lleva la obra en la app ya incluye mano de obra.</p>
+ <div class="row"><button class="pri" id="mCsv">Descargar para Excel (CSV)</button><button class="sec" id="mClose">Cerrar</button></div></div>`;m.hidden=false;
+ $('#mCsv').addEventListener('click',()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"',csv='\ufeff'+['Fase,Material,Cantidad,Unidad,Precio unitario (USD),Total (USD),Nota'].concat(rows.map(r=>[r.g,r.it,r.q,r.u,r.pr.toFixed(2),(r.q*r.pr).toFixed(2),r.nt].map(q).join(','))).concat([['','Total de materiales','','','',tot.toFixed(2),''].map(q).join(',')]).join('\r\n');
+  saveFile('smartconstruct-materiales.csv',new Blob([csv],{type:'text/csv'}),'Lista de materiales')})}
+async function saveFile(name,data,lbl){if(DLNS){try{await DLNS.save({filename:name,data});toast(lbl+' guardada.','ok')}catch(e){toast(e&&e.code==='declined'?'Descarga cancelada.':'No se pudo guardar aquí. Ábrelo en el navegador para guardarlo.','bad')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(lbl+' descargada.','ok')}
+
+/* ---------- calendario de obra ---------- */
+const CURE={pour:3,slab:7,bwall:7,grout:2,bslab:3,porch:3};
+const TRADE=['Permisos','Excavación','Concreto','Framing','Techo','Ventanas','MEP','Exterior','Interiores','Exterior final'],PCOL=['#8d99a6','#a87b52','#9aa3a8','#d9a441','#7d8a99','#5fa8d3','#d4694f','#7fae6e','#b48fd1','#5aa36a'];
+function schedule(){let d=0;return STEPS.map((s,i)=>{const dur=Math.max(.5,s.days||0),a=d;d+=dur;const w=CURE[s.id]||0;const r={i,s,a,dur,cure:w};d+=w;return r})}
+function showGantt(){const sc=schedule(),tot=sc.length?sc[sc.length-1].a+sc[sc.length-1].dur:1,m=$('#modal'),pc=x=>(x/tot*100).toFixed(2)+'%',wk=Math.ceil(tot/5);
+ m.innerHTML=`<div role="dialog" aria-modal="true" class="wide"><h2>Calendario de obra</h2><p class="meta" style="margin-top:0">Plan: ${Math.ceil(tot)} días hábiles (unas ${wk} semanas de 5 días). Llevas ${Math.ceil(S.day)} días. Las barras rayadas son espera de curado del concreto: no se puede cargar ni seguir encima.</p>
+ <div class="gl">${PCOL.map((c,i)=>`<span><i style="background:${c}"></i>${TRADE[i]}</span>`).join('')}</div>
+ <div class="gt">${sc.map(r=>`<div class="gr${r.i<S.step?' dn':r.i===S.step?' cu':''}"><span title="${esc(r.s.t)}">${esc(r.s.t)}</span><div><b style="left:${pc(r.a)};width:${pc(r.dur)};background:${PCOL[r.s.ph]}"></b>${r.cure?`<b class="cure" style="left:${pc(r.a+r.dur)};width:${pc(r.cure)}" title="Curado: ${r.cure} días"></b>`:''}</div><em>${r.dur%1?r.dur.toFixed(1):r.dur} d</em></div>`).join('')}</div>
+ <p class="meta">Consejo de obra: pide las inspecciones con 1 o 2 días de anticipación y agenda a cada trade (plomero, electricista, HVAC) para que no se crucen en el mismo cuarto.</p>
+ <div class="row"><button class="sec" id="mClose">Cerrar</button></div></div>`;m.hidden=false}
+
+/* ---------- modo examen ---------- */
+let EXM=null;
+function startExam(){const all=ALL.filter(s=>s.q).map(s=>({s,q:s.q}));for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]]}EXM={qs:all.slice(0,Math.min(12,all.length)),i:0,ok:0,by:{},ans:null};examUI()}
+function examUI(){const m=$('#modal');if(!EXM)return;const e=EXM;
+ if(e.i>=e.qs.length){const pct=Math.round(e.ok/e.qs.length*100),best=Math.max(S.exam||0,pct);S.exam=best;save();
+  m.innerHTML=`<div role="dialog" aria-modal="true" class="wide"><h2>Resultado: ${pct}%</h2><p>${pct>=70?'Aprobado. En el examen de contratista (como el de PSI o Prov) se pasa con 70%.':'Todavía no: el examen de contratista se pasa con 70%. Repasa las fases con más errores.'} Tu mejor puntaje: ${best}%.</p>
+  <ul class="il">${Object.entries(e.by).map(([p,v])=>`<li>${esc(PHASES[p])}: ${v[0]} de ${v[1]}</li>`).join('')}</ul><div class="row"><button class="pri" id="mExam">Otro examen</button><button class="sec" id="mClose">Cerrar</button></div></div>`;m.hidden=false;return}
+ const it=e.qs[e.i],q=it.q,a=e.ans;
+ m.innerHTML=`<div role="dialog" aria-modal="true" class="wide"><div class="k">Pregunta ${e.i+1} de ${e.qs.length} · ${esc(PHASES[it.s.ph])} · ${e.ok} correctas</div><h2 style="font-size:20px">${esc(q.p)}</h2>
+ ${q.o.map((o,j)=>`<button class="opt${a!=null&&j===q.c?' good':''}${a===j&&j!==q.c?' badx':''}" data-ex="${j}" ${a!=null?'aria-disabled="true"':''}>${esc(o)}</button>`).join('')}
+ ${a!=null?`<div class="box ${a===q.c?'ok':'bad'}" style="margin-top:12px"><h3>${a===q.c?'Correcto':'Incorrecto'}</h3>${esc(q.why)}</div><div class="row"><button class="pri" id="mNext">${e.i+1<e.qs.length?'Siguiente':'Ver resultado'}</button></div>`:'<div class="row"><button class="sec" id="mClose">Salir del examen</button></div>'}</div>`;m.hidden=false}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('#modal [data-ex],#mNext,#mExam');if(!b||!EXM)return;
+ if(b.dataset.ex!=null){if(EXM.ans!=null)return;const j=+b.dataset.ex,it=EXM.qs[EXM.i];EXM.ans=j;const ph=it.s.ph;EXM.by[ph]=EXM.by[ph]||[0,0];EXM.by[ph][1]++;if(j===it.q.c){EXM.ok++;EXM.by[ph][0]++}examUI()}
+ else if(b.id==='mNext'){EXM.i++;EXM.ans=null;examUI()}else if(b.id==='mExam')startExam()});
+
+zoneWrap();
 let DLNS=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(n=>{DLNS=n}).catch(()=>{})}catch(e){}
 async function photo(){if(RENDERING)return;RENDERING=true;const st=$('#stage').getBoundingClientRect(),pr0=R.getPixelRatio(),N=PH_N;let out=null;
  const PG=document.createElement('div');PG.className='t';PG.textContent='Renderizando la foto… 0%';$('#toast').prepend(PG);const env=scene.environment,hi=HEMI.intensity,sp=sun.position.clone(),sl=sp.length();

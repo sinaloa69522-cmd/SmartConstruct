@@ -76,3 +76,11 @@ Con la herramienta **Escalera** del editor eliges la forma (recta, en L o en U),
 ## Materiales de fachada
 
 En el paso **Revestimiento exterior** eliges el material: vinyl lap, fiber cement (Hardie lap), board & batten, cedar shakes, ladrillo (brick veneer), piedra (stone veneer) o stucco, cada uno con sus propios colores. Con siding, shakes o stucco puedes agregar un zócalo (wainscot) de piedra o ladrillo de 30 in en el primer piso. Los pasos, materiales, días y costo del paso cambian según lo que elijas.
+
+## Herramientas de obra
+
+- **Materiales y presupuesto:** lista de materiales calculada de tu casa (concreto, varilla, studs, OSB, shingles, siding, drywall…) con precios aproximados. Se descarga en CSV para Excel.
+- **Calendario:** plan de obra tipo Gantt por fase, con los días de curado del concreto.
+- **Modo examen:** 12 preguntas al azar, tipo examen de contratista, con resultado por fase.
+- **Zona climática (IECC):** en el panel de planos eliges tu zona. Cambian la frost line, el aislamiento de muros y ático, y en zona de huracanes se piden hurricane ties.
+- **Inspecciones:** cada inspección muestra lo que revisa el inspector. Si cometiste errores de obra desde la última, la reprueban y pagas reinspección.
