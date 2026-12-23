@@ -2527,6 +2527,16 @@ function cutM(a,b,w,h,m,p,ca,cb,seat){const A=new T.Vector3(...a),B=new T.Vector
 function clipBd(w,h,len,m,x,y,z,p,top){const s=new T.Shape(),z0=z-len/2,z1=z+len/2,yt=y+h,c=q=>Math.min(yt,top(q));s.moveTo(z0,y);s.lineTo(z1,y);
  const N=8;for(let i=N;i>=0;i--){const q=z0+(z1-z0)*i/N;s.lineTo(q,Math.max(y+.02,c(q)))}
  const g=new T.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.rotateY(-Math.PI/2);g.translate(x+w/2,0,0);const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+/* tabla con esquinas a inglete (45°) vista en planta: P0,P1 = cara interior [x,z], out = normal hacia afuera */
+function miterBd(P0,P1,out,t,h,y,m,par,m0,m1){const L=Math.hypot(P1[0]-P0[0],P1[1]-P0[1]),d=[(P1[0]-P0[0])/L,(P1[1]-P0[1])/L],o0=[P0[0]+out[0]*t-(m0?d[0]*t:0),P0[1]+out[1]*t-(m0?d[1]*t:0)],o1=[P1[0]+out[0]*t+(m1?d[0]*t:0),P1[1]+out[1]*t+(m1?d[1]*t:0)];
+ const s=new T.Shape();[P0,P1,o1,o0].forEach((q,i)=>i?s.lineTo(q[0],-q[1]):s.moveTo(q[0],-q[1]));const g=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,y,0);
+ const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;par.add(o);return o}
+/* tablas del alero alrededor de la casa: frente/atrás y lados hip, con inglete donde se juntan; en gable la tabla del frente llega al rake */
+function eaveRun(off,t,h,y,m,par,dl){const zf=RD/2+OH+off,out=[];[1,-1].forEach((sz,i)=>{const xe=sx=>ET(sx)==='gable'?RW/2+OG:RW/2+OH+off,a=[-xe(-1),sz*zf],b=[xe(1),sz*zf],P=sz>0?[a,b]:[b,a];
+  out.push([miterBd(P[0],P[1],[0,sz],t,h,y,m,par,ET(sz>0?-1:1)!=='gable',ET(sz>0?1:-1)!=='gable'),dl+i*.15]);if(off>0)[1,-1].forEach(sx=>{if(ET(sx)==='gable')out.push([bx(t,h,off+t,m,sx*(RW/2+OG+t/2),y,sz*(RD/2+OH+(off+t)/2),par),dl+i*.15])})});
+ [1,-1].forEach((sx,i)=>{if(ET(sx)==='gable')return;const x=sx*(RW/2+OH+off),a=[x,zf],b=[x,-zf],P=sx>0?[a,b]:[b,a];out.push([miterBd(P[0],P[1],[sx,0],t,h,y,m,par,true,true),dl+.3+i*.15])});return out}
+/* rake (fascia del gable) con corte a plomo en la cumbrera y en el alero */
+function rakeRun(xo,w,h,dz,m,par,dy){const out=[];[1,-1].forEach(sx=>{if(ET(sx)!=='gable')return;[1,-1].forEach(sz=>{const hv=h*PC()/2,zt=RD/2+OH+dz,y0=RY()-(dy||0);out.push(cutM([sx*xo,y0-zt*PT-hv,sz*zt],[sx*xo,y0-hv,0],w,h,m,par,'p','p'))})});return out}
 function grp(p,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);(p||world).add(g);return g}
 function rnd(){seed=seed*16807%2147483647;return(seed-1)/2147483646}
 function texMat(base,color,rx,ry,off){const t=base.clone();t.needsUpdate=true;t.repeat.set(rx,ry);if(off)t.offset.x=off;return mat(color,{map:t,bumpMap:t,bumpScale:.012})}
@@ -3130,7 +3140,7 @@ const ALL=[
  q:{p:'¿Cuándo se arma el sub-fascia y el box eave?',o:['Al final, después de los shingles','Antes del OSB del techo, para que el forro llegue a la orilla y se clave sobre el sub-fascia','Cuando se pone el siding'],c:1,why:'El sub-fascia alinea la orilla del techo. Si va después del OSB, la orilla queda chueca y no hay dónde clavar la primera hoja ni el gotero.'},
  n:()=>2,v:k=>k?'Nailer y lookouts del box eave':'Colocar sub-fascia de 2x6',
  u(k){const zf=RD/2+OH,ey=RY()-zf*PT,ys=Y0-.25,lw=EXT_(1)+EXT_(-1),cx=(EXT_(1)-EXT_(-1))/2;
-  if(!k){[1,-1].forEach((sg,i)=>{drop(bx(lw,.2,.04,M.wood,cx,ey-.2,sg*(zf+.02),roofF),i*.15,1);if(ET(sg)!=='gable')drop(bx(.04,.2,RD+2*OH+.08,M.wood,sg*(RW/2+OH+.02),ey-.2,0,roofF),.3+i*.15,1)})}
+  if(!k){eaveRun(0,.04,.2,ey-.2,M.wood,roofF,0).forEach(([o,d])=>drop(o,d,1))}
   else [1,-1].forEach((sg,i)=>{const g=grp(roofF);bx(lw,.09,.04,M.wood,cx,ys,sg*(RD/2+.06),g);for(let x=cx-lw/2+.05;x<cx+lw/2;x+=.61)bx(.04,.09,OH-.06,M.wood,x,ys,sg*(RD/2+.06+(OH-.06)/2),g);
    if(ET(sg)!=='gable'){bx(.04,.09,RD,M.wood,sg*(RW/2+.06),ys,0,g);for(let z=-RD/2+.3;z<RD/2;z+=.61)bx(OH-.06,.09,.04,M.wood,sg*(RW/2+.06+(OH-.06)/2),ys,z,g)}drop(g,i*.2,1)})}},
 {id:'deck',ph:4,t:'Roof sheathing (OSB)',d:'Cubres los trusses o rafters con hojas de OSB, de abajo hacia arriba, y forras los triángulos de los lados (gables).',
@@ -3272,10 +3282,10 @@ const ALL=[
  q:{p:'¿Para qué sirve que el soffit sea ventilado?',o:['Solo se ve mejor','Deja entrar aire al ático por abajo, que sale por la ventila de cumbrera, y así no se juntan calor ni humedad','Para que entren menos insectos'],c:1,why:'La ventilación del ático entra por el soffit y sale por la cumbrera. Sin ella se pudre el OSB, se forma hielo en el alero y se calienta la casa.'},
  n:()=>2,v:k=>k?'Colocar soffit ventilado y rakes':'Forrar el sub-fascia (fascia)',
  u(k){const ys=Y0-.25;
-  const lw=EXT_(1)+EXT_(-1),cx=(EXT_(1)-EXT_(-1))/2;if(!k){const zf=RD/2+OH,ey=RY()-zf*PT;[1,-1].forEach((sg,i)=>{pop(bx(lw+.01,.22,.012,M.trim,cx,ey-.205,sg*(zf+.046),roofF),i*.15);if(ET(sg)!=='gable')pop(bx(.012,.22,RD+2*OH+.1,M.trim,sg*(RW/2+OH+.046),ey-.205,0,roofF),.3+i*.15)})}
+  const lw=EXT_(1)+EXT_(-1),cx=(EXT_(1)-EXT_(-1))/2;if(!k){const zf=RD/2+OH,ey=RY()-zf*PT;eaveRun(.04,.012,.22,ey-.205,M.trim,roofF,0).forEach(([o,d])=>pop(o,d))}
   else{[1,-1].forEach((sg,i)=>{const sf=texMat(TX.soffit,'#f4f3ee',lw/.15,1);pop(bx(lw,.012,OH+.02,sf,cx,ys-.012,sg*(RD/2+.04+OH/2),roofF),i*.2);
     if(ET(sg)!=='gable'){const t=TX.soffit.clone();t.needsUpdate=true;t.center.set(.5,.5);t.rotation=Math.PI/2;t.repeat.set(RD/.15,1);pop(bx(OH+.02,.012,RD+.1,mat('#f4f3ee',{map:t}),sg*(RW/2+.04+OH/2),ys-.012,0,roofF),.3+i*.2)}});
-   slopes().slice(0,2).forEach((sl,i)=>[1,-1].forEach(sg=>{const sx=i?-sg:sg;if(ET(sx)!=='gable')return;pop(bx(.03,.2,Ls(),M.trim,sg*(RW/2+OG-.015),-.2,Ls()/2,sl),.3+i*.2);pop(bx(OG,.012,Ls(),M.trim,sg*(RW/2+OG/2),-.2,Ls()/2,sl),.4+i*.2)}))}}},
+   rakeRun(RW/2+OG-.015,.03,.2,.052,M.trim,roofF).forEach((o,i)=>pop(o,.3+i*.1));rakeRun(RW/2+OG/2,OG-.03,.012,0,M.trim,roofF,.188*PC()).forEach((o,i)=>pop(o,.5+i*.1))}}},
 {id:'siding',ph:7,t:'Revestimiento exterior',get d(){const c=CLAD[cladK()];return'Elige el material de fachada y el color, y reviste los muros: ahora '+c.n+' ('+c.sub+')'+(S.wain&&S.wain!=='none'&&!['brick','stone'].includes(cladK())?' con zócalo de '+WAIN[S.wain].toLowerCase():'')+'. Al final van las molduras en esquinas, puertas y ventanas.'},
  get how(){const h=CLAD[cladK()].how.slice();if(S.wain&&S.wain!=='none'&&!['brick','stone'].includes(cladK()))h.push('El zócalo (wainscot) de '+WAIN[S.wain].toLowerCase()+' va primero, de 30 in de alto, con su weep screed abajo y una cornisa (cap) arriba con flashing para que el agua no entre detrás del siding.');return h},
  get tools(){return CLAD[cladK()].tools},get mat(){const m=CLAD[cladK()].mat.slice();if(S.wain&&S.wain!=='none'&&!['brick','stone'].includes(cladK()))m.push('Zócalo de '+WAIN[S.wain].toLowerCase());return m},
