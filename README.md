@@ -88,4 +88,14 @@ En el paso **Revestimiento exterior** eliges el material: vinyl lap, fiber cemen
 ## Garage e idioma
 
 - **Garage attached** de 1 o 2 carros (13×22 o 22×22 ft) a la derecha de la casa: slab con orilla engrosada, muros, trusses, techo, puerta seccional, drywall 5/8 tipo X hacia la casa y driveway. Se elige en el paso 1 y suma su material y costo.
-- **English / Español**: botón en la parte de abajo del panel. En inglés se traducen los pasos (título, descripción, cómo se hace, herramientas, materiales, seguridad y preguntas), la interfaz, los avisos y la lista de materiales. El reporte PDF y el editor de planos siguen en español.
+- **English / Español**: botón en la parte de abajo del panel. En inglés se traducen los pasos (título, descripción, cómo se hace, herramientas, materiales, seguridad y preguntas), la interfaz, los avisos y la lista de materiales. El reporte PDF y el editor de planos también salen en inglés.
+
+## Más herramientas
+- **Costos por estado:** en el paso de planos eliges tu estado. Los precios de materiales y mano de obra se ajustan (por ejemplo California +32%, Texas −10%) y la zona climática se pone sola.
+- **Electrodomésticos y lavandería:** estufa con campana, refrigerador, lavaplatos, y lavadora y secadora en el cuarto de lavado (o en el garage si no hay).
+- **Draws del préstamo:** cómo el banco libera el dinero de un construction loan por etapas, con el monto de cada draw, lo que ya está pagado y el interés estimado.
+- **Prueba de lluvia:** llueve sobre la obra y ves si el techo, las canaletas y la nivelación del terreno sacan el agua lejos de la casa (IRC R401.3).
+- **Video time-lapse:** graba un video de la casa construyéndose paso a paso mientras la cámara gira, y lo descarga.
+- **Techo de lámina (standing seam):** alternativa a los shingles, con paneles de 16 in del alero a la cumbrera, también en el garage. Cuesta más y dura 40 a 70 años.
+- **Paneles solares y cerca:** opciones del paso de planos. Los paneles van en el techo del frente con los pasillos de bomberos de IRC R324, y la cerca de privacidad de 6 ft de cedro rodea el patio de atrás con su puerta.
+
