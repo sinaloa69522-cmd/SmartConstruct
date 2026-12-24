@@ -2871,6 +2871,32 @@ function bathFix(R){const[x0,x1,z0,z1]=R,w=x1-x0,tl=Math.max(1,Math.min(1.52,w-.
 function kitFix(R){const[x0,x1,z0,z1]=R,E=EXT(),c=[],n=(a,b)=>Math.abs(a-b)<.02;
  if(n(x1,E[1]))c.push({ax:'x',pos:x1,dir:-1,a0:z0,a1:z1,wk:'r'});if(n(z0,E[2]))c.push({ax:'z',pos:z0,dir:1,a0:x0,a1:x1,wk:'b'});if(n(x0,E[0]))c.push({ax:'x',pos:x0,dir:1,a0:z0,a1:z1,wk:'l'});if(n(z1,E[3]))c.push({ax:'z',pos:z1,dir:-1,a0:x0,a1:x1,wk:'f'});
  const k=c[0]||{ax:'x',pos:x1,dir:-1,a0:z0,a1:z1,wk:null};k.P=(al,off)=>k.ax==='x'?[k.pos+k.dir*off,al]:[al,k.pos+k.dir*off];k.m=(k.a0+k.a1)/2;k.sink=k.P(k.m,.32);k.sw=k.P(k.m,-TH/2);k.sd=k.ax==='x'?[k.dir,0]:[0,k.dir];return k}
+
+/* ---------- muebles: gabinetes, tina, toilet, vanity ---------- */
+function WF(ax,pos,dir,y,par){const g=grp(par);g.position.set(ax==='x'?pos:0,y,ax==='z'?pos:0);g.rotation.y=ax==='z'?(dir>0?0:Math.PI):(dir>0?Math.PI/2:-Math.PI/2);const sg=ax==='z'?dir:-dir;return{g,L:a=>a*sg}}
+const FM={};function fm(){if(FM.ok)return FM;FM.ok=1;FM.cab=mat('#f3f1ec',{roughness:.5});FM.cab2=mat('#e7e4dd',{roughness:.55});FM.kick=mat('#2b2b2b',{roughness:.9});FM.pull=mat('#2f3236',{metalness:.7,roughness:.35});
+ FM.wat=mat('#b9d3dc',{roughness:.05,metalness:.1});FM.mir=mat('#dfe8ec',{metalness:.95,roughness:.04});FM.tile=texMat(TX.tile||TX.soffit,'#f7f7f4',3,3);FM.bulb=mat('#fff6dc',{emissive:new T.Color('#ffe9b0'),emissiveIntensity:.8});return FM}
+function shk(g,w,h,x,y,z,m,pl){bx(w,h,.018,fm().cab2,x,y,z,g);const s=Math.min(.06,w/5),t=.008,zz=z+.013;bx(s,h,t,m,x-w/2+s/2,y,zz,g);bx(s,h,t,m,x+w/2-s/2,y,zz,g);bx(w-2*s,s,t,m,x,y,zz,g);bx(w-2*s,s,t,m,x,y+h-s,zz,g);
+ if(pl){const v=pl[2];bx(v?.014:.13,v?.13:.014,.014,fm().pull,x+pl[0],y+pl[1],z+.03,g);[-1,1].forEach(c=>bx(.012,.012,.02,fm().pull,x+pl[0]+(v?0:c*.055),y+pl[1]+(v?c*.055+.058:.001),z+.02,g))}}
+function baseCab(g,x,w,h,d){const F=fm();bx(w-.004,.1,d-.07,F.kick,x,0,d/2-.035,g);bx(w-.004,h-.1,d-.02,F.cab2,x,.1,d/2-.01,g);const fz=d-.02,dh=.16,y1=h-.02-dh;
+ shk(g,w-.012,dh,x,y1,fz,F.cab,[0,dh/2-.007,0]);const n=w>.45?2:1,dw=(w-.012)/n-.004*(n-1);for(let i=0;i<n;i++){const cx=x-(w-.012)/2+dw/2+i*(dw+.004);shk(g,dw,y1-.11,cx,.105,fz,F.cab,[n===2?(i?-1:1)*(dw/2-.05):dw/2-.05,y1-.11-.2,1])}}
+function upCab(g,x,w,h,d){const F=fm();bx(w-.004,h,d-.02,F.cab2,x,0,d/2-.01,g);const n=w>.45?2:1,dw=(w-.012)/n-.004*(n-1);for(let i=0;i<n;i++){const cx=x-(w-.012)/2+dw/2+i*(dw+.004);shk(g,dw,h-.01,cx,.005,d-.02,F.cab,[n===2?(i?-1:1)*(dw/2-.05):dw/2-.05,.08,1])}}
+function eCyl(r,h,sz,m,x,y,z,g,seg){const o=new T.Mesh(new T.CylinderGeometry(r,r,h,seg||28),m);o.scale.z=sz;o.position.set(x,y+h/2,z);o.castShadow=o.receiveShadow=true;g.add(o);return o}
+function tubBuild(b,par){const F=fm(),tl=b.tub[2],W2=WF('z',b.z0,1,b.fl,par),x=W2.L(b.tub[0]),g=W2.g,d=.76,hh=.5;
+ bx(tl,.12,.62,M.porc,x,0,.38,g);bx(tl,hh,.07,M.porc,x,0,.035,g);bx(tl,hh,.08,M.porc,x,0,d-.04,g);[-1,1].forEach(s=>bx(.08,hh,d,M.porc,x+s*(tl/2-.04),0,d/2,g));
+ bx(tl-.16,.02,.56,mat('#f6f6f3',{roughness:.15}),x,.12,.38,g);const dx=W2.L(b.drain[0]);eCyl(.035,.005,1,M.chrome,dx+.06,.14,.38,g,16);bx(.07,.07,.01,M.chrome,dx,.3,.075,g);
+ bx(tl+.02,.02,.06,M.porc,x,hh,d-.03,g);return g}
+function tubTrim(b,par){const F=fm(),tl=b.tub[2],W2=WF('z',b.z0,1,b.fl,par),g=W2.g,x=W2.L(b.tub[0]),dx=W2.L(b.drain[0]);
+ bx(tl,1.45,.012,F.tile,x,.5,.006,g);tube([dx,.62,.02],[dx,.62,.13],.018,M.chrome,g);eCyl(.04,.012,1,M.chrome,dx,1.0,.012,g).rotation.x=Math.PI/2;bx(.02,.02,.08,M.chrome,dx,1.0,.05,g);
+ tube([dx,1.88,.01],[dx,1.92,.15],.012,M.chrome,g);const sh=eCyl(.055,.03,1,M.chrome,dx,1.84,.16,g);sh.rotation.x=.35;
+ const rz=d=>d;tube([x-tl/2,1.98,.74],[x+tl/2,1.98,.74],.012,M.chrome,g);const cm=mat('#e8eef1',{roughness:.9,side:T.DoubleSide});bx(.28,1.3,.02,cm,x+tl/2-.16,.66,.74,g);return g}
+function wcBuild(b,par){const W2=WF('z',b.z0,1,b.fl,par),g=W2.g,x=W2.L(b.wc[0]);bx(.46,.36,.18,M.porc,x,.42,.11,g);bx(.49,.035,.21,M.porc,x,.78,.115,g);
+ {const bw=new T.Mesh(new T.CylinderGeometry(.19,.12,.38,28),M.porc);bw.scale.z=1.32;bw.position.set(x,.19,.43);bw.castShadow=bw.receiveShadow=true;g.add(bw)}eCyl(.2,.022,1.3,mat('#f4f4f1',{roughness:.35}),x,.38,.44,g);eCyl(.185,.016,1.3,mat('#fdfdfb',{roughness:.25}),x,.405,.45,g);eCyl(.06,.012,1,M.chrome,x-.12,.402,.2,g,12);
+ bx(.06,.015,.02,M.chrome,x-.17,.72,.205,g);bx(.03,.03,.04,M.chrome,x,.04,.04,g);return g}
+function vanBuild(b,par){const W2=WF('x',b.van[0]+.28,-1,b.fl,par),g=W2.g,x=W2.L(b.van[1]);baseCab(g,x,.9,.8,.55);
+ bx(.92,.03,.57,M.ctop,x,.8,.285,g);bx(.92,.1,.02,M.ctop,x,.83,.01,g);eCyl(.2,.012,.72,mat('#f2f2ef',{roughness:.2}),x,.825,.3,g);eCyl(.16,.004,.7,mat('#e3e7ea',{roughness:.15}),x,.832,.3,g);eCyl(.02,.003,1,M.chrome,x,.836,.3,g,12);return g}
+function vanTrim(b,par){const F=fm(),W2=WF('x',b.van[0]+.28,-1,b.fl,par),g=W2.g,x=W2.L(b.van[1]);tube([x,.83,.08],[x,1.0,.08],.015,M.chrome,g);tube([x,1.0,.08],[x,.98,.17],.012,M.chrome,g);[-1,1].forEach(c=>bx(.03,.05,.03,M.chrome,x+c*.1,.83,.08,g));
+ bx(.78,.9,.02,M.porc,x,1.02,.01,g);bx(.72,.84,.01,F.mir,x,1.05,.025,g);bx(.7,.06,.06,F.pull,x,2.02,.03,g);[-.22,0,.22].forEach(c=>{const s=new T.Mesh(new T.SphereGeometry(.05,12,8),F.bulb);s.position.set(x+c,1.98,.08);g.add(s)});return g}
 function mepFix(){const rl=roomList(),bs=rl.filter(r=>r.type==='bano'),kr=rl.find(r=>r.type==='cocina'&&r.lv===1),E=EXT(),lr=rl.find(r=>r.type==='lav'&&r.lv===1);
  const baths=(bs.length?bs:[{r:[-1.2,Math.min(1.6,E[1]),E[2],Math.min(E[2]+2.2,E[3])],lv:1,fl:FY}]).map(r=>Object.assign(bathFix(r.r),{lv:r.lv,fl:r.fl,yc:r.fl+H})),kit=kitFix(kr?kr.r:[E[1]-2.4,E[1],-1.2,1.2]);
  const near=(a,b)=>Math.hypot(a.st[0]-b.st[0],a.st[1]-b.st[1])<.3;
@@ -3237,7 +3263,7 @@ const ALL=[
    const uf=S.fnd!=='slab',yc=uf?WT-.1:NL===2?FY+H+.1:Y0+.06,tg=[];fx.baths.forEach(b=>tg.push([...b.tubv,.9,b],[...b.lw,.5,b]));tg.push([...fx.sw,.5,null]);[[M.pexr,-.02],[M.pexb,.02]].forEach(([m,o])=>{tube([wh[0]+o,wb+1.5,wh[1]],[wh[0]+o,yc,wh[1]],.013,m,g);
     tg.forEach(([x,z,h,b])=>{const f2=b?b.fl:fl;if(uf&&b&&b.lv===2){const sg=z<0?-1:1,ex=freeX(sg>0?'f':'b',x+.3)+o,ez=sg*(D/2-TH/2),zi=sg*(D/2-.35);path([[wh[0]+o,yc,wh[1]],[ex,yc,wh[1]],[ex,yc,zi],[ex,FY-.05,zi],[ex,FY-.05,ez],[ex,FY2-.1,ez],[x+o,FY2-.1,ez],[x+o,FY2-.1,z],[x+o,f2+h,z]],.013,m,g)}
      else path([[wh[0]+o,yc,wh[1]],[x+o,yc,wh[1]],[x+o,yc,z],[x+o,f2+h,z]],.013,m,g)})});drop(g,0,1)}
-  if(k===2){fx.baths.forEach(b=>{bx(b.tub[2],.5,.76,M.appl,b.tub[0],b.fl,b.tub[1],g);bx(.4,.04,.4,M.pvc,b.wc[0],b.fl,b.wc[1],g)});pop(g)}}},
+  if(k===2){fx.baths.forEach(b=>{tubBuild(b,g);eCyl(.09,.012,1,M.pvc,b.wc[0],b.fl,b.wc[1],g,18)});pop(g)}}},
 {id:'hvac',ph:6,t:'HVAC: calefacción y aire acondicionado',d:'Instalas el furnace, la unidad condensadora afuera y los ductos. En slab los ductos van por el ático y los registros en el techo; en crawl space y basement van bajo el piso y los registros quedan en el piso.',
  how:['El tamaño del equipo sale de un cálculo Manual J, no a ojo.','Coloca el furnace o air handler en su closet con su plenum, y la condensadora afuera sobre una base nivelada.','Slab: el equipo va en un closet y el trunk de lámina corre por el ático; los registros quedan en el techo. Crawl space: el furnace horizontal va en el crawl space sobre una base, el trunk cuelga bajo los joists y los registros se cortan en el subfloor, junto a los muros exteriores. Basement: el furnace va en el sótano y el trunk corre entre o bajo los joists del techo del sótano, con registros en el piso de arriba.','Sella todas las uniones con mastic y deja un retorno de aire.'],
  tools:['Tijeras para lámina','Engrapadora de ducto','Nivel','Taladro'],mat:['Furnace o air handler','Condensadora','Ducto de lámina y flex','Registros','Mastic'],safe:'Cuidado con las orillas de la lámina: cortan como navaja. Usa guantes.',days:3,cost:9500,
@@ -3371,9 +3397,10 @@ const ALL=[
   const toA=u=>({f:u,b:-u,r:-u,l:u})[K.wk],iv=t=>wr.ops.filter(o=>t.includes(o.type)).map(o=>{const q=[toA(o.a),toA(o.b)].sort((x,y)=>x-y);return[q[0]-.05,q[1]+.05]});
   const segs=bad=>{let zs=a0;const sg=[];for(let z=a0;z<a1;z+=.05){if(bad.some(([a,b])=>z>a&&z<b)){if(z-zs>.3)sg.push([zs,z]);zs=z+.05}}if(a1-zs>.3)sg.push([zs,a1]);return sg};
   const bxA=(l0,l1,off,dep,h,y,m)=>{const[cx,cz]=K.P((l0+l1)/2,off+dep/2),L=l1-l0;return K.ax==='x'?bx(dep,h,L,m,cx,y,cz,g):bx(L,h,dep,m,cx,y,cz,g)};
-  if(k===0){segs(iv(['win','door'])).forEach(([a,b])=>{for(let z=a;z<b-.1;z+=.6){const e=Math.min(b,z+.6);bxA(z+.003,e-.003,.013,.33,.76,FY+1.37,M.cabw)}});drop(g,0,.6)}
-  if(k===1){segs(iv(['door'])).forEach(([a,b])=>{for(let z=a;z<b-.1;z+=.6){const e=Math.min(b,z+.6);bxA(z+.003,e-.003,.013,.6,.87,FY+.01,M.cabw);bxA((z+e)/2-.01,(z+e)/2+.01,.613,.012,.1,FY+.7,M.chrome)}bxA(a,b,.013,.64,.03,FY+.88,M.ctop)});drop(g,0,.6)}
-  if(k===2){fx.baths.forEach(b=>{const[vx,vz]=b.van,ax=b.vd[0]!==0;bx(ax?.55:.9,.8,ax?.9:.55,M.cabw,vx,b.fl+.01,vz,g);bx(ax?.57:.92,.03,ax?.92:.57,M.ctop,vx,b.fl+.81,vz,g)});drop(g,0,.6)}}},
+  const F=WF(K.ax,K.pos,K.dir,FY,g);
+  if(k===0){const G=grp(F.g);G.position.y=1.37;segs(iv(['win','door'])).forEach(([a,b])=>{for(let z=a;z<b-.1;z+=.6){const e=Math.min(b,z+.6);upCab(G,F.L((z+e)/2),e-z,.76,.33)}const L0=F.L(a),L1=F.L(b);bx(Math.abs(L1-L0)+.04,.05,.36,fm().cab,(L0+L1)/2,.76,.18,G)});drop(g,0,.6)}
+  if(k===1){segs(iv(['door'])).forEach(([a,b])=>{for(let z=a;z<b-.1;z+=.6){const e=Math.min(b,z+.6);baseCab(F.g,F.L((z+e)/2),e-z,.88,.62)}const L0=F.L(a),L1=F.L(b),w=Math.abs(L1-L0);bx(w+.02,.032,.655,M.ctop,(L0+L1)/2,.88,.3275,F.g);bx(w+.02,.1,.015,M.ctop,(L0+L1)/2,.91,.0075,F.g)});drop(g,0,.6)}
+  if(k===2){fx.baths.forEach(b=>vanBuild(b,g));drop(g,0,.6)}}},
 {id:'trimout',ph:8,t:'Trim-out MEP (acabados de instalaciones)',d:'Plomero, electricista y técnico de HVAC regresan a instalar lo que se ve: contactos y tapas, lámparas, inodoro, llaves, rejillas y termostato.',
  how:['Eléctrico: contactos, apagadores y tapas; GFCI en baño, cocina y exteriores; AFCI en recámaras y sala; lámparas y detectores de humo.','Plomería: inodoro con su sello de cera, lavabos, tarjas, llaves (faucets) y la conexión del water heater.','HVAC: rejillas (registers), termostato, y arranque del equipo.','Energiza el panel y prueba cada circuito.'],
  tools:['Probador de GFCI','Desarmadores','Llave para lavabo','Multímetro'],mat:['Contactos y apagadores','Tapas','Lámparas','Inodoro','Faucets','Termostato'],safe:'Trabaja con el breaker apagado y comprueba con probador antes de tocar.',days:3,cost:3500,
@@ -3383,9 +3410,7 @@ const ALL=[
   if(k===0){extFaces().forEach(f=>{const gp=grp(f.p);outletU(f.w).forEach(u=>bx(.075,.12,.006,M.porc,u,.345,-.016,gp));f.w.ops.filter(o=>o.type==='door').forEach(o=>bx(.075,.12,.006,M.porc,o.a-.2,1.145,-.016,gp));pop(gp)});
    INNER.forEach(x=>{if(!x)return;const gp=grp(x.p);innerOutlets(x.w).forEach(u=>{bx(.075,.12,.006,M.porc,u,.345,-.016,gp);bx(.075,.12,.006,M.porc,u+.15,.345,TH+.016,gp)});x.w.ops.forEach(o=>bx(.075,.12,.006,M.porc,o.a-.2,1.145,-.016,gp));pop(gp)});
    mepGrid().forEach(([x,z,yc])=>{const l=new T.Mesh(new T.CylinderGeometry(.16,.12,.07,16),M.porc);l.position.set(x,yc-.05,z);g.add(l)});pop(g)}
-  if(k===1){fx.baths.forEach(b=>{const FL=b.fl;const[wx,wz]=b.wc;bx(.4,.4,.5,M.porc,wx,FL+.01,wz+.12,g);bx(.45,.38,.2,M.porc,wx,FL+.4,wz-.12,g);
-    const[vx,vz]=b.van,[dx,dz]=b.vd;bx(.36,.06,.4,M.porc,vx,FL+.84,vz,g);tube([vx-dx*.22,FL+.84,vz-dz*.22],[vx-dx*.22,FL+1.0,vz-dz*.22],.015,M.chrome,g);tube([vx-dx*.22,FL+1.0,vz-dz*.22],[vx-dx*.12,FL+1.0,vz-dz*.12],.012,M.chrome,g);
-    bx(.6,.04,.04,M.chrome,b.tub[0],FL+.95,b.z0+.03,g)});
+  if(k===1){fx.baths.forEach(b=>{wcBuild(b,g);vanTrim(b,g);tubTrim(b,g)});
    const K=fx.kit,[sx,sz]=K.sink,f1=K.P(K.m,.1),f2=K.P(K.m,.25);K.ax==='x'?bx(.45,.012,.7,M.chrome,sx,FY+.905,sz,g):bx(.7,.012,.45,M.chrome,sx,FY+.905,sz,g);tube([f1[0],FY+.9,f1[1]],[f1[0],FY+1.2,f1[1]],.016,M.chrome,g);tube([f1[0],FY+1.2,f1[1]],[f2[0],FY+1.15,f2[1]],.014,M.chrome,g);pop(g)}
   if(k===2){const zA=-D/2+D*.45;bx(.09,.12,.02,M.porc,-W/2+1.2,FY+1.4,S.custom?-D/2+TH+.03:zA-TH/2-.025,g);pop(g);later(()=>toast('Equipo de HVAC encendido: el aire sale por todas las rejillas.','ok'),.5)}}},
 {id:'porch',ph:9,t:'Porch y steps del frente',d:'Cuelas el porch de concreto frente a la puerta principal y sus escalones (steps) hasta el terreno.',
