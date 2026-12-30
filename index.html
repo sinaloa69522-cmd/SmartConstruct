@@ -4473,7 +4473,7 @@ const MX_ALL=[
 {id:'herr',ph:8,t:'Protecciones de herrería',d:'Pones protecciones de herrería en las ventanas de planta baja.',how:['Se anclan al muro con taquetes o pijas.','Pintura anticorrosiva y esmalte.','Deja una ventana con salida de emergencia en recámaras si se puede.'],tools:['Taladro','Soldadora'],mat:['Herrería','Anticorrosivo','Esmalte'],safe:'Careta para soldar.',days:2,cost:22000,
  n:()=>1,v:()=>'Colocar protecciones',u(){mxHerr()}},
 {id:'puertas',ph:8,t:'Puertas',d:'Colocas la puerta principal y las puertas de los cuartos.',how:['Puerta principal de madera sólida o de herrería con chapa de seguridad.','Puertas de tambor en recámaras y baños, con marco de madera.','Bisagras a plomo y chapas.'],tools:['Taladro','Formón','Nivel'],mat:['Puertas','Marcos','Bisagras','Chapas'],safe:'Entre dos para cargar puertas.',days:2,cost:32000,
- n:()=>2,v:k=>k?'Puertas interiores':'Puertas exteriores',u(k){if(!k){allOps('door').forEach(a=>{if(WALLS[a.o.wk])doorBuild(a.o,WALLS[a.o.wk].p,a.o.wk==='f')});return}try{US_ALL.find(s=>s.id==='idoor').u(0)}catch(e){console.error(e)}}},
+ n:()=>2,v:k=>k?'Puertas interiores':'Puertas exteriores',u(k){if(!k){allOps('door').forEach(a=>{if(WALLS[a.o.wk])a.o.balc?mxBalcDoor(a.o,WALLS[a.o.wk].p):doorBuild(a.o,WALLS[a.o.wk].p,a.o.wk==='f')});return}try{US_ALL.find(s=>s.id==='idoor').u(0)}catch(e){console.error(e)}}},
 {id:'cocina',ph:8,t:'Cocina integral',d:'Instalas la cocina integral: gabinetes, cubierta con fregadero, estufa y refrigerador.',how:['Gabinetes a nivel, fijos al muro.','Cubierta de granito o cuarzo con fregadero.','Conecta estufa al gas y fregadero al agua y drenaje.'],tools:['Taladro','Nivel'],mat:['Gabinetes','Cubierta','Fregadero','Estufa'],safe:'Prueba la conexión de gas con agua jabonosa.',days:3,cost:55000,
  n:()=>2,v:k=>k?'Estufa, refrigerador y lavadora':'Gabinetes y cubierta',u(k){const c=US_ALL.find(s=>s.id==='cab');try{if(!k){c.u(0);c.u(1)}else c.u(3)}catch(e){console.error(e)}}},
 {id:'banos',ph:8,t:'Muebles de baño',d:'Colocas el inodoro, el lavabo con su mueble y la regadera.',how:['Inodoro con cuello de cera y bien sellado al piso.','Lavabo con llave mezcladora.','Regadera con mezcladora y cancel de vidrio.'],tools:['Llave perica','Nivel'],mat:['Inodoro','Lavabo','Regadera','Cancel'],safe:'Cierra la llave de paso.',days:2,cost:30000,
@@ -4547,7 +4547,7 @@ function mxInit(){const h=document.querySelector('#panel header');if(h&&!$('#cty
  Object.values(SIZES).forEach(s=>{s.ft=s.W.toFixed(1)+' × '+s.D.toFixed(1)+' m';s.sf=Math.round(s.W*s.D)});
  const f0=fresh;fresh=function(){return Object.assign(f0(),{fnd:'zapata',roof:'maciza',mw:'block',mh:2.5,fc:MXFC[0][0],imp:'rojo',state:'PROM',fence:true,garage:0,fs:'moderna'})};
  sizeLbl=function(){return W.toFixed(1)+' × '+D.toFixed(1)+' m'};sizeSf=function(){return Math.round(NL*W*D+mxWingA())};
- garFix=function(w){return mxSnap(mxWingDoor(w))};const iw0=innerWalls;innerWalls=function(lv){return iw0(lv).map(mxSnap)};
+ garFix=function(w){return mxSnap(mxBalc(mxWingDoor(w)))};const iw0=innerWalls;innerWalls=function(lv){return iw0(lv).map(mxSnap)};
  const bs0=buildSite;buildSite=function(){MXW={};MXR={};INNER=[];bs0()};
  const sub=$('header h1 small');if(sub)sub.textContent='Construye una casa en México como en la vida real, paso a paso';
  const td=$('#tDraw');if(td)td.textContent='Ministraciones del crédito';const tl=$('#tLang');if(tl)tl.hidden=true;document.title='SmartConstruct México'}
@@ -4620,6 +4620,9 @@ function mxShapeInit(){const wr=(id,f)=>{const st=ALL.find(s=>s.id===id);if(st){
  wr('dig',k=>{if(k!==4)return;const ww=mxWingWalls();const cs=CELLS.filter(c=>ww.some(w=>segD(c.cx,c.cz,w)<.35));cs.forEach((c,i)=>later(()=>{cell(c,false);lotUpd()},i*.02))});
  const v=ALL.find(s=>s.id==='vent');if(v){const L=()=>allOps('win').concat(mxWingWins());v.n=()=>Math.max(1,L().length);v.v=k=>{const a=L()[k];return a?'Colocar ventana '+(k+1)+' (muro '+a.w.n+')':'Sin ventanas'};v.u=k=>{const a=L()[k];if(a&&WALLS[a.o.wk])winBuild(a.o,WALLS[a.o.wk].p)}}}
 const MXFS={sencilla:{n:'Sencilla',d:'Fachada lisa, solo aplanado y pintura',c:0},moderna:{n:'Moderna',d:'Marquesina de concreto sobre la puerta, cejas sobre las ventanas, muro de acento gris y balcón con barandal de vidrio en la planta alta',c:28000},colonial:{n:'Colonial',d:'Marquesina de teja sobre vigas de madera, marcos de cantera en las ventanas, cornisa arriba y balcón con barandal de herrería',c:34000},contemp:{n:'Contemporánea',d:'Marquesina larga sobre puerta y ventana, muro de piedra laja junto a la entrada y balcón volado con barandal de herrería horizontal',c:38000}};
+function mxBalc(w){if(w.k!=='f2'||NL!==2||!w.ops||mxFS()==='sencilla')return w;const ws=w.ops.filter(o=>o.type==='win');if(!ws.length)return w;const o=ws.reduce((p,q)=>Math.abs(q.u)<Math.abs(p.u)?q:p),hw=Math.max(.6,(o.b-o.a)/2);o.type='door';o.balc=1;o.bot=0;o.a=o.u-hw;o.b=o.u+hw;return w}
+function mxBalcDoor(o,p){const g=grp(p),al=mat('#9ca3aa',{metalness:.7,roughness:.3}),w=o.b-o.a,h=o.top,z=TH*.55;bx(w,.05,.07,al,o.u,0,z,g);bx(w,.05,.07,al,o.u,h-.05,z,g);bx(.05,h,.07,al,o.a+.025,0,z,g);bx(.05,h,.07,al,o.b-.025,0,z,g);
+ [-1,1].forEach((s,i)=>{const cx=o.u+s*w/4,zz=z+(i?.035:-.005),gl=bx(w/2-.04,h-.1,.012,mm().vid,cx,.05,zz,g);gl.castShadow=false;bx(.04,h-.1,.04,al,o.u+s*.02,.05,zz,g);bx(.03,.12,.03,al,o.u+s*.08,1.0,zz+.03,g)});pop(g)}
 function mxFS(){return MXFS[S.fs]?S.fs:'sencilla'}
 function mxTejaTex(){if(!TX.mxTeja)TX.mxTeja=canvasTex(128,128,(g,w,h)=>{for(let i=0;i<8;i++){const v=Math.random()*25|0;g.fillStyle=`rgb(${170+v},${78+v/2|0},${45})`;g.fillRect(i*16,0,16,h);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(i*16+14,0,2,h)}for(let j=0;j<4;j++){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,j*32+29,w,3)}});return TX.mxTeja}
 function mxFront(lv){const w=wallList(lv).find(x=>x.k===(lv===2?'f2':'f'));return w?w.ops:[]}
@@ -4631,7 +4634,7 @@ function mxFac(k){const st=mxFS();if(st==='sencilla')return;const zf=D/2+.02,g=g
     const t=texMat(mxTejaTex(),'#ffffff',cw/.8,1.5),r=bx(cw,.05,dp+.25,t,door.u,y+.12,zf+(dp+.25)/2-.05,g);r.rotation.x=sl;r.position.y=y+.12+Math.sin(sl)*.0}
    else{const xs=[door.a,door.b];const nw=wins.filter(o=>Math.abs(o.u-door.u)<3.2);nw.forEach(o=>xs.push(o.a,o.b));const a=Math.min(...xs)-.45,b=Math.max(...xs)+.45;bx(b-a,.16,1.2,wht,(a+b)/2,y,zf+.6,g);bx(b-a,.02,1.2,dk,(a+b)/2,y-.02,zf+.6,g)}}
   if(st==='moderna')wins.concat(up.map(o=>Object.assign({},o,{lv2:1}))).forEach(o=>{const y=(o.lv2?FY2:FY)+o.top+.1;bx(o.b-o.a+.3,.07,.32,wht,o.u,y,zf+.16,o.lv2?g2:g)});
-  if(NL===2&&up.length){const o=up.reduce((p,q)=>Math.abs(q.u)<Math.abs(p.u)?q:p),bw=Math.max(2.2,o.b-o.a+1),bd=st==='contemp'?1.2:1.0,y=FY2-.12,hm=mm().herr;
+  const bo=NL===2?mxFront(2).find(o=>o.balc):null;if(bo){const o=bo,bw=Math.max(2.2,o.b-o.a+1),bd=st==='contemp'?1.2:1.0,y=FY2-.12,hm=mm().herr;
    bx(bw,.14,bd,st==='colonial'?cant:wht,o.u,y,zf+bd/2,g2);
    if(st==='moderna'){const gl=bx(bw,.95,.02,mm().vid,o.u,y+.14,zf+bd-.03,g2);gl.castShadow=false;[-1,1].forEach(s=>{const gs=bx(.02,.95,bd-.05,mm().vid,o.u+s*(bw/2-.01),y+.14,zf+bd/2,g2);gs.castShadow=false});bx(bw+.02,.04,.05,mat('#9ca3aa',{metalness:.7,roughness:.3}),o.u,y+1.09,zf+bd-.03,g2)}
    else if(st==='colonial'){for(let u=-bw/2+.06;u<=bw/2;u+=.12){const b2=new T.Mesh(new T.CylinderGeometry(.018,.018,.9,6),hm);b2.position.set(o.u+u,y+.14+.45,zf+bd-.04);g2.add(b2)}for(let z=.06;z<bd;z+=.12)[-1,1].forEach(s=>{const b2=new T.Mesh(new T.CylinderGeometry(.018,.018,.9,6),hm);b2.position.set(o.u+s*(bw/2-.04),y+.14+.45,zf+z);g2.add(b2)});bx(bw,.05,.06,hm,o.u,y+1.04,zf+bd-.04,g2);[-1,1].forEach(s=>{const m2=bx(.14,.4,.6,cant,o.u+s*(bw/2-.2),y-.4,zf+.3,g2)})}
@@ -4639,7 +4642,7 @@ function mxFac(k){const st=mxFS();if(st==='sencilla')return;const zf=D/2+.02,g=g
   [g,g2].forEach(x=>drop(x,0,.8));return}
  const W0=WALLS.f;if(!W0)return;
  if(st==='colonial'){const fr=(o,y0,G)=>{const a=o.a-.12,b=o.b+.12,h=o.top-o.bot;bx(b-a,.12,.05,cant,o.u,y0+o.top,zf+.01,G);bx(.12,h,.05,cant,a+.06,y0+o.bot,zf+.01,G);bx(.12,h,.05,cant,b-.06,y0+o.bot,zf+.01,G);if(o.type==='win')bx(b-a+.08,.08,.12,cant,o.u,y0+o.bot-.08,zf+.04,G)};
-  ops.forEach(o=>fr(o,FY,g));up.forEach(o=>fr(o,FY2,g2));const yc=mxTop()+MXPH-.12;bx(W+.24,.14,.18,cant,0,yc,D/2+.08,roofG);bx(W+.3,.06,.24,cant,0,yc+.14,D/2+.1,roofG)}
+  ops.forEach(o=>fr(o,FY,g));mxFront(2).forEach(o=>{if(NL===2)fr(o,FY2,g2)});const yc=mxTop()+MXPH-.12;bx(W+.24,.14,.18,cant,0,yc,D/2+.08,roofG);bx(W+.3,.06,.24,cant,0,yc+.14,D/2+.1,roofG)}
  else if(door){const u0=st==='moderna'?door.a-.7:door.a-1.2,u1=st==='moderna'?door.b+.1:door.b+.25,m=st==='moderna'?dk:texMat(mm().piedra.map||mxTejaTex(),'#d8d2c6',1.4,2.2),ops2=[{a:-99,b:u0,bot:-9,top:99},{a:u1,b:99,bot:-9,top:99}].concat(ops.filter(o=>o.b>u0&&o.a<u1));
   band(W0.w.L,ops2,W0.p,TH+.016,.02,m,-.06,H).forEach(o=>pop(o));if(NL===2&&st==='moderna'&&WALLS.f2)band(WALLS.f2.w.L,[{a:-99,b:u0,bot:-9,top:99},{a:u1,b:99,bot:-9,top:99}].concat(mxFront(2).filter(o=>o.b>u0&&o.a<u1)),WALLS.f2.p,TH+.016,.02,m,-FS,H).forEach(o=>pop(o))}
  [g,g2].forEach(x=>pop(x))}
