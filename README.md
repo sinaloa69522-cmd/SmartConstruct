@@ -90,6 +90,21 @@ En el paso **Revestimiento exterior** eliges el material: vinyl lap, fiber cemen
 - **Garage attached** de 1 o 2 carros (13×22 o 22×22 ft) a la derecha de la casa: slab con orilla engrosada, muros, trusses, techo, puerta seccional, drywall 5/8 tipo X hacia la casa y driveway. Se elige en el paso 1 y suma su material y costo.
 - **English / Español**: botón en la parte de abajo del panel. En inglés se traducen los pasos (título, descripción, cómo se hace, herramientas, materiales, seguridad y preguntas), la interfaz, los avisos y la lista de materiales. El reporte PDF y el editor de planos también salen en inglés.
 
+## Proyectos en México
+Arriba del panel eliges **Proyectos en USA** o **Proyectos en México**. Cada país guarda sus propias obras por separado, y al cambiar se guarda la que tenías abierta.
+
+En México la casa se construye con el sistema mexicano, paso a paso:
+- **Proyecto y licencia** con DRO (Director Responsable de Obra) y su lona de licencia.
+- **Preliminares:** limpieza y despalme, trazo con puentes, hilos y cal, y excavación de cepas.
+- **Cimentación:** plantilla de concreto pobre y zapata corrida con contratrabe, o cimiento de piedra braza con dala de desplante. Impermeabilización y relleno de tepetate compactado.
+- **Muros de block o tabique** hilada por hilada, con castillos de armex, cerramientos y dala de cerramiento.
+- **Losa maciza o de vigueta y bovedilla** con cimbra, puntales, armado, poliducto y colado. Pretil, pendientes, bajantes e impermeabilizante rojo o blanco.
+- **Instalaciones:** drenaje de PVC con registros, cisterna, tinaco, calentador (o calentador solar), gas, mufa y medidor de CFE y centro de carga.
+- **Acabados:** firme, aplanados de mortero y yeso, piso cerámico, azulejo, pintura, ventanas de aluminio, protecciones de herrería, puertas, cocina integral y baños.
+- **Exterior:** barda perimetral con portón, cochera, banqueta y jardín, y aviso de terminación de obra.
+
+Las opciones del plano son en metros: niveles, altura, cimentación, muros, losa, impermeabilizante, color de fachada, calentador solar, barda y estado (los 32 estados, con su factor de precio y zona sísmica). Los costos y la lista de materiales salen en pesos, el DRO revisa la obra antes de cada colado, y el crédito se libera en ministraciones.
+
 ## Más herramientas
 - **Costos por estado:** en el paso de planos eliges tu estado. Los precios de materiales y mano de obra se ajustan (por ejemplo California +32%, Texas −10%) y la zona climática se pone sola.
 - **Electrodomésticos y lavandería:** estufa con campana, refrigerador, lavaplatos, y lavadora y secadora en el cuarto de lavado (o en el garage si no hay).
