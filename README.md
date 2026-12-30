@@ -101,7 +101,7 @@ En México la casa se construye con el sistema mexicano, paso a paso:
 - **Losa maciza o de vigueta y bovedilla** con cimbra, puntales, armado, poliducto y colado. Pretil, pendientes, bajantes e impermeabilizante rojo o blanco.
 - **Instalaciones:** drenaje de PVC con registros, cisterna, tinaco, calentador (o calentador solar), gas, mufa y medidor de CFE y centro de carga.
 - **Acabados:** firme, aplanados de mortero y yeso, piso cerámico, azulejo, pintura, ventanas de aluminio, protecciones de herrería, puertas, cocina integral y baños.
-- **Exterior:** barda perimetral con portón, cochera, banqueta y jardín, y aviso de terminación de obra.
+- **Exterior:** barda perimetral con portón, cochera, banqueta y jardín, y aviso de terminación de obra. La barda puede ser de block aplanado, block aparente, tabique aparente, murete con reja o malla ciclónica (o sin barda), y el portón corredizo de lámina, corredizo de barrotes, de madera con herrería o abatible de 2 hojas.
 
 Las opciones del plano son en metros: niveles, altura, cimentación, muros, losa, impermeabilizante, color de fachada, calentador solar, barda y estado (los 32 estados, con su factor de precio y zona sísmica). Los costos y la lista de materiales salen en pesos, el DRO revisa la obra antes de cada colado, y el crédito se libera en ministraciones.
 
