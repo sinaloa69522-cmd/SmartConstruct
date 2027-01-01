@@ -103,6 +103,13 @@ En México la casa se construye con el sistema mexicano, paso a paso:
 - **Acabados:** firme, aplanados de mortero y yeso, piso cerámico, azulejo, pintura, ventanas de aluminio, protecciones de herrería, puertas, cocina integral y baños.
 - **Exterior:** barda perimetral con portón, cochera, banqueta y jardín, y aviso de terminación de obra. La barda puede ser de block aplanado, block aparente, tabique aparente, murete con reja o malla ciclónica (o sin barda), y el portón corredizo de lámina, corredizo de barrotes, de madera con herrería o abatible de 2 hojas.
 
+Más opciones para México:
+- **Nómina de la cuadrilla:** la raya semanal de maestro, oficiales y peones por cada semana de obra, los destajos de los especialistas y cuánto es mano de obra contra material.
+- **Trámites:** alineamiento, uso de suelo, licencia, IMSS, agua, CFE, aviso de terminación y catastro, con tiempos, costos aproximados por estado y si ya están hechos.
+- **Cuarto de azotea** con lavadero, tendedero y escalera marina.
+- **Cochera techada** con losa sobre columnas y terraza con barandal encima (con puerta desde la planta alta en casas de 2 plantas).
+- **Lluvia de temporal:** si falta el pretil con pendientes se encharca la azotea, y si falta el impermeabilizante salen goteras y manchas en el plafón.
+
 El vecindario también es mexicano: casas pegadas a tu terreno con azotea, tinaco, herrería y fachadas de colores, algunas en obra negra con varillas, un edificio de departamentos, una tiendita de abarrotes, banquetas y postes con cables. Las casas que tapan la vista de tu obra se ocultan solas.
 
 Las opciones del plano son en metros: estilo de fachada (sencilla, moderna, colonial o contemporánea, con marquesinas y, en casas de 2 plantas, balcón volado con puerta de cristal), forma de la casa (rectangular, en L, en T o en U, con anexos atrás que se construyen con su cimentación, muros, castillos, losa, pretil y acabados), niveles, altura, cimentación, muros, losa, impermeabilizante, color de fachada, calentador solar, barda y estado (los 32 estados, con su factor de precio y zona sísmica). Los costos y la lista de materiales salen en pesos, el DRO revisa la obra antes de cada colado, y el crédito se libera en ministraciones.
